@@ -47,7 +47,6 @@ BHF,Brighthouse Financial,Financials
 BILL,Bill Holdings,Information Technology
 BIO,Bio-Rad Laboratories,Health Care
 BJ,BJ's Wholesale Club,Consumer Staples
-BKH,Black Hills Corporation,Utilities
 BMRN,BioMarin Pharmaceutical,Health Care
 BRKR,Bruker,Health Care
 BROS,Dutch Bros Inc.,Consumer Discretionary
@@ -76,6 +75,7 @@ CHE,Chemed Corp.,Health Care
 CHH,Choice Hotels,Consumer Discretionary
 CHRD,Chord Energy,Energy
 CHWY,Chewy,Consumer Discretionary
+CHYM,Chime Financial,Financials
 CLF,Cleveland-Cliffs,Materials
 CLH,Clean Harbors,Industrials
 CMC,Commercial Metals,Materials
@@ -149,7 +149,7 @@ FN,Fabrinet,Information Technology
 FNB,FNB Corporation,Financials
 FND,Floor & Decor,Consumer Discretionary
 FNF,Fidelity National Financial,Financials
-FORM,"FormFactor, Inc.",Information Technology
+FORM,FormFactor,Information Technology
 FOUR,Shift4,Financials
 FR,First Industrial Realty Trust,Real Estate
 FTI,TechnipFMC,Energy
@@ -160,6 +160,7 @@ GBCI,Glacier Bancorp,Financials
 GEF,"Greif, Inc.",Materials
 GGG,Graco Inc.,Industrials
 GHC,Graham Holdings,Consumer Discretionary
+GKOS,Glaukos,Health Care
 GLPI,Gaming and Leisure Properties,Real Estate
 GME,GameStop,Consumer Discretionary
 GMED,Globus Medical,Health Care
@@ -183,6 +184,7 @@ HRB,H&R Block,Consumer Discretionary
 HUBS,HubSpot,Information Technology
 HWC,Hancock Whitney,Financials
 HXL,Hexcel,Industrials
+HZN,Bright Horizon Energy Corporation,Utilities
 IBOC,Intl Bancshares Corp,Financials
 IDA,Idacorp,Utilities
 IDCC,InterDigital,Information Technology
@@ -193,6 +195,7 @@ IRT,Independence Realty Trust,Real Estate
 ITT,ITT Inc.,Industrials
 JAZZ,Jazz Pharmaceuticals,Health Care
 JEF,Jefferies,Financials
+JHX,James Hardie Industries,Materials
 JLL,Jones Lang LaSalle,Real Estate
 KBH,KB Home,Consumer Discretionary
 KBR,"KBR, Inc.",Industrials
@@ -249,7 +252,6 @@ NOVT,Novanta,Information Technology
 NTNX,Nutanix,Information Technology
 NVST,Envista Holdings,Health Care
 NVT,nVent Electric plc,Industrials
-NWE,NorthWestern Energy,Utilities
 NXST,Nexstar Media Group,Communication Services
 NXT,Nextpower,Industrials
 NYT,New York Times Company,Communication Services
@@ -257,7 +259,6 @@ OC,Owens Corning,Industrials
 OGE,OGE Energy,Utilities
 OGS,One Gas,Utilities
 OHI,Omega Healthcare Investors,Real Estate
-OKTA,"Okta, Inc.",Information Technology
 OLED,Universal Display,Information Technology
 OLLI,Ollie's Bargain Outlet,Consumer Discretionary
 ONB,Old National Bank,Financials
@@ -301,7 +302,6 @@ RLI,RLI Corp.,Financials
 RMBS,Rambus,Information Technology
 RNR,RenaissanceRe,Financials
 ROIV,Roivant Sciences,Health Care
-ROKU,"Roku, Inc.",Communication Services
 RPM,RPM International,Materials
 RRC,Range Resources,Energy
 RRX,Regal Rexnord,Industrials

@@ -1,1972 +1,1957 @@
 ticker,name,sector
 GKOS,Glaukos,Health Care
-BTSG,Brightspring Health Services Inc,Health Care
 FROG,Jfrog,Information Technology
-TWST,Twist Bioscience,Health Care
-UMBF,Umb Financial,Financials
-VSAT,Viasat Inc,Information Technology
-SM,Sm Energy,Energy
-EAT,Brinker International Inc,Consumer Discretionary
-RHP,Ryman Hospitality Properties Reit,Real Estate
-PTGX,Protagonist Therapeutics,Health Care
-TGTX,Tg Therapeutics,Health Care
-ONB,Old National Bancorp,Financials
-JXN,Jackson Financial Class A,Financials
-CTRE,Caretrust Reit,Real Estate
-KRYS,Krystal Biotech,Health Care
-HQY,Healthequity,Health Care
-PCVX,Vaxcyte,Health Care
-CYTK,Cytokinetics,Health Care
-TXG,10X Genomics Class A,Health Care
-IDCC,Interdigital Inc,Information Technology
-QLYS,Qualys,Information Technology
+BTSG,Brightspring Health Services Inc,Health Care
+HZN,Bright Horizon Energy Corp,Utilities
 KYMR,Kymera Therapeutics,Health Care
-PBF,Pbf Energy Class A,Energy
-ALKS,Alkermes,Health Care
-FCFS,Firstcash Holdings Inc,Financials
-SLAB,Silicon Laboratories,Information Technology
-SYRE,Spyre Therapeutics Inc,Health Care
-ANF,Abercrombie And Fitch Class A,Consumer Discretionary
-OSCR,Oscar Health Class A,Financials
-CMC,Commercial Metals,Materials
+TGTX,Tg Therapeutics,Health Care
+VSAT,Viasat Inc,Information Technology
+UMBF,Umb Financial,Financials
 PRAX,Praxis Precision Medicines,Health Care
-MAC,Macerich Reit,Real Estate
+RHP,Ryman Hospitality Properties Reit,Real Estate
+EAT,Brinker International Inc,Consumer Discretionary
+KRYS,Krystal Biotech,Health Care
+CTRE,Caretrust Reit,Real Estate
+PCVX,Vaxcyte,Health Care
+JXN,Jackson Financial Class A,Financials
+PTGX,Protagonist Therapeutics,Health Care
+ALKS,Alkermes,Health Care
+ONB,Old National Bancorp,Financials
+ANF,Abercrombie And Fitch Class A,Consumer Discretionary
+CYTK,Cytokinetics,Health Care
+SYRE,Spyre Therapeutics Inc,Health Care
+HQY,Healthequity,Health Care
 ZETA,Zeta Global Holdings Class A,Information Technology
-VSXY,Victoria S Secret,Consumer Discretionary
-LTH,Life Time Group Holdings,Consumer Discretionary
-TRNO,Terreno Realty Reit,Real Estate
-VLY,Valley National,Financials
-CVLT,Commvault Systems,Information Technology
-SWX,Southwest Gas Holdings,Utilities
-FSS,Federal Signal Corp,Industrials
-RIG,Transocean,Energy
-MATX,Matson Inc,Industrials
-ZWS,Zurn Elkay Water Solutions Corp,Industrials
-FLR,Fluor Corp,Industrials
+TWST,Twist Bioscience,Health Care
 COMP,Compass Inc Class A,Real Estate
-LNTH,Lantheus Holdings,Health Care
-GBCI,Glacier Bancorp Inc,Financials
-UBSI,United Bankshares,Financials
-LGND,Ligand Pharmaceuticals,Health Care
-GATX,Gatx,Industrials
+LTH,Life Time Group Holdings,Consumer Discretionary
+QLYS,Qualys,Information Technology
+VSXY,Victoria S Secret,Consumer Discretionary
+SLAB,Silicon Laboratories,Information Technology
+MAC,Macerich Reit,Real Estate
+SM,Sm Energy,Energy
+FCFS,Firstcash Holdings Inc,Financials
+FSS,Federal Signal Corp,Industrials
+TRNO,Terreno Realty Reit,Real Estate
 TEX,Terex,Industrials
-TXNM,Txnm Energy Inc,Utilities
-BKH,Black Hills Corp,Utilities
-MGY,Magnolia Oil Gas Corp Class A,Energy
-ESE,Esco Technologies,Industrials
-NE,Noble Corporation Plc,Energy
+CVLT,Commvault Systems,Information Technology
+VLY,Valley National,Financials
+ZWS,Zurn Elkay Water Solutions Corp,Industrials
+TXG,10X Genomics Class A,Health Care
+RYTM,Rhythm Pharmaceuticals,Health Care
+IDCC,Interdigital Inc,Information Technology
+RIOT,Riot Platforms,Information Technology
 FTDR,Frontdoor Inc,Consumer Discretionary
-HUT,Hut Corp,Information Technology
-MUR,Murphy Oil,Energy
-VAL,Valaris Ltd,Energy
-SIGI,Selective Insurance Group,Financials
-BOX,Box Inc Class A,Information Technology
-HIMS,Hims Hers Health Class A,Health Care
-MXL,Maxlinear,Information Technology
-EPRT,Essential Properties Realty Trust,Real Estate
-HWC,Hancock Whitney,Financials
-GRAL,Grail Inc,Health Care
-CWST,Casella Waste Systems Class A,Industrials
-ENS,Enersys,Industrials
-ESNT,Essent Group,Financials
-ACIW,Aci Worldwide,Information Technology
-NPO,Enpro,Industrials
+FLR,Fluor Corp,Industrials
+GATX,Gatx,Industrials
+CMC,Commercial Metals,Materials
+LNTH,Lantheus Holdings,Health Care
+CGON,Cg Oncology,Health Care
 JBTM,Jbt Marel,Industrials
-SNEX,Stonex Group Inc,Financials
-AUB,Atlantic Union Bankshares,Financials
-PLXS,Plexus Corp,Information Technology
-ORA,Ormat Tech Inc,Utilities
-HOMB,Home Bancshares Inc,Financials
-TENB,Tenable Holdings Inc,Information Technology
-SSRM,Ssr Mining,Materials
+SWX,Southwest Gas Holdings,Utilities
+OSCR,Oscar Health Class A,Financials
+TXNM,Txnm Energy Inc,Utilities
+EPRT,Essential Properties Realty Trust,Real Estate
+SIGI,Selective Insurance Group,Financials
+COGT,Cogent Biosciences,Health Care
+SUPN,Supernus,Health Care
+CWST,Casella Waste Systems Class A,Industrials
+LGND,Ligand Pharmaceuticals,Health Care
+UBSI,United Bankshares,Financials
+BIP,Brookfield Infrastructure Partners,Utilities
+GBCI,Glacier Bancorp Inc,Financials
+BOX,Box Inc Class A,Information Technology
+SRRK,Scholar Rock Holding,Health Care
+XMTR,Xometry Class A,Industrials
+ESE,Esco Technologies,Industrials
+PBF,Pbf Energy Class A,Energy
+HUT,Hut Corp,Information Technology
+ESNT,Essent Group,Financials
+NPO,Enpro,Industrials
+MATX,Matson Inc,Industrials
+NJR,New Jersey Resources Corp,Utilities
 VRNS,Varonis Systems,Information Technology
-HRI,Herc Holdings,Industrials
-BCPC,Balchem,Materials
-AROC,Archrock,Energy
+IBP,Installed Building Products,Consumer Discretionary
 HAE,Haemonetics Corp,Health Care
 GVA,Granite Construction,Industrials
-NJR,New Jersey Resources Corp,Utilities
-CNO,Cno Financial Group,Financials
-CNX,Cnx Resources,Energy
-ABCB,Ameris Bancorp,Financials
-RYTM,Rhythm Pharmaceuticals,Health Care
-CAKE,Cheesecake Factory Inc,Consumer Discretionary
-POR,Portland General Electric,Utilities
-NSIT,Insight Enterprises Inc,Information Technology
-NOVT,Novanta,Information Technology
-URBN,Urban Outfitters,Consumer Discretionary
-MMED,Minimed Inc,Health Care
-PI,Impinj,Information Technology
-RDNT,Radnet,Health Care
-SR,Spire Inc,Utilities
-KRG,Kite Realty Group Trust Reit,Real Estate
-TTAN,Servicetitan Class A,Information Technology
-COGT,Cogent Biosciences,Health Care
-OUT,Outfront Media,Real Estate
-MMSI,Merit Medical Systems Inc,Health Care
-PECO,Phillips Edison And Company,Real Estate
-ASB,Associated Bancorp,Financials
-IBP,Installed Building Products,Consumer Discretionary
-HNGE,Hinge Health Class A,Health Care
-OPCH,Option Care Health Inc,Health Care
-SXT,Sensient Technologies,Materials
-OGS,One Gas,Utilities
-SBRA,Sabra Health Care Reit,Real Estate
-NWE,Northwestern Energy Group,Utilities
-AX,Axos Financial,Financials
-PTEN,Patterson Uti Energy Inc,Energy
-PTCT,Ptc Therapeutics,Health Care
-SRRK,Scholar Rock Holding,Health Care
-ORKA,Oruka Therapeutics,Health Care
-XMTR,Xometry Class A,Industrials
 CVCO,Cavco Industries,Consumer Discretionary
-HASI,Ha Sustainable Infrastructure Capi,Financials
-VCTR,Victory Capital Holdings Class A,Financials
-KGS,Kodiak Gas Services Inc,Energy
-EBC,Eastern Bankshares Inc,Financials
-CGON,Cg Oncology,Health Care
-CON,Concentra Group Holdings Parent In,Health Care
-LUMN,Lumen Technologies,Communication Services
-INSW,International Seaways,Energy
-AGX,Argan,Industrials
-BIPC,Brookfield Infrastructure Corp Cla,Utilities
+MGY,Magnolia Oil Gas Corp Class A,Energy
+POR,Portland General Electric,Utilities
+MMED,Minimed Inc,Health Care
 SKY,Champion Homes Inc,Consumer Discretionary
-UFPI,Ufp Industries,Industrials
-RDN,Radian Group,Financials
-MTRN,Materion,Materials
-CRGY,Crescent Energy Class A,Energy
-WHD,Cactus Class A,Energy
-CRSP,Crispr Therapeutics Ag,Health Care
-SYNA,Synaptics,Information Technology
-RXO,Rxo Inc,Industrials
-SIG,Signet Jewelers,Consumer Discretionary
-RIOT,Riot Platforms,Information Technology
-CSW,Csw Industrials,Industrials
-HCC,Warrior Met Coal Inc,Materials
-PIPR,Piper Sandler Companies,Financials
-DFTX,Definium Therapeutics Inc,Health Care
-GLNG,Golar Lng,Energy
-HTFL,Heartflow Inc,Health Care
-TVTX,Travere Therapeutics,Health Care
-DK,Delek Us Holdings Inc,Energy
-CDNA,Caredx,Health Care
-MIR,Mirion Technologies Class A,Information Technology
-FULT,Fulton Financial,Financials
-LIVN,Livanova Plc,Health Care
-MYRG,Myr Group Inc,Industrials
-CNR,Core Natural Resources,Energy
-TCBI,Texas Capital Bancshares,Financials
-BMI,Badger Meter,Information Technology
+PLXS,Plexus Corp,Information Technology
+HOMB,Home Bancshares Inc,Financials
 YOU,Clear Secure Class A,Information Technology
-BRZE,Braze Class A,Information Technology
-TDW,Tidewater,Energy
-MRCY,Mercury Systems Inc,Industrials
-PSMT,Pricesmart,Consumer Staples
-UCB,United Community Banks Inc,Financials
-WK,Workiva Class A,Information Technology
-ITGR,Integer Holdings Corp,Health Care
-MC,Moelis Class A,Financials
-ROAD,Construction Partners Class A,Industrials
-SKT,Tanger,Real Estate
-CRC,California Resources,Energy
-QTWO,Q2 Holdings Inc,Information Technology
-BCO,Brinks,Industrials
-CATY,Cathay General Bancorp,Financials
-ENVA,Enova International,Financials
-PRM,Perimeter Solutions,Materials
-CORZ,Core Scientific Inc,Information Technology
-INDV,Indivior Pharmaceuticals Inc,Health Care
-BGC,Bgc Group Inc Class A,Financials
-ADPT,Adaptive Biotechnologies,Health Care
-SFBS,Servisfirst Bancshares Inc,Financials
-HP,Helmerich & Payne,Energy
-ITRI,Itron,Information Technology
-MTH,Meritage Corp,Consumer Discretionary
-CVSA,Covista,Consumer Discretionary
-KNSA,Kiniksa Pharmaceuticals Internatio,Health Care
-STNG,Scorpio Tankers,Energy
+SBRA,Sabra Health Care Reit,Real Estate
+BCPC,Balchem,Materials
+ORKA,Oruka Therapeutics,Health Care
+ABCB,Ameris Bancorp,Financials
+ORA,Ormat Tech Inc,Utilities
+PECO,Phillips Edison And Company,Real Estate
+AUB,Atlantic Union Bankshares,Financials
+LIVN,Livanova Plc,Health Care
+CNX,Cnx Resources,Energy
+ACIW,Aci Worldwide,Information Technology
+TENB,Tenable Holdings Inc,Information Technology
+CAKE,Cheesecake Factory Inc,Consumer Discretionary
 VSEC,Vse Corp,Industrials
-BDC,Belden,Information Technology
-APLE,Apple Hospitality Reit Inc,Real Estate
-CNK,Cinemark Holdings Inc,Communication Services
-OII,Oceaneering International Inc,Energy
-WSFS,Wsfs Financial,Financials
-KTB,Kontoor Brands,Consumer Discretionary
-BOOT,Boot Barn Holdings,Consumer Discretionary
-INDB,Independent Bank Corp,Financials
-IRTC,Irhythm Holdings Inc,Health Care
-FFIN,First Financial Bankshares Inc,Financials
-AZZ,Azz Inc,Industrials
-VCYT,Veracyte,Health Care
-ICUI,Icu Medical,Health Care
-FBP,First Bancorp,Financials
-KFY,Korn Ferry,Industrials
+VCTR,Victory Capital Holdings Class A,Financials
+OUT,Outfront Media,Real Estate
+CNO,Cno Financial Group,Financials
+OGS,One Gas,Utilities
+BCO,Brinks,Industrials
+RDNT,Radnet,Health Care
+KRG,Kite Realty Group Trust Reit,Real Estate
+SSRM,Ssr Mining,Materials
+SXT,Sensient Technologies,Materials
+NE,Noble Corporation Plc,Energy
 MIRM,Mirum Pharmaceuticals,Health Care
-OPLN,Openlane,Industrials
-MRX,Marex Group Ltd,Financials
-AVNT,Avient Corp,Materials
-AIR,Aar,Industrials
-LAUR,Laureate Education,Consumer Discretionary
-SEI,Solaris Energy Infrastructure Inc,Energy
-RUSHA,Rush Enterprises Class A,Industrials
-CVBF,Cvb Financial Corp,Financials
-QBTS,D Wave Quantum,Information Technology
-CDP,Copt Defense Properties,Real Estate
-EXPO,Exponent,Industrials
-KOD,Kodiak Sciences,Health Care
+MMSI,Merit Medical Systems Inc,Health Care
+CON,Concentra Group Holdings Parent In,Health Care
+PTCT,Ptc Therapeutics,Health Care
+SR,Spire Inc,Utilities
+OPCH,Option Care Health,Health Care
+HWC,Hancock Whitney,Financials
+RIG,Transocean,Energy
+TVTX,Travere Therapeutics,Health Care
+ASB,Associated Bancorp,Financials
+RDN,Radian Group,Financials
+HRI,Herc Holdings,Industrials
+ADPT,Adaptive Biotechnologies,Health Care
+BMI,Badger Meter,Information Technology
+ENS,Enersys,Industrials
+RXO,Rxo Inc,Industrials
+PI,Impinj,Information Technology
+UFPI,Ufp Industries,Industrials
+HNGE,Hinge Health Class A,Health Care
+AROC,Archrock,Energy
+HASI,Ha Sustainable Infrastructure Capi,Financials
+CSW,Csw Industrials,Industrials
 DNTH,Dianthus Therapeutics,Health Care
-CHEF,Chefs Warehouse Inc,Consumer Staples
-KLIC,Kulicke And Soffa Industries Inc,Information Technology
-GFF,Griffon,Industrials
+AX,Axos Financial,Financials
+KOD,Kodiak Sciences,Health Care
+KNSA,Kiniksa Pharmaceuticals Internatio,Health Care
 ATMU,Atmus Filtration Technologies,Industrials
-CBT,Cabot Corp,Materials
-RELY,Remitly Global,Financials
-GTX,Garrett Motion,Consumer Discretionary
-WSBC,Wesbanco,Financials
-UEC,Uranium Energy,Energy
-PARR,Par Pacific Holdings,Energy
-DORM,Dorman Products,Consumer Discretionary
-UNF,Unifirst,Industrials
-RGTI,Rigetti Computing,Information Technology
-VSH,Vishay Intertechnology,Information Technology
-PJT,Pjt Partners Class A,Financials
-PLMR,Palomar Holdings,Financials
+NSIT,Insight Enterprises Inc,Information Technology
+PSMT,Pricesmart,Consumer Staples
+MUR,Murphy Oil,Energy
+KTB,Kontoor Brands,Consumer Discretionary
+GRAL,Grail Inc,Health Care
+PRM,Perimeter Group,Materials
+VAL,Valaris Ltd,Energy
+HCC,Warrior Met Coal Inc,Materials
+EBC,Eastern Bankshares Inc,Financials
+SYNA,Synaptics,Information Technology
+KGS,Kodiak Gas Services Inc,Energy
+TTAN,Servicetitan Class A,Information Technology
+ITRI,Itron,Information Technology
+BRZE,Braze Class A,Information Technology
+SKT,Tanger,Real Estate
+EXPO,Exponent,Industrials
+BGC,Bgc Group Inc Class A,Financials
+SIG,Signet Jewelers,Consumer Discretionary
+WHD,Cactus Class A,Energy
+INSW,International Seaways,Energy
 ASO,Academy Sports And Outdoors,Consumer Discretionary
-DIOD,Diodes,Information Technology
-DHT,Dht Holdings,Energy
-RNST,Renasant Corp,Financials
-IBOC,International Bancshares Corp,Financials
-XENE,Xenon Pharmaceuticals,Health Care
+BOOT,Boot Barn Holdings,Consumer Discretionary
+APLE,Apple Hospitality Reit Inc,Real Estate
+QTWO,Q2 Holdings Inc,Information Technology
+AIR,Aar,Industrials
+PIPR,Piper Sandler Companies,Financials
+MYRG,Myr Group Inc,Industrials
+PLMR,Palomar Holdings,Financials
+MIR,Mirion Technologies Class A,Information Technology
 TPC,Tutor Perini,Industrials
-ARQT,Arcutis Biotherapeutics,Health Care
-GHC,Graham Holdings Company Class B,Consumer Discretionary
-SLG,Sl Green Realty Reit Corp,Real Estate
-GEO,Geo Group,Industrials
-ABG,Asbury Automotive Group Inc,Consumer Discretionary
-FELE,Franklin Electric,Industrials
-LXP,Lxp Industrial Trust,Real Estate
-IRT,Independence Realty,Real Estate
-MWA,Mueller Water Products Series A,Industrials
-FSLY,Fastly Class A,Information Technology
-OTTR,Otter Tail,Utilities
-HNI,Hni,Industrials
-FFBC,First Financial Bancorp,Financials
-AXTI,Axt,Information Technology
-NIC,Nicolet Bankshares Inc,Financials
-TDS,Telephone And Data Systems,Communication Services
-HIW,Highwoods Properties Reit,Real Estate
-ASH,Ashland,Materials
-CLMT,Calumet,Energy
-NATL,Ncr Atleos,Financials
-AWR,American States Water,Utilities
-NMIH,Nmi Holdings,Financials
-SFNC,Simmons First National Class A,Financials
-ONDS,Ondas Inc,Information Technology
-BNL,Broadstone Net Lease,Real Estate
-MMS,Maximus,Industrials
-FIBK,First Interstate Bancsystem,Financials
-IOVA,Iovance Biotherapeutics Inc,Health Care
+MRCY,Mercury Systems Inc,Industrials
+ICUI,Icu Medical,Health Care
+CNR,Core Natural Resources,Energy
+AVNT,Avient Corp,Materials
+TXCP,Texas Capital Bancshares,Financials
+NOVT,Novanta,Information Technology
+FULT,Fulton Financial,Financials
+URBN,Urban Outfitters,Consumer Discretionary
+RUSHA,Rush Enterprises Class A,Industrials
+DFTX,Definium Therapeutics Inc,Health Care
+MTH,Meritage,Consumer Discretionary
+SNEX,Stonex Group Inc,Financials
+MXL,Maxlinear,Information Technology
+MTRN,Materion,Materials
+UCB,United Community Banks Inc,Financials
+CNK,Cinemark Holdings,Communication Services
 LFST,Lifestance Health Group,Health Care
-RLAY,Relay Therapeutics,Health Care
-STEP,Stepstone Group Class A,Financials
-AMRX,Amneal Pharmaceuticals Inc Class A,Health Care
-SDRL,Seadrill,Energy
-KNF,Knife River Corp,Materials
-JOBY,Joby Aviation Class A,Industrials
-PII,Polaris Inc,Consumer Discretionary
-LRN,Stride Inc,Consumer Discretionary
-MHO,M I Homes Inc,Consumer Discretionary
-TDC,Teradata,Information Technology
-FRSH,Freshworks Class A,Information Technology
-SBCF,Seacoast Banking Of Florida,Financials
-CPK,Chesapeake Utilities,Utilities
-NHI,National Health Investors Reit,Real Estate
-DAVE,Dave Class A,Financials
-GNW,Genworth Financial Inc,Financials
-SKYW,Skywest,Industrials
-VAC,Marriott Vacations Worldwide,Consumer Discretionary
-FLG,Flagstar Bank National Association,Financials
-CBU,Community Financial System Inc,Financials
-TOWN,Townebank,Financials
-IBRX,Immunitybio,Health Care
-TNGX,Tango Therapeutics,Health Care
-MSGE,Madison Square Garden Entertainmen,Communication Services
-OSIS,Osi Systems,Information Technology
-AVA,Avista,Utilities
-SHOO,Steven Madden,Consumer Discretionary
+LAUR,Laureate Education,Consumer Discretionary
+ENVA,Enova International,Financials
+CATY,Cathay General Bancorp,Financials
+GFF,Griffon,Industrials
+SFBS,Servisfirst Bancshares Inc,Financials
+GEO,Geo Group,Industrials
+AGX,Argan,Industrials
+CDNA,Caredx,Health Care
 LQDA,Liquidia,Health Care
-ERAS,Erasca,Health Care
-CWK,Cushman And Wakefield Ltd,Real Estate
-ABM,Abm Industries Inc,Industrials
-KAI,Kadant Inc,Industrials
-ACLS,Axcelis Technologies,Information Technology
-KNTK,Kinetik Holdings Class A,Energy
-PK,Park Hotels Resorts Inc,Real Estate
-WAY,Waystar Holding,Health Care
-TARS,Tarsus Pharmaceuticals,Health Care
-AEO,American Eagle Outfitters,Consumer Discretionary
-ALRM,Alarm.Com Holdings,Information Technology
+XENE,Xenon Pharmaceuticals,Health Care
+BDC,Belden,Information Technology
 MGNI,Magnite,Communication Services
-MANE,Veradermics,Health Care
-HURN,Huron Consulting Group,Industrials
-NOG,Northern Oil And Gas,Energy
-BWIN,Baldwin Insurance Group Class A,Financials
-LMND,Lemonade Inc,Financials
-GPI,Group Automotive Inc,Consumer Discretionary
-CLBK,Columbia Financial Inc,Financials
-OSW,Onespaworld Holdings Ltd,Consumer Discretionary
-ATRC,Atricure,Health Care
-AGYS,Agilysys Inc,Information Technology
-SPSC,Sps Commerce,Information Technology
+PTEN,Patterson Uti Energy,Energy
+GHC,Graham Holdings Company Class B,Consumer Discretionary
+TDW,Tidewater,Energy
+GLNG,Golar Lng,Energy
+MRX,Marex Group Ltd,Financials
+CORZ,Core Scientific Inc,Information Technology
+MC,Moelis Class A,Financials
+STEP,Stepstone Group Inc Class A,Financials
+WSFS,Wsfs Financial,Financials
+INDB,Independent Bank Corp,Financials
+CRSP,Crispr Therapeutics Ag,Health Care
+LUMN,Lumen Technologies,Communication Services
+GTX,Garrett Motion,Consumer Discretionary
+CVSA,Covista,Consumer Discretionary
+AZZ,Azz Inc,Industrials
+FFIN,First Financial Bankshares Inc,Financials
+DIOD,Diodes,Information Technology
 SPHR,Sphere Entertainment Class A,Communication Services
-CXW,Corecivic Reit,Industrials
-CURB,Curbline Properties,Real Estate
-WDFC,Wd-40,Consumer Staples
-AMLX,Amylyx Pharmaceuticals,Health Care
-HWKN,Hawkins Inc,Materials
-VGNT,Versigent Plc,Consumer Discretionary
-BKU,Bankunited,Financials
-CWT,California Water Service Group,Utilities
-DNOW,Dnow,Industrials
-PRK,Park National Corp,Financials
-DRH,Diamondrock Hospitality,Real Estate
-CSTM,Constellium Se Class A,Materials
-CXT,Crane Nxt,Information Technology
-SXI,Standex International Corp,Industrials
-EXTR,Extreme Networks,Information Technology
-KBH,Kb Home,Consumer Discretionary
-WT,Wisdomtree,Financials
-MGRC,Mcgrath Rent,Industrials
-PFS,Provident Financial Services Inc,Financials
-BELFB,Bel Fuse Class B,Information Technology
-IDYA,Ideaya Biosciences,Health Care
-COCO,The Vita Coco Company,Consumer Staples
-AVPT,Avepoint Class A,Information Technology
-BCC,Boise Cascade,Industrials
-KN,Knowles,Information Technology
-ACHC,Acadia Healthcare Company,Health Care
-ACHR,Archer Aviation Class A,Industrials
-CALM,Cal Maine Foods,Consumer Staples
-ARCB,Arcbest,Industrials
-UNFI,United Natural Foods Inc,Consumer Staples
-EWTX,Edgewise Therapeutics,Health Care
-DNLI,Denali Therapeutics,Health Care
-MGEE,Mge Energy,Utilities
-FIVN,Five9,Information Technology
-SHAK,Shake Shack Inc Class A,Consumer Discretionary
-NTCT,Netscout Systems,Information Technology
-AAP,Advance Auto Parts Inc,Consumer Discretionary
-AMC,Amc Entertainment Holdings Class A,Communication Services
-NAVN,Navan Class A,Consumer Discretionary
-BTU,Peabody Energy Corp,Energy
-DGII,Digi International,Information Technology
-DX,Dynex Capital Reit,Financials
-LBRT,Liberty Energy Class A,Energy
-FUL,Hb Fuller,Materials
-KSS,Kohls Corp,Consumer Discretionary
-JOE,St Joe,Real Estate
-AAMI,Acadian Asset Management,Financials
-BEAM,Beam Therapeutics,Health Care
-NHC,National Healthcare Corp,Health Care
-AMBA,Ambarella,Information Technology
-AKR,Acadia Realty Trust Reit,Real Estate
-MCY,Mercury General,Financials
-CBZ,Cbiz,Industrials
-GPOR,Gulfport Energy,Energy
-FBK,Fb Financial,Financials
-CELC,Celcuity,Health Care
-NBTB,Nbt Bancorp,Financials
-ACAD,Acadia Pharmaceuticals,Health Care
-CECO,Ceco Environmental,Industrials
-IRON,Disc Medicine,Health Care
-MIAX,Miami International Holdings,Financials
-CUBI,Customers Bancorp,Financials
-MARA,Mara Holdings,Information Technology
-BOH,Bank Of Hawaii,Financials
-PENG,Penguin Solutions Inc,Information Technology
-AXGN,Axogen,Health Care
-ADMA,Adma Biologics,Health Care
-NEOG,Neogen,Health Care
-FBNC,First Bancorp,Financials
-NGVT,Ingevity,Materials
-UE,Urban Edge Properties,Real Estate
-ACMR,Acm Research Class A,Information Technology
-PRVA,Privia Health Group Inc,Health Care
-ELVN,Enliven Therapeutics,Health Care
-BANC,Banc Of California,Financials
-DYN,Dyne Therapeutics,Health Care
-BBT,Beacon Financial,Financials
-REZI,Resideo Technologies,Industrials
-FCPT,Four Corners Property Inc Trust,Real Estate
-NRIX,Nurix Therapeutics,Health Care
-DAN,Dana Incorporated Inc,Consumer Discretionary
-WRBY,Warby Parker Class A,Consumer Discretionary
-VVX,V2X,Industrials
-DXC,Dxc Technology,Information Technology
-PATK,Patrick Industries,Consumer Discretionary
-IMVT,Immunovant,Health Care
-LION,Lionsgate Studios,Communication Services
-FRME,First Merchants,Financials
-TRMK,Trustmark,Financials
-BKD,Brookdale Senior Living Inc,Health Care
-PLUS,Eplus,Information Technology
-TNK,Teekay Tankers Ltd Class A,Energy
-CIFR,Cipher Digital Inc,Information Technology
-IOSP,Innospec Inc,Materials
-BHE,Benchmark Electronics Inc,Information Technology
-BATRK,Atlanta Braves Holdings Series C,Communication Services
+FELE,Franklin Electric,Industrials
+ERAS,Erasca,Health Care
+PII,Polaris Inc,Consumer Discretionary
+KFY,Korn Ferry,Industrials
+CBT,Cabot Corp,Materials
+CVBF,Cvb Financial Corp,Financials
+CHEF,Chefs Warehouse Inc,Consumer Staples
+DORM,Dorman Products,Consumer Discretionary
 VRDN,Viridian Therapeutics Ors,Health Care
-POWI,Power Integrations,Information Technology
-LCII,Lci Industries,Consumer Discretionary
-MD,Pediatrix Medical Group Inc,Health Care
-PEB,Pebblebrook Hotel Trust Reit,Real Estate
-PHIN,Phinia,Consumer Discretionary
-NCNO,Ncino,Information Technology
-BANF,Bancfirst Corp,Financials
-CARG,Cargurus Class A,Communication Services
-ROG,Rogers,Information Technology
-CRVL,Corvel,Health Care
-CALY,Callaway Golf Company,Consumer Discretionary
-EFSC,Enterprise Financial Services Corp,Financials
-COHU,Cohu,Information Technology
-FLYW,Flywire,Financials
-ADEA,Adeia,Information Technology
-CENX,Century Aluminum,Materials
-VECO,Veeco Instruments,Information Technology
-TRN,Trinity Industries Inc,Industrials
-APAM,Artisan Partners Asset Management,Financials
-RRR,Red Rock Resorts Ors Class A,Consumer Discretionary
-HGV,Hilton Grand Vacations,Consumer Discretionary
-NTB,Bank Of Nt Butterfield & Son Ltd,Financials
-GOLF,Acushnet Holdings Corp,Consumer Discretionary
-BETA,Beta Technologies Class A,Industrials
-CLDX,Celldex Therapeutics,Health Care
-PBH,Prestige Consumer Healthcare,Health Care
-SUPN,Supernus Pharmaceuticals,Health Care
-ADUS,Addus Homecare Corp,Health Care
-TALO,Talos Energy,Energy
-IVT,Inventrust Properties,Real Estate
-BUSE,First Busey,Financials
-RAMP,Liveramp Holdings Inc,Information Technology
-IMAX,Imax,Communication Services
-SHO,Sunstone Hotel Investors Reit Inc,Real Estate
-SKWD,Skyward Specialty Insurance Group,Financials
-RH,Rh,Consumer Discretionary
-BANR,Banner Corp,Financials
-WTTR,Select Water Solutions Class A,Energy
-LTC,Ltc Properties Reit,Real Estate
-LGN,Legence Class A,Industrials
-HCI,Hci Group Inc,Financials
-NWBI,Northwest Bancshares Inc,Financials
-DXPE,Dxp Enterprises,Industrials
-INTA,Intapp,Information Technology
-NEO,Neogenomics,Health Care
+ABG,Asbury Automotive Group Inc,Consumer Discretionary
+MWA,Mueller Water Products Series A,Industrials
+NATL,Ncr Atleos,Financials
+TNGX,Tango Therapeutics,Health Care
+CDP,Copt Defense Properties,Real Estate
+STNG,Scorpio Tankers,Energy
+HTFL,Heartflow Inc,Health Care
+SEI,Solaris Energy Infrastructure Inc,Energy
+OPLN,Openlane,Industrials
+PJT,Pjt Partners Class A,Financials
+HP,Helmerich & Payne,Energy
+WSBC,Wesbanco,Financials
+CRGY,Crescent Energy Class A,Energy
+ROAD,Construction Partners Class A,Industrials
+IRT,Independence Realty,Real Estate
+HNI,Hni,Industrials
+FBP,First Bancorp,Financials
+BNL,Broadstone Net Lease,Real Estate
+WK,Workiva Class A,Information Technology
+RNST,Renasant Corp,Financials
+VSH,Vishay Intertechnology,Information Technology
+AWR,American States Water,Utilities
+IBOC,International Bancshares Corp,Financials
+SLG,Sl Green Realty Reit Corp,Real Estate
+RELY,Remitly Global,Financials
+CRC,California Resources,Energy
+AEO,American Eagle Outfitters,Consumer Discretionary
+TDC,Teradata,Information Technology
+ARQT,Arcutis Biotherapeutics,Health Care
+RLAY,Relay Therapeutics,Health Care
+OII,Oceaneering International,Energy
+NIC,Nicolet Bankshares Inc,Financials
+EWTX,Edgewise Therapeutics,Health Care
+CBU,Community Financial System Inc,Financials
+EXTR,Extreme Networks,Information Technology
+HIW,Highwoods Properties Reit,Real Estate
+AVA,Avista,Utilities
+KAI,Kadant Inc,Industrials
+CWK,Cushman And Wakefield Ltd,Real Estate
+AMRX,Amneal Pharmaceuticals Inc Class A,Health Care
+FIBK,First Interstate Bancsystem,Financials
+ACLS,Axcelis Technologies,Information Technology
+FFBC,First Financial Bancorp,Financials
+UNF,Unifirst,Industrials
+MHO,M I Homes Inc,Consumer Discretionary
+ACHC,Acadia Healthcare Company,Health Care
+HIMS,Hims Hers Health Class A,Health Care
+DK,Delek Us Holdings Inc,Energy
+ASH,Ashland,Materials
+TARS,Tarsus Pharmaceuticals,Health Care
+CPK,Chesapeake Utilities,Utilities
+LRN,Stride Inc,Consumer Discretionary
+MSGE,Madison Square Garden Entertainmen,Communication Services
 TMDX,Transmedics Group,Health Care
-KMT,Kennametal,Industrials
-DCO,Ducommun,Industrials
-UCTT,Ultra Clean Holdings Inc,Information Technology
-PACS,Pacs Group,Health Care
-NWL,Newell Brands Inc,Consumer Discretionary
-PRGO,Perrigo Plc,Health Care
-SEZL,Sezzle Inc,Financials
-HLIO,Helios Technologies Inc,Industrials
-MZTI,Marzetti,Consumer Staples
-CNS,Cohen & Steers Inc,Financials
-IPAR,Interparfums Inc,Consumer Staples
-UFPT,Ufp Technologies Inc,Health Care
-MAN,Manpower,Industrials
-CALX,Calix Networks,Information Technology
-ECPG,Encore Capital Group,Financials
-ANDE,Andersons Inc,Consumer Staples
-CPRI,Capri Holdings Ltd,Consumer Discretionary
-TILE,Interface,Industrials
-PTON,Peloton Interactive Class A,Consumer Discretionary
-SYBT,Stock Yards Bancorp Inc,Financials
-NWN,Northwest Natural Holding Company,Utilities
-PGNY,Progyny,Health Care
-WAFD,Wafd Inc,Financials
-FCF,First Commonwealth Financial Corp,Financials
-PURR,Hyperliquid Strategies Inc,Health Care
-KWR,Quaker Houghton Corp,Materials
-USAR,Usa Rare Earth Class A,Materials
-BFH,Bread Financial Holdings,Financials
-HTO,H2O America,Utilities
-CC,Chemours,Materials
-XNCR,Xencor,Health Care
-OFG,Ofg Bancorp,Financials
-LASR,Nlight,Information Technology
-EPAC,Enerpac Tool Group Class A,Industrials
-PRCH,Porch Group,Financials
+DHT,Dht Holdings,Energy
+IRTC,Irhythm Holdings Inc,Health Care
+KLIC,Kulicke And Soffa Industries Inc,Information Technology
+SFNC,Simmons First National Class A,Financials
+IMVT,Immunovant,Health Care
+AXGN,Axogen,Health Care
+FLG,Flagstar Bank National Association,Financials
+ABM,Abm Industries Inc,Industrials
+MMS,Maximus,Industrials
+SKYW,Skywest,Industrials
+ALRM,Alarm.Com Holdings,Information Technology
+TDS,Telephone And Data Systems,Communication Services
+OSW,Onespaworld Holdings Ltd,Consumer Discretionary
+VGNT,Versigent Plc,Consumer Discretionary
+OSIS,Osi Systems,Information Technology
+AMLX,Amylyx Pharmaceuticals,Health Care
+SHAK,Shake Shack Inc Class A,Consumer Discretionary
+ADMA,Adma Biologics,Health Care
 VCEL,Vericel,Health Care
-BHVN,Biohaven,Health Care
-RXRX,Recursion Pharmaceuticals Class A,Health Care
-FTRE,Fortrea Holdings Inc,Health Care
-GLOB,Globant,Information Technology
-LPG,Dorian Lpg,Energy
-NVTS,Navitas Semiconductor,Information Technology
-VC,Visteon,Consumer Discretionary
-PENN,Penn Entertainment,Consumer Discretionary
-FIGS,Figs Class A,Consumer Discretionary
-GPGI,Gpgi Inc Class A,Information Technology
-UUUU,Energy Fuels,Energy
-GEF,Greif Inc Class A,Materials
-EVTC,Evertec Inc,Financials
-WLY,John Wiley And Sons Class A,Communication Services
-UPST,Upstart Holdings,Financials
-SMA,Smartstop Self Storage Reit Inc,Real Estate
-SPNT,Siriuspoint,Financials
-VERA,Vera Therapeutics Class A,Health Care
-INSP,Inspire Medical Systems,Health Care
-AUPH,Aurinia Pharmaceuticals,Health Care
-OUST,Ouster,Information Technology
-BBUC,Brookfield Business Corp Class A,Industrials
-RDW,Redwire,Industrials
-FA,First Advantage,Industrials
-SMR,Nuscale Power Corp Class A,Industrials
-AGM,Federal Agricultural Mortgage Non,Financials
-PAY,Paymentus Holdings Inc Class A,Financials
-CLSK,Cleanspark,Information Technology
-WOR,Worthington Enterprises,Industrials
+CWT,Watermark Utilities,Utilities
+WDFC,Wd-40,Consumer Staples
+DNLI,Denali Therapeutics,Health Care
+AGYS,Agilysys Inc,Information Technology
+TOWN,Townebank,Financials
+BWIN,Baldwin Insurance Group Class A,Financials
+KNTK,Kinetik Holdings Class A,Energy
+PRVA,Privia Health Group Inc,Health Care
+GPI,Group Automotive,Consumer Discretionary
+KNF,Knife River Corp,Materials
+KSS,Kohls Corp,Consumer Discretionary
+PARR,Par Pacific Holdings,Energy
+HWKN,Hawkins Inc,Materials
+XERS,Xeris Biopharma Holdings,Health Care
+CURB,Curbline Properties,Real Estate
+VAC,Marriott Vacations Worldwide,Consumer Discretionary
+WAY,Waystar Holding,Health Care
+SBCF,Seacoast Banking Of Florida,Financials
+NAVN,Navan Class A,Consumer Discretionary
+REZI,Resideo Technologies,Industrials
+MGRC,Mcgrath Rent,Industrials
+MGEE,Mge Energy,Utilities
+UEC,Uranium Energy,Energy
+OTTR,Otter Tail,Utilities
+NMIH,Nmi Holdings,Financials
+ELVN,Enliven Therapeutics,Health Care
+PK,Park Hotels Resorts Inc,Real Estate
+ARCB,Arcbest,Industrials
+CXW,Corecivic Reit,Industrials
+NHI,National Health Investors Reit,Real Estate
+CLBK,Columbia Financial Inc,Financials
+QBTS,D Wave Quantum,Information Technology
+MIAX,Miami International Holdings,Financials
+DRH,Diamondrock Hospitality,Real Estate
+RGTI,Rigetti Computing,Information Technology
+CALM,Cal Maine Foods,Consumer Staples
+LMND,Lemonade Inc,Financials
+WT,Wisdomtree,Financials
+KBH,Kb Home,Consumer Discretionary
+UNFI,United Natural Foods,Consumer Staples
+AVPT,Avepoint Class A,Information Technology
+LION,Lionsgate Studios,Communication Services
 SLS,Sellas Life Sciences Group Inc,Health Care
-MTX,Minerals Technologies,Materials
-XHR,Xenia Hotels Resorts Reit,Real Estate
-XRAY,Dentsply Sirona,Health Care
-KALU,Kaiser Aluminium,Materials
+IRON,Disc Medicine,Health Care
+COCO,The Vita Coco Company,Consumer Staples
+MANE,Veradermics,Health Care
+AKR,Acadia Realty Trust Reit,Real Estate
+SPSC,Sps Commerce,Information Technology
+IOVA,Iovance Biotherapeutics Inc,Health Care
+FLYW,Flywire,Financials
+PRK,Park National Corp,Financials
+KN,Knowles,Information Technology
+CXT,Crane Nxt,Information Technology
+FRSH,Freshworks Class A,Information Technology
+DYN,Dyne Therapeutics,Health Care
+SHOO,Steven Madden,Consumer Discretionary
+HURN,Huron Consulting Group,Industrials
+BKU,Bankunited,Financials
+PATK,Patrick Industries,Consumer Discretionary
+XNCR,Xencor,Health Care
+HGV,Hilton Grand Vacations,Consumer Discretionary
+CELC,Celcuity,Health Care
+AMC,Amc Entertainment Holdings Class A,Communication Services
+FUL,Hb Fuller,Materials
+GPGI,Gpgi Inc Class A,Information Technology
+SDRL,Seadrill,Energy
+CRVL,Corvel,Health Care
+FSLY,Fastly Class A,Information Technology
+AAP,Advance Auto Parts Inc,Consumer Discretionary
+UE,Urban Edge Properties,Real Estate
+JOBY,Joby Aviation Class A,Industrials
+BELFB,Bel Fuse Class B,Information Technology
+NBTB,Nbt Bancorp,Financials
+PFS,Provident Financial Services Inc,Financials
+PGNY,Progyny,Health Care
+GNW,Genworth Financial Inc,Financials
+ATRC,Atricure,Health Care
+SXI,Standex International Corp,Industrials
+CECO,Ceco Environmental,Industrials
+IDYA,Ideaya Biosciences,Health Care
+BATRK,Atlanta Braves Holdings Series C,Communication Services
+CSTM,Constellium Se Class A,Materials
+BANF,Bancfirst Corp,Financials
+CUBI,Customers Bancorp,Financials
+LCII,Lci Industries,Consumer Discretionary
+PHIN,Phinia,Consumer Discretionary
+FCPT,Four Corners Property Inc Trust,Real Estate
+PLUS,Eplus,Information Technology
+CALY,Callaway Golf Company,Consumer Discretionary
+AAMI,Acadian Asset Management,Financials
+ACMR,Acm Research Class A,Information Technology
+IPAR,Interparfums Inc,Consumer Staples
+DAVE,Dave Class A,Financials
+JOE,St Joe,Real Estate
+DX,Dynex Capital Reit,Financials
+NWL,Newell Brands Inc,Consumer Discretionary
+NOG,Northern Oil And Gas,Energy
+BEAM,Beam Therapeutics,Health Care
+FBK,Fb Financial,Financials
+DXC,Dxc Technology,Information Technology
+DAN,Dana Incorporated Inc,Consumer Discretionary
+FBNC,First Bancorp,Financials
+GPOR,Gulfport Energy,Energy
+BBT,Beacon Financial,Financials
+TRN,Trinity Industries,Industrials
+DNOW,Dnow,Industrials
+SKWD,Skyward Specialty Insurance Group,Financials
+NHC,National Healthcare Corp,Health Care
+PBH,Prestige Consumer Healthcare,Health Care
+MD,Pediatrix Medical Group Inc,Health Care
+NTCT,Netscout Systems,Information Technology
+INTA,Intapp,Information Technology
+CLDX,Celldex Therapeutics,Health Care
+BOH,Bank Of Hawaii,Financials
+TRMK,Trustmark,Financials
+FRME,First Merchants,Financials
+VECO,Veeco Instruments,Information Technology
+CARG,Cargurus Class A,Communication Services
+SEZL,Sezzle Inc,Financials
+POWI,Power Integrations,Information Technology
+AXTI,Axt,Information Technology
+BANR,Banner Corp,Financials
+PEB,Pebblebrook Hotel Trust Reit,Real Estate
+ATEN,A10 Networks,Information Technology
+PENN,Penn Entertainment,Consumer Discretionary
+BCC,Boise Cascade,Industrials
+SHO,Sunstone Hotel Investors Reit Inc,Real Estate
+VVX,V2X,Industrials
+UFPT,Ufp Technologies Inc,Health Care
+WRBY,Warby Parker Class A,Consumer Discretionary
+FA,First Advantage,Industrials
+PTON,Peloton Interactive Class A,Consumer Discretionary
+ALGT,Allegiant Travel,Industrials
+IVT,Inventrust Properties,Real Estate
+ACAD,Acadia Pharmaceuticals,Health Care
+EFSC,Enterprise Financial Services Corp,Financials
+GOLF,Acushnet Holdings Corp,Consumer Discretionary
+VIA,Via Transportation Class A,Information Technology
+NTB,Bank Of Nt Butterfield & Son Ltd,Financials
+NCNO,Ncino,Information Technology
+ADUS,Addus Homecare Corp,Health Care
+VC,Visteon,Consumer Discretionary
+APAM,Artisan Partners Asset Management,Financials
+PRGO,Perrigo Plc,Health Care
+BANC,Banc Of California,Financials
+BKD,Brookdale Senior Living Inc,Health Care
+NEOG,Neogen,Health Care
+CENX,Century Aluminum,Materials
+MARA,Mara Holdings,Information Technology
+MZTI,Marzetti,Consumer Staples
+MCY,Mercury General,Financials
+GLOB,Globant,Information Technology
+NWBI,Northwest Bancshares Inc,Financials
+ACHR,Archer Aviation Class A,Industrials
+VERA,Vera Therapeutics Class A,Health Care
+BTU,Peabody Energy Corp,Energy
+VCYT,Veracyte,Health Care
+BUSE,First Busey,Financials
+NWN,Northwest Natural Holding Company,Utilities
+SMA,Smartstop Self Storage Reit Inc,Real Estate
+LTC,Ltc Properties Reit,Real Estate
+ECPG,Encore Capital Group,Financials
+ONDS,Ondas Inc,Information Technology
+MAN,Manpower,Industrials
+BHE,Benchmark Electronics Inc,Information Technology
+PRCH,Porch Group,Financials
+TNK,Teekay Tankers Ltd Class A,Energy
+IMAX,Imax,Communication Services
+IBRX,Immunitybio,Health Care
+LASR,Nlight,Information Technology
+FIGS,Figs Class A,Consumer Discretionary
+ROG,Rogers,Information Technology
+WWW,Wolverine World Wide,Consumer Discretionary
+KWR,Quaker Houghton Corp,Materials
+CIFR,Cipher Digital Inc,Information Technology
+APPN,Appian Corp Class A,Information Technology
+RRR,Red Rock Resorts Ors Class A,Consumer Discretionary
 HMN,Horace Mann Educators,Financials
-SRPT,Sarepta Therapeutics,Health Care
-LEU,Centrus Energy Class A,Energy
+PENG,Penguin Solutions Inc,Information Technology
+SONO,Sonos,Consumer Discretionary
+SGRY,Surgery Partners,Health Care
+NEO,Neogenomics,Health Care
+BETA,Beta Technologies Class A,Industrials
+PACS,Pacs Group,Health Care
+HCI,Hci Group Inc,Financials
+DGII,Digi International,Information Technology
+HTO,H2O America,Utilities
+LGN,Legence Class A,Industrials
+AZTA,Azenta,Health Care
+XHR,Xenia Hotels Resorts Reit,Real Estate
+PAY,Paymentus Holdings Inc Class A,Financials
+CNS,Cohen & Steers Inc,Financials
+EVTC,Evertec Inc,Financials
+SYBT,Stock Yards Bancorp Inc,Financials
+BHVN,Biohaven,Health Care
+NGVT,Ingevity,Materials
+CPRI,Capri Holdings Ltd,Consumer Discretionary
+DCO,Ducommun,Industrials
+STOK,Stoke Therapeutics,Health Care
+LIND,Lindblad Expeditions Holdings,Consumer Discretionary
+IMNM,Immunome,Health Care
+DXPE,Dxp Enterprises,Industrials
+EPAC,Enerpac Tool Group Class A,Industrials
+BBUC,Brookfield Business Corp Class A,Industrials
+LBRT,Liberty Energy Class A,Energy
+SPNT,Siriuspoint,Financials
+TALO,Talos Energy,Energy
+PVLA,Palvella Therapeutics Inc,Health Care
+FTRE,Fortrea Holdings Inc,Health Care
 CHCO,City Holding,Financials
+OFG,Ofg Bancorp,Financials
+ATRO,Astronics,Industrials
+CALX,Calix Networks,Information Technology
+IOSP,Innospec Inc,Materials
+REPL,Replimune Group,Health Care
+OUST,Ouster,Information Technology
+NTST,Netstreit,Real Estate
+PAYO,Payoneer Global Inc,Financials
+CLMT,Calumet Inc,Energy
+FCF,First Commonwealth Financial Corp,Financials
+TBBK,Bancorp Inc,Financials
+ESTA,Establishment Labs,Health Care
+STNE,Stoneco Class A,Financials
+COHU,Cohu,Information Technology
 AIN,Albany International Corp Class A,Industrials
 TIC,Tic Solutions Inc,Industrials
-SPB,Spectrum Brands Holdings,Consumer Staples
-SONO,Sonos,Consumer Discretionary
 KMPR,Kemper,Financials
-APPN,Appian Corp Class A,Information Technology
-BLKB,Blackbaud,Information Technology
-IMNM,Immunome,Health Care
-PAYO,Payoneer Global Inc,Financials
 CTRI,Centuri Holdings Inc,Industrials
-ATRO,Astronics,Industrials
-SLDE,Slide Insurance Holdings,Financials
-PFSI,Pennymac Financial Services,Financials
-BCRX,Biocryst Pharmaceuticals,Health Care
-CENTA,Central Garden And Pet Class A,Consumer Staples
+WAFD,Wafd Inc,Financials
+AGIO,Agios Pharmaceuticals,Health Care
+WTTR,Select Water Solutions Class A,Energy
+HG,Hamilton Insurance Group Class B,Financials
+BRBR,Bellring Brands,Consumer Staples
+SPB,Spectrum Brands Holdings,Consumer Staples
+MTX,Minerals Technologies,Materials
+XRAY,Dentsply Sirona,Health Care
+MBX,Mbx Biosciences,Health Care
+BLKB,Blackbaud,Information Technology
+TILE,Interface,Industrials
+CC,Chemours,Materials
+GCT,Gigacloud Technology Inc Class A,Consumer Discretionary
 WKC,World Kinect,Energy
-PLUG,Plug Power,Industrials
-CLOV,Clover Health Investments Class A,Health Care
-SGRY,Surgery Partners,Health Care
-DV,Doubleverify Holdings,Communication Services
-LIND,Lindblad Expeditions Holdings,Consumer Discretionary
-ZD,Ziff Davis Inc,Communication Services
+BFH,Bread Financial Holdings,Financials
+WLY,John Wiley And Sons Class A,Communication Services
+HLF,Herbalife Ltd,Consumer Staples
+WOR,Worthington Enterprises,Industrials
+PFSI,Pennymac Financial Services,Financials
+NSP,Insperity,Industrials
+KMT,Kennametal,Industrials
+NVTS,Navitas Semiconductor,Information Technology
+NNI,Nelnet Class A,Financials
 GRBK,Green Brick Partners,Consumer Discretionary
-AMN,Amn Healthcare,Health Care
-PRGS,Progress Software Corp,Information Technology
 GABC,German American Bancorp Inc,Financials
 HAPN,Happen,Financials
-NG,Novagold Resources Inc,Materials
-PRDO,Perdoceo Education,Consumer Discretionary
-NNI,Nelnet Class A,Financials
-XERS,Xeris Biopharma Holdings,Health Care
-ARR,Armour Residential Reit,Financials
-AGIO,Agios Pharmaceuticals,Health Care
-VIA,Via Transportation Class A,Information Technology
-TBBK,Bancorp Inc,Financials
 TNET,Trinet Groupinary,Industrials
-STNE,Stoneco Class A,Financials
-NSP,Insperity,Industrials
-BXMT,Blackstone Mortgage Trust Reit Cla,Financials
-RUN,Sunrun Inc,Industrials
-STBA,S And T Bancorp Inc,Financials
-SOUN,Soundhound Ai Class A,Information Technology
-ATEN,A10 Networks,Information Technology
-BLBD,Blue Bird,Industrials
-CVI,Cvr Energy Inc,Energy
-AI,C3 Ai Class A,Information Technology
-NTST,Netstreit,Real Estate
-HRMY,Harmony Biosciences Hldg,Health Care
-AEHR,Aehr Test Systems,Information Technology
-NMRK,Newmark Group Inc Class A,Real Estate
-LMAT,Lemaitre Vascular,Health Care
-RLJ,Rlj Lodging Trust Reit,Real Estate
-ICFI,Icf International,Industrials
-BULL,Webull Corp Class A,Financials
-SGHC,Super Group,Consumer Discretionary
-PVLA,Palvella Therapeutics Inc,Health Care
+ADEA,Adeia,Information Technology
 SBH,Sally Beauty Holdings,Consumer Discretionary
-CTS,Cts Corp,Information Technology
-DHC,Diversified Healthcare Trust,Real Estate
-WWW,Wolverine World Wide,Consumer Discretionary
-MBX,Mbx Biosciences,Health Care
-ALGT,Allegiant Travel,Industrials
-THRM,Gentherm,Consumer Discretionary
-NTLA,Intellia Therapeutics,Health Care
-DCOM,Dime Commercial Bancshares,Financials
-AMR,Alpha Metallurgical Resource,Materials
-OPEN,Opendoor Technologies Class A,Real Estate
-QCRH,Qcr Holdings Inc,Financials
-KOS,Kosmos Energy,Energy
-HCSG,Healthcare Services Group,Industrials
-ESTA,Establishment Labs,Health Care
-HG,Hamilton Insurance Group Class B,Financials
-WERN,Werner Enterprises,Industrials
-ABSI,Absci Corp,Health Care
-OMCL,Omnicell Inc,Health Care
-BL,Blackline,Information Technology
-ASTH,Astrana Health,Health Care
-GTY,Getty Realty Reit,Real Estate
-ASST,Strive Inc Class A,Health Care
-PRLB,Proto Labs,Industrials
-AMPL,Amplitude Class A,Information Technology
-AZTA,Azenta,Health Care
-HUBG,Hub Group Class A,Industrials
-RCUS,Arcus Biosciences,Health Care
-SRCE,1St Source,Financials
-MQ,Marqeta Class A,Financials
-NAT,Nordic American Tankers,Energy
-CNOB,Connectone Bancorp,Financials
-STRA,Strategic Education,Consumer Discretionary
-DFIN,Donnelley Financial Solutions,Financials
-OBK,Origin Bancorp Inc,Financials
-HUN,Huntsman Corp,Materials
-GCT,Gigacloud Technology Inc Class A,Consumer Discretionary
-PLAB,Photronics,Information Technology
-SFL,Sfl,Energy
-TCBK,Trico Bancshares,Financials
-INVA,Innoviva,Health Care
-CBRL,Cracker Barrel Old Country Store I,Consumer Discretionary
-PDFS,Pdf Solutions,Information Technology
-HOPE,Hope Bancorp Inc,Financials
-SDGR,Schrodinger Inc,Health Care
-CASH,Pathward Financial Inc,Financials
-EFOR,Everforth,Information Technology
 RARE,Ultragenyx Pharmaceutical,Health Care
-SAM,Boston Beer Class A,Consumer Staples
-ALG,Alamo Group,Industrials
-VIR,Vir Biotechnology,Health Care
-ARLO,Arlo Technologies,Information Technology
-NVAX,Novavax,Health Care
-SAFT,Safety Insurance Group Inc,Financials
-BFC,Bank First Corp,Financials
-NBHC,National Bank Holdings Corp Class,Financials
-BXDC,Blackstone Digital Infrastructure,Real Estate
-OCFC,Oceanfirst Financial,Financials
-CNXC,Concentrix,Industrials
-HLMN,Hillman Solutions,Industrials
-TDOC,Teladoc Health Inc,Health Care
-GRC,Gorman-Rupp,Industrials
-IIPR,Innovative Industrial Properties I,Real Estate
-SCL,Stepan,Materials
-GENI,Genius Sports Ltd,Consumer Discretionary
-TRAX,First Tracks Biotherapeutics Inc,Health Care
-OCUL,Ocular Therapeutix,Health Care
-BKE,Buckle,Consumer Discretionary
-LUNR,Intuitive Machines Inc Class A,Industrials
-HTH,Hilltop Holdings,Financials
-HE,Hawaiian Electric Industries,Utilities
-PLGO,Pelagos Insurance Capital Ltd,Financials
-MLKN,Millerknoll,Industrials
-PBI,Pitney Bowes,Industrials
-BLX,Bladex Inc Class E,Financials
-ALHC,Alignment Healthcare,Health Care
-VISN,Vistance Networks Inc,Information Technology
-TRVI,Trevi Therapeutics,Health Care
-ANIP,Ani Pharmaceuticals,Health Care
-PAGS,Pagseguro Digital Ltd Class A,Financials
-GNL,Global Net Lease Inc,Real Estate
-MBC,Masterbrand,Industrials
-PPTA,Perpetua Resources,Materials
-PCRX,Pacira Biosciences,Health Care
 ENR,Energizer Holdings,Consumer Staples
-STOK,Stoke Therapeutics,Health Care
-FLY,Firefly Aerospace,Industrials
+BLBD,Blue Bird,Industrials
+FIVN,Five9,Information Technology
+HCSG,Healthcare Services Group,Industrials
+SGHC,Super Group Ltd,Consumer Discretionary
+LPG,Dorian Lpg,Energy
+PRGS,Progress Software Corp,Information Technology
+STBA,S And T Bancorp Inc,Financials
+RLJ,Rlj Lodging Trust Reit,Real Estate
+CNXC,Concentrix,Industrials
 PRG,Prog Holdings Inc,Financials
-REPL,Replimune Group,Health Care
-XPRO,Expro Ltd,Energy
-TFIN,Triumph Financial,Financials
-PNTG,Pennant Group,Health Care
-ACT,Enact Holdings Inc,Financials
-LKFN,Lakeland Financial Corp,Financials
-HOG,Harley Davidson,Consumer Discretionary
-EFC,Ellington Financial,Financials
-NVCR,Novocure,Health Care
-BFLY,Butterfly Network Class A,Health Care
-BAND,Bandwidth Class A,Communication Services
-URGN,Urogen Pharma,Health Care
-INOD,Innodata,Industrials
-WGS,Genedx Holdings Class A,Health Care
-RYZ,Ryerson Holding,Materials
-ETON,Eton Pharmaceutcials Inc,Health Care
-ALH,Alliance Laundry Holdings,Industrials
-TMP,Tompkins Financial Corp,Financials
-VOYG,Voyager Technologies Class A,Industrials
-ICHR,Ichor Holdings,Information Technology
-VSTS,Vestis,Industrials
-MBIN,Merchants Bancorp,Financials
-ADNT,Adient Plc,Consumer Discretionary
-STC,Stewart Info Services Corp,Financials
-RSI,Rush Street Interactive Class A,Consumer Discretionary
-CNMD,Conmed Corp,Health Care
-QUBT,Quantum Computing,Information Technology
-WS,Worthington Steel Inc,Materials
-HLF,Herbalife Ltd,Consumer Staples
-PEBO,Peoples Bancorp Inc,Financials
-IDT,Idt Class B,Communication Services
-MCRI,Monarch Casino And Resort,Consumer Discretionary
-SBET,Sharplink Inc,Financials
-NKTR,Nektar Therapeutics,Health Care
-NSSC,Napco Security Technologies,Information Technology
-REAL,The Realreal,Consumer Discretionary
-PGEN,Precigen,Health Care
-EPC,Edgewell Personal Care,Consumer Staples
-TNDM,Tandem Diabetes Care,Health Care
-OMER,Omeros,Health Care
-CCS,Century Communities Inc,Consumer Discretionary
-NBR,Nabors Industries,Energy
-NESR,National Energy Services Reunited,Energy
-EYE,National Vision Holdings,Consumer Discretionary
-CERT,Certara,Health Care
-ZYME,Zymeworks,Health Care
-USPH,Us Physical Therapy Inc,Health Care
-AMSC,American Superconductor Corp,Industrials
-WABC,Westamerica Bancorporation,Financials
-STUB,Stubhub Holdings Inc Class A,Communication Services
-INVX,Innovex International Inc,Energy
-GRDN,Guardian Pharmacy Services Class A,Health Care
-DBD,Diebold Nixdorf Inc,Information Technology
-LOB,Live Oak Bancshares,Financials
-UFCS,United Fire Group Inc,Financials
-TPB,Turning Point Brands,Consumer Staples
-DEI,Douglas Emmett Reit,Real Estate
-FSUN,Firstsun Capital Bancorp,Financials
-UVE,Universal Insurance Holdings Inc,Financials
-JJSF,J And J Snack Foods Corp,Consumer Staples
-BBAI,Bigbear.Ai Holdings,Information Technology
-ALNT,Allient Inc,Industrials
-OSBC,Old Second Bancorp Inc,Financials
-FMBH,First Mid Bancshares Inc,Financials
-PD,Pagerduty,Information Technology
-VYX,Ncr Voyix,Information Technology
-GT,Goodyear Tire & Rubber,Consumer Discretionary
-SHLS,Shoals Technologies Group Class A,Industrials
-BHRB,Burke Herbert Financial Services C,Financials
-BY,Byline Bancorp Inc,Financials
-WD,Walker & Dunlop Inc,Financials
-IMKTA,Ingles Markets Class A,Consumer Staples
-KEEL,Keel Infrastructure Corp,Information Technology
-CRAI,Cra International Inc,Industrials
-UMH,Umh Properties Inc,Real Estate
-COTY,Coty Class A,Consumer Staples
-NEXT,Nextdecade,Energy
-GBX,Greenbrier,Industrials
-WMK,Weis Markets,Consumer Staples
-USLM,United States Lime And Minerals In,Materials
-FLO,Flowers Foods Inc,Consumer Staples
-GO,Grocery Outlet Holding,Consumer Staples
-DLO,Dlocal Class A,Financials
-BJRI,Bjs Restaurants Inc,Consumer Discretionary
-SNDX,Syndax Pharmaceuticals,Health Care
-PDM,Piedmont Realty Trust Class A,Real Estate
-CRK,Comstock Resources,Energy
-LZB,La-Z-Boy Inc,Consumer Discretionary
-ADIG,Adi Global Distribution,Information Technology
-ROCK,Gibraltar Industries,Industrials
-XPEL,Xpel,Consumer Discretionary
-NUVB,Nuvation Bio Class A,Health Care
+ETON,Eton Pharmaceuticals Inc,Health Care
+UCTT,Ultra Clean Holdings Inc,Information Technology
+AUPH,Aurinia Pharmaceuticals,Health Care
+CBRL,Cracker Barrel Old Country Store I,Consumer Discretionary
+BXMT,Blackstone Mortgage Trust Reit Cla,Financials
+THRM,Gentherm,Consumer Discretionary
+TRAX,First Tracks Biotherapeutics Inc,Health Care
+GEF,Greif Class A,Materials
+AMPL,Amplitude Class A,Information Technology
+GTY,Getty Realty Reit,Real Estate
+ZD,Ziff Davis Inc,Communication Services
+ARR,Armour Residential Reit,Financials
+CTS,Cts Corp,Information Technology
+BCRX,Biocryst Pharmaceuticals,Health Care
+PRDO,Perdoceo Education,Consumer Discretionary
 UPBD,Upbound Group,Consumer Discretionary
-SCSC,Scansource,Information Technology
-HFWA,Heritage Financial Corp,Financials
-AMPX,Amprius Technologies Inc,Industrials
-CTBI,Community Trust Bancorp,Financials
-ARX,Accelerant Holdings Class A,Financials
-UVSP,Univest Financial Corp,Financials
-WEN,Wendys,Consumer Discretionary
-SG,Sweetgreen Class A,Consumer Discretionary
-NN,Nextnav,Information Technology
-PRSU,Pursuit Attractions And Hospitalit,Consumer Discretionary
-CRI,Carters,Consumer Discretionary
-REX,Rex American Resources,Energy
-PSNL,Personalis,Health Care
+TRVI,Trevi Therapeutics,Health Care
+NMRK,Newmark Group Inc Class A,Real Estate
+AGM,Federal Agricultural Mortgage Non,Financials
+SLDE,Slide Insurance Holdings,Financials
+RH,Rh,Consumer Discretionary
+DCOM,Dime Commercial Bancshares,Financials
+ALH,Alliance Laundry Holdings,Industrials
+LEU,Centrus Energy Class A,Energy
+DHC,Diversified Healthcare Trust,Real Estate
+GRDN,Guardian Pharmacy Services Class A,Health Care
+HLMN,Hillman Solutions,Industrials
+OMCL,Omnicell Inc,Health Care
+KALU,Kaiser Aluminium,Materials
+RCUS,Arcus Biosciences,Health Care
+NBHC,National Bank Holdings Corp Class,Financials
+SAM,Boston Beer Class A,Consumer Staples
+WERN,Werner Enterprises,Industrials
 ENOV,Enovis Corp,Health Care
-AVAH,Aveanna Healthcare Holdings Inc,Health Care
-DCH,Dauch Corporation,Consumer Discretionary
-GIII,G Iii Apparel Group Ltd,Consumer Discretionary
-HLIT,Harmonic,Information Technology
-MCB,Metropolitan Bank Holding Corp,Financials
-TNC,Tennant,Industrials
-NP,Neptune Insurance Holdings Class A,Financials
-PBLS,Parabilis Medicines Inc,Health Care
-VERX,Vertex Class A,Information Technology
-MYE,Myers Industries Inc,Materials
-SLVM,Sylvamo Corp,Materials
-GSHD,Goosehead Insurance Class A,Financials
-TRUP,Trupanion,Financials
-CSTL,Castle Biosciences,Health Care
-VTOL,Bristow Group,Energy
-MLYS,Mineralys Therapeutics,Health Care
-MAZE,Maze Therapeutics,Health Care
-UPWK,Upwork,Industrials
-RPD,Rapid7,Information Technology
-AAT,American Assets Trust Reit,Real Estate
-ECVT,Ecovyst,Materials
-MNKD,Mannkind,Health Care
-PWP,Perella Weinberg Partners Class A,Financials
-MBWM,Mercantile Bank,Financials
-TSHA,Taysha Gene Therapies,Health Care
-STGW,Stagwell Class A,Communication Services
-WLDN,Willdan Group,Industrials
-BRBR,Bellring Brands,Consumer Staples
-HBNC,Horizon Bancorp Inc,Financials
-LNN,Lindsay,Industrials
-CCNE,Cnb Financial Corp,Financials
-UTI,Universal Technical Institute,Consumer Discretionary
-ATEX,Anterix,Communication Services
-GTM,Zoominfo Technologies,Communication Services
-UVV,Universal,Consumer Staples
-PRCT,Procept Biorobotics,Health Care
-AGL,Agilon Health,Health Care
-AMTB,Amerant Bancorp Class A,Financials
-LQDT,Liquidity Services Inc,Industrials
-ASAN,Asana Class A,Information Technology
-SMP,Standard Motor Products Inc,Consumer Discretionary
-LADR,Ladder Capital Corp Class A,Financials
-HZO,Marinemax Inc,Consumer Discretionary
-MSEX,Middlesex Water,Utilities
-DOLE,Dole Plc,Consumer Staples
-CNXN,Pc Connection,Information Technology
-BFST,Business First Bancshares Inc,Financials
-UTZ,Utz Brands Class A,Consumer Staples
-DLX,Deluxe,Industrials
-TRIP,Tripadvisor,Communication Services
-CAC,Camden National Corp,Financials
-TRS,Trimas,Materials
-AORT,Artivion,Health Care
-UAA,Under Armour Inc Class A,Consumer Discretionary
-ZBIO,Zenas Biopharma,Health Care
-CBL,Cbl Associates Properties,Real Estate
-CFFN,Capitol Federal Financial Inc,Financials
-DMRA,Damora Therapeutics Inc,Health Care
+RUN,Sunrun Inc,Industrials
+CLOV,Clover Health Investments Class A,Health Care
+PAGS,Pagseguro Digital Ltd Class A,Financials
+CENTA,Central Garden And Pet Class A,Consumer Staples
+LMAT,Lemaitre Vascular,Health Care
+FLY,Firefly Aerospace,Industrials
+QCRH,Qcr Holdings Inc,Financials
+AMR,Alpha Metallurgical Resource,Materials
+HRMY,Harmony Biosciences Hldg,Health Care
+SRCE,1St Source,Financials
+CNOB,Connectone Bancorp,Financials
+COTY,Coty Class A,Consumer Staples
+OCFC,Oceanfirst Financial,Financials
+DFIN,Donnelley Financial Solutions,Financials
+RDW,Redwire,Industrials
+OBK,Origin Bancorp Inc,Financials
+PLAB,Photronics,Information Technology
+HUN,Huntsman Corp,Materials
+PLGO,Pelagos Insurance Capital Ltd,Financials
+INSP,Inspire Medical Systems,Health Care
+SAFT,Safety Insurance Group Inc,Financials
+RXRX,Recursion Pharmaceuticals Class A,Health Care
+NG,Novagold Resources Inc,Materials
+AMBA,Ambarella,Information Technology
+AI,C3 Ai Class A,Information Technology
+PRLB,Proto Labs,Industrials
+SRPT,Sarepta Therapeutics,Health Care
+UUUU,Energy Fuels,Energy
+VYX,Ncr Voyix,Information Technology
+BXDC,Blackstone Digital Infrastructure,Real Estate
+WD,Walker & Dunlop Inc,Financials
+LUNR,Intuitive Machines Inc Class A,Industrials
+ALG,Alamo Group,Industrials
+UPST,Upstart Holdings,Financials
+SDGR,Schrodinger Inc,Health Care
+HLIO,Helios Technologies Inc,Industrials
+HOG,Harley Davidson,Consumer Discretionary
+WEN,Wendys,Consumer Discretionary
+USPH,Us Physical Therapy Inc,Health Care
+GRC,Gorman-Rupp,Industrials
+PURR,Hyperliquid Strategies Inc,Health Care
+MQ,Marqeta Class A,Financials
+BFC,Bank First Corp,Financials
 TGLS,Tecnoglass Holdings,Industrials
-ORC,Orchid Island Capital Inc,Financials
+HOPE,Hope Bancorp Inc,Financials
+PLUG,Plug Power,Industrials
+ICFI,Icf International,Industrials
+SCL,Stepan,Materials
+AEHR,Aehr Test Systems,Information Technology
+LKFN,Lakeland Financial Corp,Financials
+CNMD,Conmed Corp,Health Care
+TCBK,Trico Bancshares,Financials
+USAR,Usa Rare Earth Class A,Materials
+TDOC,Teladoc Health Inc,Health Care
+STC,Stewart Info Services Corp,Financials
+BLX,Bladex Inc Class E,Financials
+CRAI,Cra International Inc,Industrials
+HTH,Hilltop Holdings,Financials
+CASH,Pathward Financial Inc,Financials
+PPTA,Perpetua Resources,Materials
+NTLA,Intellia Therapeutics,Health Care
+PBLS,Parabilis Medicines Inc,Health Care
+ANDE,Andersons Inc,Consumer Staples
+ANIP,Ani Pharmaceuticals,Health Care
+PRCT,Procept Biorobotics,Health Care
+ABSI,Absci Corp,Health Care
+IIPR,Innovative Industrial Properties I,Real Estate
+JJSF,J And J Snack Foods Corp,Consumer Staples
+INVA,Innoviva,Health Care
+ARLO,Arlo Technologies,Information Technology
+BKE,Buckle,Consumer Discretionary
+MLKN,Millerknoll,Industrials
+NRIX,Nurix Therapeutics,Health Care
+ASTH,Astrana Health,Health Care
+PDFS,Pdf Solutions,Information Technology
+REAL,The Realreal,Consumer Discretionary
+AMN,Amn Healthcare,Health Care
+EFOR,Everforth,Information Technology
+BULL,Webull Corp Class A,Financials
+GENI,Genius Sports Ltd,Consumer Discretionary
+VIR,Vir Biotechnology,Health Care
+ZYME,Zymeworks,Health Care
+EFC,Ellington Financial,Financials
+MBC,Masterbrand,Industrials
+TRUP,Trupanion,Financials
+VSTS,Vestis,Industrials
+ALHC,Alignment Healthcare,Health Care
+PBI,Pitney Bowes,Industrials
+GNL,Global Net Lease Inc,Real Estate
+NAT,Nordic American Tankers,Energy
+BL,Blackline,Information Technology
+VERX,Vertex Class A,Information Technology
+EPC,Edgewell Personal Care,Consumer Staples
+PEBO,Peoples Bancorp Inc,Financials
+SG,Sweetgreen Class A,Consumer Discretionary
+HE,Hawaiian Electric Industries,Utilities
+SFL,Sfl,Energy
+TMP,Tompkins Financial Corp,Financials
+HUBG,Hub Group Class A,Industrials
+OCUL,Ocular Therapeutix,Health Care
+BFLY,Butterfly Network Class A,Health Care
+JBLU,Jetblue Airways,Industrials
+TNC,Tennant,Industrials
+SLVM,Sylvamo Corp,Materials
+ACT,Enact Holdings Inc,Financials
+RYZ,Ryerson Holding,Materials
+MNKD,Mannkind,Health Care
+CERT,Certara,Health Care
+CCS,Century Communities Inc,Consumer Discretionary
+CRI,Carters,Consumer Discretionary
+SHLS,Shoals Technologies Group Class A,Industrials
+CLSK,Cleanspark,Information Technology
+MCRI,Monarch Casino And Resort,Consumer Discretionary
+SMR,Nuscale Power Corp Class A,Industrials
+EYE,National Vision Holdings,Consumer Discretionary
+RSI,Rush Street Interactive Class A,Consumer Discretionary
+MAZE,Maze Therapeutics,Health Care
+WS,Worthington Steel Inc,Materials
+DBD,Diebold Nixdorf Inc,Information Technology
+TFIN,Triumph Financial,Financials
+URGN,Urogen Pharma,Health Care
+NVAX,Novavax,Health Care
+OSBC,Old Second Bancorp Inc,Financials
+WABC,Westamerica Bancorporation,Financials
+BJRI,Bjs Restaurants Inc,Consumer Discretionary
+ADNT,Adient Plc,Consumer Discretionary
+DEI,Douglas Emmett Reit,Real Estate
+DLX,Deluxe,Industrials
+UVE,Universal Insurance Holdings Inc,Financials
+TNDM,Tandem Diabetes Care,Health Care
+NVCR,Novocure,Health Care
+PDM,Piedmont Realty Trust Class A,Real Estate
+NESR,National Energy Services Reunited,Energy
+LOB,Live Oak Bancshares,Financials
+FMBH,First Mid Bancshares Inc,Financials
+WMK,Weis Markets,Consumer Staples
+DMRA,Damora Therapeutics Inc,Health Care
+MBIN,Merchants Bancorp,Financials
+BY,Byline Bancorp Inc,Financials
+ALNT,Allient Inc,Industrials
+BHRB,Burke Herbert Financial Services C,Financials
+PNTG,Pennant Group,Health Care
+STGW,Stagwell Class A,Communication Services
+GBX,Greenbrier,Industrials
+SOUN,Soundhound Ai Class A,Information Technology
+IDT,Idt Class B,Communication Services
+DLO,Dlocal Class A,Financials
+UVSP,Univest Financial Corp,Financials
+FSUN,Firstsun Capital Bancorp,Financials
+UMH,Umh Properties Inc,Real Estate
+ARX,Accelerant Holdings Class A,Financials
+LILAK,Liberty Latin America Class C,Communication Services
+NBR,Nabors Industries,Energy
+BAND,Bandwidth Class A,Communication Services
+GIII,G Iii Apparel Group,Consumer Discretionary
+LZB,La-Z-Boy Inc,Consumer Discretionary
+RPD,Rapid7,Information Technology
+CTBI,Community Trust Bancorp,Financials
+USLM,United States Lime And Minerals In,Materials
+NKTR,Nektar Therapeutics,Health Care
+ATEX,Anterix,Communication Services
+AMSC,American Superconductor Corp,Industrials
+HLIT,Harmonic,Information Technology
+HFWA,Heritage Financial Corp,Financials
+STRA,Strategic Education,Consumer Discretionary
+NUVB,Nuvation Bio Class A,Health Care
+PSNL,Personalis,Health Care
+TSHA,Taysha Gene Therapies,Health Care
+INVX,Innovex International Inc,Energy
+ASST,Strive Inc Class A,Health Care
+UFCS,United Fire Group Inc,Financials
+FUN,Six Flags Entertainment Corp,Consumer Discretionary
+SIBN,Si Bone,Health Care
+AGL,Agilon Health,Health Care
+DCH,Dauch Corporation,Consumer Discretionary
+MCB,Metropolitan Bank Holding Corp,Financials
+OPEN,Opendoor Technologies Class A,Real Estate
+NN,Nextnav,Information Technology
+GO,Grocery Outlet Holding,Consumer Staples
+PRSU,Pursuit Attractions And Hospitalit,Consumer Discretionary
+ECVT,Ecovyst,Materials
+HROW,Harrow,Health Care
+HZO,Marinemax Inc,Consumer Discretionary
+WGS,Genedx Holdings Corp Class A,Health Care
+NEXT,Nextdecade,Energy
+NP,Neptune Insurance Holdings Class A,Financials
+DOLE,Dole Plc,Consumer Staples
+SMP,Standard Motor Products Inc,Consumer Discretionary
+MSEX,Middlesex Water,Utilities
+MBWM,Mercantile Bank,Financials
 ESQ,Esquire Financial Holdings Inc,Financials
-NUTX,Nutex Health Inc,Health Care
-APPS,Digital Turbine,Information Technology
+PD,Pagerduty,Information Technology
+VTOL,Bristow Group,Energy
+MYE,Myers Industries Inc,Materials
+OMER,Omeros,Health Care
+IMKTA,Ingles Markets Class A,Consumer Staples
+WLDN,Willdan Group,Industrials
+BORR,Borr Drilling,Energy
+SMPL,The Simply Good Foods Company,Consumer Staples
+NSSC,Napco Security Technologies,Information Technology
+AAT,American Assets Trust Reit,Real Estate
+HBNC,Horizon Bancorp Inc,Financials
+STUB,Stubhub Holdings Inc Class A,Communication Services
+CBL,Cbl Associates Properties,Real Estate
+QNST,Quinstreet Inc,Communication Services
+PTRN,Pattern Group Series A,Consumer Discretionary
+CSTL,Castle Biosciences,Health Care
+AVAH,Aveanna Healthcare Holdings Inc,Health Care
+XPEL,Xpel,Consumer Discretionary
+ANAB,Anaptysbio,Health Care
+TRS,Trimas,Materials
 YELP,Yelp,Communication Services
+QUBT,Quantum Computing,Information Technology
+INOD,Innodata,Industrials
+GT,Goodyear Tire & Rubber,Consumer Discretionary
+XPRO,Expro Ltd,Energy
+CCNE,Cnb Financial Corp,Financials
+CAC,Camden National Corp,Financials
+LNN,Lindsay,Industrials
+SEPN,Septerna,Health Care
+REX,Rex American Resources,Energy
+NBN,Northeast Bank,Financials
+BFST,Business First Bancshares Inc,Financials
+CRK,Comstock Resources,Energy
+GSHD,Goosehead Insurance Class A,Financials
+BLMN,Bloomin Brands,Consumer Discretionary
+KOS,Kosmos Energy,Energy
+APOG,Apogee Enterprises,Industrials
+ORC,Orchid Island Capital Inc,Financials
+CDRE,Cadre Holdings,Industrials
+VOYG,Voyager Technologies Class A,Industrials
+CNXN,Pc Connection,Information Technology
+PAR,Par Technology,Information Technology
+AMTB,Amerant Bancorp Class A,Financials
+SNDA,Sonida Senior Living,Health Care
+AMPH,Amphastar Pharmaceuticals,Health Care
+TRNS,Transcat,Industrials
+EGBN,Eagle Bancorp,Financials
+CYRX,Cryoport,Health Care
+LADR,Ladder Capital Corp Class A,Financials
 CSR,Centerspace,Real Estate
+CODI,Compass Diversified,Financials
+SBSI,Southside Bancshares Inc,Financials
+UTL,Unitil Corp,Utilities
+CFFN,Capitol Federal Financial Inc,Financials
+MLYS,Mineralys Therapeutics,Health Care
+IART,Integra Lifesciences Holdings,Health Care
+CMPR,Cimpress Plc,Industrials
 DEA,Easterly Government Properties Inc,Real Estate
+ANRO,Alto Neuroscience,Health Care
+AMPX,Amprius Technologies Inc,Industrials
+GDYN,Grid Dynamics Holdings Class A,Information Technology
+ROCK,Gibraltar Industries,Industrials
+ICHR,Ichor Holdings,Information Technology
+TPB,Turning Point Brands,Consumer Staples
+AMAL,Amalgamated Financial Corp,Financials
+UAA,Under Armour Class A,Consumer Discretionary
+UPWK,Upwork,Industrials
+ZBIO,Zenas Biopharma,Health Care
+FLO,Flowers Foods Inc,Consumer Staples
+BBAI,Bigbear.Ai Holdings,Information Technology
+CVI,Cvr Energy Inc,Energy
+TRST,Trustco Bank Corp,Financials
+CSQR,Csquare Inc,Information Technology
+SBET,Sharplink Inc,Financials
+WLTH,Wealthfront,Financials
+KEEL,Keel Infrastructure Corp,Information Technology
+TRIP,Tripadvisor,Communication Services
+THFF,First Financial Corporation Corp,Financials
+KFRC,Kforce,Industrials
+LBRX,Lb Pharmaceuticals Inc,Health Care
+OSPN,Onespan,Information Technology
 AMBQ,Ambiq Micro,Information Technology
 PLSE,Pulse Biosciences,Health Care
-NBN,Northeast Bank,Financials
-DEC,Diversified Energy Company,Energy
-LILAK,Liberty Latin America Class C,Communication Services
-SBSI,Southside Bancshares Inc,Financials
-EGBN,Eagle Bancorp,Financials
-OSPN,Onespan,Information Technology
-HOS,Hornbeck Offshore Services,Energy
-JBLU,Jetblue Airways,Industrials
-INFQ,Infleqtion Inc,Information Technology
-AMAL,Amalgamated Financial Corp,Financials
-GPRE,Green Plains,Energy
-APOG,Apogee Enterprises Inc,Industrials
-CMPR,Cimpress Plc,Industrials
-SEPN,Septerna,Health Care
-KFRC,Kforce,Industrials
-SXC,Suncoke Energy Inc,Materials
-SNDA,Sonida Senior Living,Health Care
-ANAB,Anaptysbio,Health Care
-BRSL,Brightstar Lottery Plc,Consumer Discretionary
-UTL,Unitil Corp,Utilities
-FMNB,Farmers National Banc Corp,Financials
-TRST,Trustco Bank Corp,Financials
-WLTH,Wealthfront,Financials
-BORR,Borr Drilling,Energy
-THFF,First Financial Corporation Corp,Financials
-QNST,Quinstreet Inc,Communication Services
-PUMP,Propetro Holding,Energy
-IE,Ivanhoe Electric,Materials
-NX,Quanex Building Products Corp,Industrials
-CDRE,Cadre Holdings,Industrials
-HAFC,Hanmi Financial Corp,Financials
-RIGL,Rigel Pharmaceuticals,Health Care
-RVLV,Revolve Group Class A,Consumer Discretionary
-NWPX,Nwpx Infrastructure,Industrials
-SIBN,Si Bone,Health Care
-LGIH,Lgi Homes,Consumer Discretionary
-BLMN,Bloomin Brands Inc,Consumer Discretionary
-SMPL,The Simply Good Foods Company,Consumer Staples
-PLOW,Douglas Dynamics Inc,Industrials
-QDEL,Quidelortho Corp,Health Care
-DJT,Trump Media Technology Group,Communication Services
-RDVT,Red Violet Inc,Information Technology
-DMC,Del Monte,Consumer Staples
-BTDR,Bitdeer Technologies Group Class A,Information Technology
-HROW,Harrow,Health Care
-FET,Forum Energy Technologies Inc,Energy
-CGEM,Cullinan Therapeutics,Health Care
-ASTE,Astec Industries,Industrials
-HYMC,Hycroft Mining Holding Corp Class,Materials
-CRML,Critical Metals Corp,Materials
-GDYN,Grid Dynamics Holdings Class A,Information Technology
-AMPH,Amphastar Pharmaceuticals,Health Care
-HRTG,Heritage Insurance Holdings Inc,Financials
-FLNG,Flex Lng,Energy
-OMDA,Omada Health,Health Care
-LBRX,Lb Pharmaceuticals Inc,Health Care
-NBBK,Nb Bancorp Inc,Financials
-ORRF,Orrstown Financial Services Inc,Financials
-MRVI,Maravai Lifesciences Holdings Clas,Health Care
+VISN,Vistance Networks Inc,Information Technology
+SXC,Suncoke Energy,Materials
+PWP,Perella Weinberg Partners Class A,Financials
+PGEN,Precigen,Health Care
 FIZZ,National Beverage,Consumer Staples
-ATEC,Alphatec Holdngs,Health Care
-CPF,Central Pacific Financial Corp,Financials
-KURA,Kura Oncology,Health Care
-IART,Integra Lifesciences Holdings,Health Care
-PTRN,Pattern Group Series A,Consumer Discretionary
-UNIT,Uniti Group Inc,Communication Services
-EE,Excelerate Energy Class A,Energy
+HYMC,Hycroft Mining Holding Corp Class,Materials
+DEC,Diversified Energy Company,Energy
 TDAY,Usa Today Inc,Communication Services
-WGO,Winnebago Industries,Consumer Discretionary
-FSBC,Five Star Bancorp,Financials
-CYRX,Cryoport,Health Care
-EIG,Employers Holdings,Financials
-GNK,Genco Shipping And Trading,Industrials
-MCBS,Metrocity Bankshares Inc,Financials
-DJCO,Daily Journal Corp,Information Technology
-WINA,Winmark,Consumer Discretionary
-TK,Teekay Corporation Corp Ltd,Energy
-VRTS,Virtus Investment Partners,Financials
-UA,Under Armour Inc Class C,Consumer Discretionary
-LIF,Life360,Information Technology
-JANX,Janux Therapeutics,Health Care
-PAHC,Phibro Animal Health Corp Class A,Health Care
-FISI,Financial Institutions Inc,Financials
-EQBK,Equity Bancshares Inc Class A,Financials
-CEVA,Ceva,Information Technology
-REPX,Riley Exploration Permian Inc,Energy
-RBCAA,Republic Bancorp Inc Class A,Financials
 TTI,Tetra Technologies,Energy
-COAG,Hemab Therapeutics Holdings Inc,Health Care
-BV,Brightview Holdings,Industrials
-MITK,Mitek Systems Inc,Information Technology
-MTW,Manitowoc Inc,Industrials
-DAKT,Daktronics Inc,Information Technology
-VSTM,Verastem Inc,Health Care
-TRNS,Transcat,Industrials
-SVC,Service Properties Trust,Real Estate
-LZ,Legalzoom Com,Industrials
-NPK,National Presto Industries Inc,Industrials
-HSTM,Healthstream,Health Care
-WOLF,Wolfspeed Inc,Information Technology
-ALRS,Alerus Financial Corp,Financials
-BKV,Bkv,Energy
-COUR,Coursera,Consumer Discretionary
-EVLV,Evolv Technologies Holdings Class,Information Technology
-KMTS,Kestra Medical Technologies,Health Care
-FCBC,First Community Bankshares Inc,Financials
-GLUE,Monte Rosa Therapeutics,Health Care
-HIPO,Hippo Holdings,Financials
-ALKT,Alkami Technology,Information Technology
-RUSHB,Rush Enterprises Class B,Industrials
-GCMG,Gcm Grosvenor Class A,Financials
-FWRG,First Watch Restaurant Group,Consumer Discretionary
-FMC,Fmc Corp,Materials
-OI,O I Glass,Materials
-WASH,Washington Trust Bancorp Inc,Financials
-GOLD,Gold Inc,Consumer Discretionary
-GHM,Graham Corp,Industrials
-BBSI,Barrett Business Services Inc,Industrials
-COLL,Collegium Pharmaceutical,Health Care
-SMBK,Smartfinancial Inc,Financials
-TYRA,Tyra Biosciences,Health Care
-VREX,Varex Imaging,Health Care
-SAH,Sonic Automotive Inc Class A,Consumer Discretionary
-CSQR,Csquare Inc,Information Technology
-PMT,Pennymac Mortgage Investment Trust,Financials
-RAPP,Rapport Therapeutics,Health Care
-NPKI,Npk International,Industrials
-CODI,Compass Diversified,Financials
-RUM,Rum Group Class A,Communication Services
-AESI,Atlas Energy Solutions,Energy
-MTUS,Metallus Inc,Materials
-PACB,Pacific Biosciences Of California,Health Care
-MPB,Mid Penn Bancorp Inc,Financials
-PGC,Peapack Gladstone Financial Corp,Financials
-VOR,Vor Biopharma,Health Care
-CMP,Compass Minerals International,Materials
-INN,Summit Hotel Properties Reit,Real Estate
-KOP,Koppers Holdings Inc,Materials
-HTB,Hometrust Bancshares Inc,Financials
-NVGS,Navigator Holdings,Energy
-CTKB,Cytek Biosciences,Health Care
-ASC,Ardmore Shipping Corp,Energy
-DRVN,Driven Brands Holdings,Consumer Discretionary
-MUX,Mcewen Inc,Materials
-STAA,Staar Surgical,Health Care
-SHBI,Shore Bancshares Inc,Financials
-PFBC,Preferred Bank,Financials
-PRAA,Pra Group,Financials
-PAR,Par Technology,Information Technology
-LWLG,Lightwave Logic,Information Technology
-IBCP,Independent Bank Corp,Financials
-CCBG,Capital City Bank Inc,Financials
+ASAN,Asana Class A,Information Technology
+ATEC,Alphatec Holdngs,Health Care
+FMNB,Farmers National Banc Corp,Financials
+PLOW,Douglas Dynamics Inc,Industrials
+UTI,Universal Technical Institute,Consumer Discretionary
 GLIBK,Liberty Capital Series C,Communication Services
-SVRA,Savara,Health Care
-SMBC,Southern Missouri Bancorp Inc,Financials
-CBLL,Ceribell,Health Care
-ARDX,Ardelyx,Health Care
-PLPC,Preformed Line Products,Industrials
-BHB,Bar Harbor Bankshares,Financials
-FG,F&G Annuities And Life Inc,Financials
-APEI,American Public Education,Consumer Discretionary
-ANRO,Alto Neuroscience,Health Care
-SENEA,Seneca Foods Class A,Consumer Staples
-FLOC,Flowco Holdings Class A,Energy
-SPFI,South Plains Financial Inc,Financials
-PFIS,Peoples Financial Services Corp,Financials
-FUN,Six Flags Entertainment Corp,Consumer Discretionary
-MRTN,Marten Transport,Industrials
-BUR,Burford Capital Ltd,Financials
-CIM,Chimera Investment,Financials
-FOXF,Fox Factory Holding,Consumer Discretionary
-ESRT,Empire State Realty Reit Class A,Real Estate
-ODC,Oil Dri Corporation Of America,Consumer Staples
-CLMB,Climb Global Solutions Inc,Information Technology
-UMAC,Unusual Machines Inc,Information Technology
-CTO,Cto Realty Growth,Real Estate
-CXM,Sprinklr Class A,Information Technology
-GDOT,Green Dot Class A,Financials
-JBGS,Jbg Smith Properties,Real Estate
-MLAB,Mesa Laboratories,Health Care
-AIP,Arteris Inc,Information Technology
-ACNB,Acnb Corp,Financials
-LXU,Lsb Industries,Materials
-MFA,Mfa Financial,Financials
-ORIC,Oric Pharmaceuticals,Health Care
-CARE,Carter Bankshares Inc,Financials
-CLDT,Chatham Lodging Trust Reit,Real Estate
-GSBC,Great Southern Bancorp Inc,Financials
-INBX,Inhibrx Biosciences Inc,Health Care
-BBNX,Beta Bionics,Health Care
-CCSI,Consensus Cloud Solutions Inc,Information Technology
-PAX,Patria Investments Ltd Class A,Financials
-AROW,Arrow Financial Corp,Financials
-KOPN,Kopin Corp,Information Technology
-ROOT,Root Inc Class A,Financials
-EOSE,Eos Energy Enterprises Class A,Industrials
-VPG,Vishay Precision Group,Information Technology
-EGY,Vaalco Energy Inc,Energy
-ARHS,Arhaus Class A,Consumer Discretionary
+EE,Excelerate Energy Class A,Energy
+ALKT,Alkami Technology,Information Technology
+WGO,Winnebago Industries,Consumer Discretionary
+ASTE,Astec Industries,Industrials
+GHM,Graham Corp,Industrials
+IRWD,Ironwood Pharma Class A,Health Care
+SNDX,Syndax Pharmaceuticals,Health Care
+AORT,Artivion,Health Care
+HAFC,Hanmi Financial Corp,Financials
+NX,Quanex Building Products Corp,Industrials
+SCSC,Scansource,Information Technology
+BRSL,Brightstar Lottery Plc,Consumer Discretionary
+LGIH,Lgi Homes,Consumer Discretionary
+TYRA,Tyra Biosciences,Health Care
+NPK,National Presto Industries Inc,Industrials
+NUTX,Nutex Health Inc,Health Care
+MTW,Manitowoc Inc,Industrials
 HELE,Helen Of Troy Ltd,Consumer Discretionary
-LYTS,Lsi Industries Inc,Industrials
-AMRC,Ameresco Inc Class A,Industrials
+UVV,Universal,Consumer Staples
+RIGL,Rigel Pharmaceuticals,Health Care
+COAG,Hemab Therapeutics Holdings,Health Care
+COUR,Coursera,Consumer Discretionary
+ORRF,Orrstown Financial Services Inc,Financials
+NBBK,Nb Bancorp Inc,Financials
+PUMP,Propetro Holding,Energy
+EIG,Employers Holdings,Financials
+NWPX,Nwpx Infrastructure,Industrials
+DMC,Del Monte,Consumer Staples
+FET,Forum Energy Technologies,Energy
+FISI,Financial Institutions Inc,Financials
+MITK,Mitek Systems Inc,Information Technology
+GOLD,Gold Inc,Consumer Discretionary
+CBLL,Ceribell,Health Care
+VOR,Vor Biopharma,Health Care
+GCMG,Gcm Grosvenor Class A,Financials
+MCBS,Metrocity Bankshares Inc,Financials
+LQDT,Liquidity Services Inc,Industrials
+RBCAA,Republic Bancorp Inc Class A,Financials
+CPF,Central Pacific Financial Corp,Financials
+RAPP,Rapport Therapeutics,Health Care
+EQBK,Equity Bancshares Inc Class A,Financials
+EVER,Everquote Class A,Communication Services
+PUBM,Pubmatic Class A,Communication Services
+INBX,Inhibrx Biosciences Inc,Health Care
+CTKB,Cytek Biosciences,Health Care
+MRVI,Maravai Lifesciences Holdings Clas,Health Care
+COLL,Collegium Pharmaceutical,Health Care
+FSBC,Five Star Bancorp,Financials
+SENEA,Seneca Foods Class A,Consumer Staples
+RUSHB,Rush Enterprises Class B,Industrials
+RVLV,Revolve Group Class A,Consumer Discretionary
+DAKT,Daktronics Inc,Information Technology
+FWRG,First Watch Restaurant Group,Consumer Discretionary
+RDVT,Red Violet Inc,Information Technology
+INFQ,Infleqtion Inc,Information Technology
+HRTG,Heritage Insurance Holdings Inc,Financials
+PMT,Pennymac Mortgage Investment Trust,Financials
+AHCO,Adapthealth,Health Care
+FLOC,Flowco Holdings Class A,Energy
+FOXF,Fox Factory Holding,Consumer Discretionary
+VRTS,Virtus Investment Partners,Financials
+BUR,Burford Capital Ltd,Financials
+UA,Under Armour Class C,Consumer Discretionary
+GNK,Genco Shipping And Trading,Industrials
+ARDX,Ardelyx,Health Care
+ALRS,Alerus Financial Corp,Financials
+FG,F&G Annuities And Life Inc,Financials
+HIPO,Hippo Holdings,Financials
+GPRE,Green Plains,Energy
+PRKS,United Parks And Resorts,Consumer Discretionary
+HOS,Hornbeck Offshore Services,Energy
+MPB,Mid Penn Bancorp Inc,Financials
+TK,Teekay Corporation Corp Ltd,Energy
+INN,Summit Hotel Properties Reit,Real Estate
+CRVS,Corvus Pharmaceuticals,Health Care
+ESRT,Empire State Realty Reit Class A,Real Estate
+EVLV,Evolv Technologies Holdings Class,Information Technology
+ONT,Onterris,Industrials
+MLAB,Mesa Laboratories,Health Care
+KMTS,Kestra Medical Technologies,Health Care
+CLVT,Clarivate Plc,Industrials
+GTM,Zoominfo Technologies,Communication Services
+OPK,Opko Health,Health Care
+VREX,Varex Imaging,Health Care
+APPS,Digital Turbine,Information Technology
+STAA,Staar Surgical,Health Care
+APEI,American Public Education,Consumer Discretionary
+PAX,Patria Investments Ltd Class A,Financials
+WASH,Washington Trust Bancorp Inc,Financials
+JBGS,Jbg Smith Properties,Real Estate
+HTB,Hometrust Bancshares Inc,Financials
+OI,O I Glass,Materials
+CCSI,Consensus Cloud Solutions Inc,Information Technology
+FLNG,Flex Lng,Energy
+WINA,Winmark,Consumer Discretionary
+CCBG,Capital City Bank Inc,Financials
+CLMB,Climb Global Solutions Inc,Information Technology
+SAH,Sonic Automotive Inc Class A,Consumer Discretionary
+FCBC,First Community Bankshares Inc,Financials
+SMBK,Smartfinancial Inc,Financials
+IE,Ivanhoe Electric,Materials
+CLDT,Chatham Lodging Trust Reit,Real Estate
+PAHC,Phibro Animal Health Corp Class A,Health Care
+MRTN,Marten Transport,Industrials
+LIF,Life360,Information Technology
+UNIT,Uniti Group Inc,Communication Services
+AIP,Arteris Inc,Information Technology
+LCLN,Lincoln International Inc Class A,Financials
+SVC,Service Properties Trust,Real Estate
+PGC,Peapack Gladstone Financial Corp,Financials
+SHBI,Shore Bancshares Inc,Financials
+AMRC,Ameresco Class A,Industrials
+CTO,Cto Realty Growth,Real Estate
+KURA,Kura Oncology,Health Care
+BBSI,Barrett Business Services Inc,Industrials
+CMP,Compass Minerals International,Materials
+DJCO,Daily Journal Corp,Information Technology
+SMBC,Southern Missouri Bancorp Inc,Financials
+WOLF,Wolfspeed Inc,Information Technology
+ACEL,Accel Entertainment Class A,Consumer Discretionary
+BHB,Bar Harbor Bankshares,Financials
+IBCP,Independent Bank Corp,Financials
+SWBI,Smith Wesson Brands Inc,Consumer Discretionary
+NPKI,Npk International,Industrials
+PFIS,Peoples Financial Services Corp,Financials
+NVGS,Navigator Holdings,Energy
+PLPC,Preformed Line Products,Industrials
+SVRA,Savara,Health Care
+JBIO,Jade Biosciences,Health Care
+SBGI,Sinclair Class A,Communication Services
+VSTM,Verastem Inc,Health Care
+ACNB,Acnb Corp,Financials
+RGR,Sturm Ruger,Consumer Discretionary
+CEVA,Ceva,Information Technology
+CARE,Carter Bankshares Inc,Financials
+CXM,Sprinklr Class A,Information Technology
+ARHS,Arhaus Class A,Consumer Discretionary
+ADIG,Adi Global Distribution,Information Technology
+BKV,Bkv,Energy
+ARRY,Array Technologies Inc,Industrials
+PFBC,Preferred Bank,Financials
+PZZA,Papa Johns International,Consumer Discretionary
+ORIC,Oric Pharmaceuticals,Health Care
+IRMD,Iradimed,Health Care
+GIC,Global Industrial,Industrials
+GLUE,Monte Rosa Therapeutics,Health Care
+BKSY,Blacksky Technology Class A,Industrials
+YEXT,Yext,Information Technology
+LINC,Lincoln Educational Services Corp,Consumer Discretionary
+ODC,Oil Dri Corporation Of America,Consumer Staples
+AOSL,Alpha And Omega Semiconductor,Information Technology
+ASC,Ardmore Shipping Corp,Energy
+DJT,Trump Media Technology Group,Communication Services
+AMBP,Ardagh Metal Packaging Sa,Materials
+SPFI,South Plains Financial Inc,Financials
+OLMA,Olema Oncology,Health Care
+NVRI,Enviri Corp,Industrials
+DRVN,Driven Brands Holdings,Consumer Discretionary
 TH,Target Hospitality,Consumer Discretionary
 ABUS,Arbutus Biopharma,Health Care
-CMRE,Costamare,Industrials
-SPT,Sprout Social Class A,Information Technology
-EVER,Everquote Class A,Communication Services
-OPK,Opko Health,Health Care
-BKSY,Blacksky Technology Class A,Industrials
-GIC,Global Industrial,Industrials
-CWBC,Community West Bancshares,Financials
-MLR,Miller Industries Inc,Industrials
-MMI,Marcus & Millichap Inc,Real Estate
+CGEM,Cullinan Therapeutics,Health Care
+BBNX,Beta Bionics,Health Care
+REPX,Riley Exploration Permian Inc,Energy
 CNNE,Cannae Holdings Inc,Financials
-MSBI,Midland States Bancorp Inc,Financials
-AVO,Mission Produce Inc,Consumer Staples
-CTOS,Custom Truck One Source,Industrials
-PAYS,Paysign Inc,Financials
-LCLN,Lincoln International Inc Class A,Financials
-SAFE,Safehold Inc,Real Estate
-BVS,Bioventus Class A,Health Care
-CRVS,Corvus Pharmaceuticals,Health Care
-TCBX,Third Coast Bancshares Inc,Financials
-CIVB,Civista Bancshares Inc,Financials
-ANNX,Annexon,Health Care
-FBIZ,First Business Financial Services,Financials
-PHR,Phreesia,Health Care
-RES,Rpc Inc,Energy
-AMBP,Ardagh Metal Packaging Sa,Materials
-RCAT,Red Cat Holdings Inc,Industrials
-BWMN,Bowman Consulting Group,Industrials
-BOW,Bowhead Specialty Holdings,Financials
-YEXT,Yext,Information Technology
-KE,Kimball Electronics Inc,Information Technology
-ENVX,Enovix,Industrials
-PUBM,Pubmatic Class A,Communication Services
-HBT,Hbt Financial Inc,Financials
-JBI,Janus International Group,Industrials
-BW,Babcock And Wilcox Enterprises,Industrials
-IRMD,Iradimed,Health Care
-CASS,Cass Information Systems Inc,Financials
-LINC,Lincoln Educational Services Corp,Consumer Discretionary
+GSBC,Great Southern Bancorp Inc,Financials
 MATV,Mativ Holdings,Materials
-PZZA,Papa Johns International Inc,Consumer Discretionary
 CRSR,Corsair Gaming Inc,Information Technology
-ZGN,Ermenegildo Zegna Nv,Consumer Discretionary
-PRKS,United Parks And Resorts,Consumer Discretionary
-MCHB,Mechanics Bancorp Class A,Financials
-BMBL,Bumble Class A,Communication Services
-MCS,The Marcus Corp,Communication Services
-FCEL,Fuelcell Energy Inc,Industrials
-CCB,Coastal Financial Corp,Financials
-VTS,Vitesse Energy Inc,Energy
-ZVRA,Zevra Therapeutics,Health Care
-BXC,Bluelinx Holdings,Industrials
-MAMA,Mamas Creations Inc,Consumer Staples
-MATW,Matthews International Corp Class,Consumer Discretionary
-SWBI,Smith Wesson Brands Inc,Consumer Discretionary
-NTGR,Netgear,Information Technology
-RGR,Sturm Ruger,Consumer Discretionary
-KLRA,Kailera Therapeutics Inc,Health Care
-DC,Dakota Gold Corp,Materials
-RPC,Ridgepost Capital Inc Class A,Financials
-AHCO,Adapthealth,Health Care
-SGMT,Sagimet Biosciences Series A,Health Care
-CLVT,Clarivate Plc,Industrials
-FEIM,Frequency Electronics Inc,Information Technology
-KODK,Eastman Kodak,Information Technology
-PSTL,Postal Realty Trust Class A,Real Estate
-MYGN,Myriad Genetics,Health Care
-IVR,Invesco Mortgage Capital Reit Inc,Financials
-ACEL,Accel Entertainment Class A,Consumer Discretionary
-HPP,Hudson Pacific Properties Reit,Real Estate
-KRNY,Kearny Financial Corp,Financials
-BCAL,California Bancorp,Financials
-IRWD,Ironwood Pharma Class A,Health Care
-AOSL,Alpha And Omega Semiconductor,Information Technology
-YSS,York Space Systems Inc,Industrials
-SFST,Southern First Bancshares Inc,Financials
-NAVI,Navient Holdings,Financials
-MGTX,Meiragtx Holdings Plc,Health Care
-RRBI,Red River Bancshares Inc,Financials
-OABI,Omniab Inc,Health Care
-ALX,Alexanders Reit Inc,Real Estate
-AVBP,Arrivent Biopharma,Health Care
-NRIM,Northrim Bancorp Inc,Financials
-TE,T1 Energy,Information Technology
-SBGI,Sinclair Class A,Communication Services
-JBIO,Jade Biosciences,Health Care
-GOOD,Gladstone Commercial Reit Corp,Real Estate
-ADAM,Adamas,Financials
-SABR,Sabre,Consumer Discretionary
-EBF,Ennis Inc,Industrials
-OLMA,Olema Pharmaceuticals,Health Care
-KIDS,Orthopediatrics Corp,Health Care
-FDMT,4D Molecular Therapeutics Inc,Health Care
-DNA,Ginkgo Bioworks Holdings Class A,Health Care
-LMB,Limbach Holdings Inc,Industrials
-OIS,Oil States International,Energy
-BSRR,Sierra Bancorp,Financials
-IIIN,Insteel Industries Inc,Industrials
-SCHL,Scholastic,Communication Services
-ACHV,Achieve Life Sciences,Health Care
-ACCO,Acco Brands Corp,Industrials
 TCMD,Tactile Systems Technology,Health Care
-PCT,Purecycle Technologies,Materials
-COFS,Choiceone Financial Services Inc,Financials
-CADL,Candel Therapeutics Inc,Health Care
-ALMS,Alumis,Health Care
-MEI,Methode Electronics,Information Technology
-ODD,Oddity Tech Class A,Consumer Staples
-FMAO,Farmers And Merchants Bancorp Inc,Financials
-LPTH,Lightpath Technologies Inc Class A,Information Technology
-NNE,Nano Nuclear Energy,Industrials
-NXDR,Nextdoor Holdings Class A,Communication Services
-ONT,Onterris,Industrials
-ELE,Elemental Royalty Corp,Materials
-UHT,Universal Health Realty Income Tru,Real Estate
-TITN,Titan Machinery Inc,Industrials
-ADTN,Adtran Holdings Inc,Information Technology
+AROW,Arrow Financial Corp,Financials
+MFA,Mfa Financial,Financials
+CASS,Cass Information Systems Inc,Financials
 BOBS,Bobs Discount Furniture Inc,Consumer Discretionary
-CSV,Carriage Services Inc,Consumer Discretionary
-STLN,Starling Oncology,Health Care
-CARS,Cars.Com Inc,Communication Services
-BDN,Brandywine Realty Trust Reit,Real Estate
-FLNC,Fluence Energy Inc Class A,Industrials
-PKE,Park Aerospace Corp,Industrials
-SHEN,Shenandoah Telecommunications,Communication Services
-OOMA,Ooma,Information Technology
-WVE,Wave Life Sciences,Health Care
-CLB,Core Laboratories,Energy
-CZNC,Citizens And Northern Corp,Financials
-ARRY,Array Technologies Inc,Industrials
-FBRT,Franklin Bsp Realty Trust,Financials
-GERN,Geron,Health Care
+SABR,Sabre,Consumer Discretionary
+HSTM,Healthstream,Health Care
+ZGN,Ermenegildo Zegna Nv,Consumer Discretionary
+BW,Babcock And Wilcox Enterprises,Industrials
+CIVB,Civista Bancshares Inc,Financials
+BV,Brightview Holdings,Industrials
+LMB,Limbach Holdings Inc,Industrials
+RPC,Ridgepost Capital Inc Class A,Financials
 RHLD,Resolute Holdings Management Inc,Industrials
-NB,Niocorp Developments,Materials
-WTBA,West Bancorporation Inc,Financials
-ATLC,Atlanticus Holdings Corp,Financials
-NVRI,Enviri Corp,Industrials
-HIFS,Hingham Institution For Savings,Financials
-AVR,Anteris Technologies Global Corp,Health Care
-KELYA,Kelly Services Inc Class A,Industrials
-ETD,Ethan Allen Interiors,Consumer Discretionary
-YORW,York Water,Utilities
-FOR,Forestar Group Inc,Real Estate
-AHRT,Ah Realty Inc,Real Estate
-HSHP,Himalaya Shipping Ltd,Industrials
-EVH,Evolent Health Class A,Health Care
-MOV,Movado Group Inc,Consumer Discretionary
-CVLG,Covenant Logistics Group Inc Class,Industrials
-OBT,Orange County Bancorp Inc,Financials
-TIPT,Tiptree Inc,Financials
-WNC,Wabash National,Industrials
-PBYI,Puma Biotechnology Inc,Health Care
-BWFG,Bankwell Financial Group Inc,Financials
-IBTA,Ibotta Class A,Communication Services
-TRTX,Tpg Re Finance Trust Inc,Financials
-ACRS,Aclaris Therapeutics,Health Care
-CBNK,Capital Bancorp Inc,Financials
-ARVN,Arvinas,Health Care
-SD,Sandridge Energy Inc,Energy
-SLDB,Solid Biosciences Inc,Health Care
-HBCP,Home Bancorp Inc,Financials
-GSM,Ferroglobe Plc,Materials
-CENT,Central Garden And Pet,Consumer Staples
-SOC,Sable Offshore Class A,Energy
-KRT,Karat Packaging Inc,Industrials
-LXFR,Luxfer Holdings Plc,Industrials
-MDXG,Mimedx Group,Health Care
-HOV,Hovnanian Enterprises Class A,Consumer Discretionary
-AVLN,Avalyn Pharma Inc,Health Care
-CERS,Cerus Corp,Health Care
-CAL,Caleres Inc,Consumer Discretionary
-IMMX,Immix Biopharma,Health Care
-PLBC,Plumas Bancorp,Financials
-LCID,Lucid Group,Consumer Discretionary
-CSIQ,Canadian Solar,Information Technology
+FBIZ,First Business Financial Services,Financials
+MLR,Miller Industries Inc,Industrials
+PHR,Phreesia,Health Care
+MTUS,Metallus Inc,Materials
+HBT,Hbt Financial Inc,Financials
+AVO,Mission Produce Inc,Consumer Staples
+SGMT,Sagimet Biosciences Series A,Health Care
+BMBL,Bumble Class A,Communication Services
+PSTL,Postal Realty Trust Class A,Real Estate
+EVC,Entravision Communications Corp Cl,Communication Services
+GDOT,Green Dot Class A,Financials
+VPG,Vishay Precision Group,Information Technology
+CWBC,Community West Bancshares,Financials
+MCS,The Marcus Corp,Communication Services
+KLRA,Kailera Therapeutics Inc,Health Care
+CTOS,Custom Truck One Source,Industrials
 IBEX,Ibex Ltd,Industrials
-CD,Chaince Digital Holdings Inc,Financials
-BMRC,Bank Of Marin Bancorp,Financials
-MBUU,Malibu Boats Class A Inc,Consumer Discretionary
-STTK,Shattuck Labs Inc,Health Care
-SB,Safe Bulkers,Industrials
-NHP,National Healthcare Properties,Real Estate
+MATW,Matthews International Corp Class,Consumer Discretionary
+TCBX,Third Coast Bancshares Inc,Financials
+KIDS,Orthopediatrics Corp,Health Care
+OABI,Omniab Inc,Health Care
+GTN,Gray Media Inc,Communication Services
+QDEL,Quidelortho Corp,Health Care
+MSBI,Midland States Bancorp Inc,Financials
+CARS,Cars.Com Inc,Communication Services
+IVR,Invesco Mortgage Capital Reit Inc,Financials
+KOP,Koppers Holdings Inc,Materials
+MCHB,Mechanics Bancorp Class A,Financials
+OMDA,Omada Health,Health Care
+CIM,Chimera Investment,Financials
+SPT,Sprout Social Class A,Information Technology
+CMRE,Costamare,Industrials
+AVLN,Avalyn Pharma Inc,Health Care
+CMCO,Columbus Mckinnon Corp,Industrials
+DCTH,Delcath Sys Inc,Health Care
+RES,Rpc Inc,Energy
+RRBI,Red River Bancshares Inc,Financials
+BCAL,California Bancorp,Financials
+LXU,Lsb Industries,Materials
+IBTA,Ibotta Class A,Communication Services
+FDMT,4D Molecular Therapeutics Inc,Health Care
+ANNX,Annexon,Health Care
+LZ,Legalzoom Com,Industrials
+RUM,Rum Group Class A,Communication Services
+GERN,Geron,Health Care
+FMC,Fmc Corp,Materials
+KODK,Eastman Kodak,Information Technology
+LFTO,Liftoff Mobile Inc,Communication Services
+EOSE,Eos Energy Enterprises Class A,Industrials
+MMI,Marcus & Millichap Inc,Real Estate
+SFST,Southern First Bancshares Inc,Financials
+KRNY,Kearny Financial Corp,Financials
+NRIM,Northrim Bancorp Inc,Financials
+CBIO,Crescent Biopharma,Health Care
+ZVRA,Zevra Therapeutics,Health Care
+PAYS,Paysign Inc,Financials
+JANX,Janux Therapeutics,Health Care
+KOPN,Kopin Corp,Information Technology
+SAFE,Safehold Inc,Real Estate
+CCB,Coastal Financial Corp,Financials
+FOSL,Fossil Group,Consumer Discretionary
+ROOT,Root Inc Class A,Financials
+ALX,Alexanders Reit Inc,Real Estate
+MGTX,Meiragtx Holdings Plc,Health Care
+MYGN,Myriad Genetics,Health Care
+ACCO,Acco Brands Corp,Industrials
+MAMA,Mamas Creations Inc,Consumer Staples
+SLDB,Solid Biosciences Inc,Health Care
+NTGR,Netgear,Information Technology
+JBI,Janus International Group,Industrials
+COFS,Choiceone Financial Services Inc,Financials
+EBF,Ennis Inc,Industrials
+BSRR,Sierra Bancorp,Financials
+MUX,Mcewen Inc,Materials
+FEIM,Frequency Electronics Inc,Information Technology
+SCHL,Scholastic,Communication Services
+JBSS,John B Sanfilippo And Son,Consumer Staples
+UHT,Universal Health Realty Income Tru,Real Estate
 AKTS,Aktis Oncology Inc,Health Care
-PKOH,Park Ohio Holdings Corp,Industrials
-BLZE,Backblaze Inc Class A,Information Technology
-DDD,3D Systems Corp,Industrials
-WLFC,Willis Lease Finance,Industrials
-ANGO,Angiodynamics,Health Care
-RBB,Rbb Bancorp,Financials
+CRCT,Cricut Class A,Consumer Discretionary
+BVS,Bioventus Class A,Health Care
+TLS,Telos Corporation Corp,Information Technology
+FMAO,Farmers And Merchants Bancorp Inc,Financials
+YORW,York Water,Utilities
+AVBP,Arrivent Biopharma,Health Care
+AHRT,Ah Realty Inc,Real Estate
+LWLG,Lightwave Logic,Information Technology
+IIIN,Insteel Industries Inc,Industrials
+EGY,Vaalco Energy Inc,Energy
+SWIM,Latham Group Inc,Consumer Discretionary
+FBRT,Franklin Bsp Realty Trust,Financials
+CVLG,Covenant Logistics Group Inc Class,Industrials
+LYTS,Lsi Industries Inc,Industrials
+NXDR,Nextdoor Holdings Class A,Communication Services
+AVR,Anteris Technologies Global Corp,Health Care
+RGNX,Regenxbio,Health Care
+BDN,Brandywine Realty Trust Reit,Real Estate
+BTDR,Bitdeer Technologies Group Class A,Information Technology
+OPRT,Oportun Financial Corp,Financials
+EMBC,Embecta,Health Care
+TITN,Titan Machinery Inc,Industrials
+HIFS,Hingham Institution For Savings,Financials
+ULCC,Frontier Group Holdings,Industrials
+PKE,Park Aerospace Corp,Industrials
+TIPT,Tiptree,Financials
+CZNC,Citizens And Northern Corp,Financials
+PACB,Pacific Biosciences Of California,Health Care
+ACRS,Aclaris Therapeutics,Health Care
+QUIT,Achieve Life Sciences,Health Care
+IMMX,Immix Biopharma,Health Care
+HSHP,Himalaya Shipping Ltd,Industrials
+TATT,Tat Technologies Ltd,Industrials
+OBT,Orange County Bancorp Inc,Financials
+TRTX,Tpg Re Finance Trust Inc,Financials
+VTS,Vitesse Energy Inc,Energy
+BXC,Bluelinx Holdings,Industrials
+WTBA,West Bancorporation Inc,Financials
+NRGV,Energy Vault Holdings,Industrials
+FOR,Forestar Group Inc,Real Estate
+NVCT,Nuvectis Pharma Inc,Health Care
+HBCP,Home Bancorp,Financials
+JCAP,Jefferson Capital Inc,Financials
 DIN,Dine Brands Global,Consumer Discretionary
-TBLA,Taboola.Com Ltd,Communication Services
-SANA,Sana Biotechnology,Health Care
-UNTY,Unity Bancorp Inc,Financials
-PRME,Prime Medicine,Health Care
+NHP,National Healthcare Properties,Real Estate
+AURA,Aura Biosciences,Health Care
+KE,Kimball Electronics Inc,Information Technology
+ELE,Elemental Royalty Corp,Materials
+OIS,Oil States International,Energy
+FCEL,Fuelcell Energy Inc,Industrials
+FLNC,Fluence Energy Inc Class A,Industrials
+WNC,Wabash National,Industrials
+DC,Dakota Gold Corp,Materials
+PKOH,Park Ohio Holdings Corp,Industrials
+CBNK,Capital Bancorp Inc,Financials
+SB,Safe Bulkers,Industrials
+SHEN,Shenandoah Telecommunications,Communication Services
+HPP,Hudson Pacific Properties Reit,Real Estate
+PLBC,Plumas Bancorp,Financials
+OOMA,Ooma,Information Technology
+FLGT,Fulgent Genetics,Health Care
+UMAC,Unusual Machines Inc,Information Technology
+NNE,Nano Nuclear Energy,Industrials
+CSV,Carriage Services Inc,Consumer Discretionary
+BWFG,Bankwell Financial Group Inc,Financials
+ZIP,Ziprecruiter Inc Class A,Communication Services
+GOOD,Gladstone Commercial Reit Corp,Real Estate
+SGHT,Sight Sciences,Health Care
+EVH,Evolent Health Class A,Health Care
+TREE,Lendingtree,Financials
+WLFC,Willis Lease Finance,Industrials
+AVTX,Avalo Therapeutics,Health Care
 CTMX,Cytomx Therapeutics,Health Care
-FRBA,First Bank,Financials
+MAGN,Magnera,Materials
+OVID,Ovid Therapeutics,Health Care
+BCAX,Bicara Therapeutics Inc,Health Care
+HNST,The Honest Company,Consumer Staples
+FIP,Ftai Infrastructure,Industrials
+GLRE,Greenlight Capital Ltd Class A,Financials
+ARVN,Arvinas,Health Care
+BLZE,Backblaze Inc Class A,Information Technology
+ADAM,Adamas,Financials
+UNTY,Unity Bancorp Inc,Financials
+AESI,Atlas Energy Solutions,Energy
+WVE,Wave Life Sciences,Health Care
 LOCO,El Pollo Loco Inc,Consumer Discretionary
 EOLS,Evolus Inc,Health Care
-MAX,Mediaalpha Class A,Communication Services
-JCAP,Jefferson Capital Inc,Financials
-JBSS,John B Sanfilippo And Son,Consumer Staples
-RGNX,Regenxbio,Health Care
-TROX,Tronox Holdings Plc,Materials
-ITIC,Investors Title,Financials
-OPRT,Oportun Financial Corp,Financials
-PDLB,Ponce Financial Group Inc,Financials
+FRBA,First Bank,Financials
 BWB,Bridgewater Bancshares Inc,Financials
-CMCO,Columbus Mckinnon Corp,Industrials
-CBAN,Colony Bankcorp Inc,Financials
-VRRM,Verra Mobility Class A,Industrials
-NRGV,Energy Vault Holdings,Industrials
-NGNE,Neurogene,Health Care
-CRMD,Cormedix,Health Care
-FNLC,First Bancorp Inc,Financials
-AQST,Aquestive Therapeutics,Health Care
-EDIT,Editas Medicine,Health Care
-HYLN,Hyliion Holdings Corp,Industrials
-UAMY,United States Antimony Corp,Materials
-AEBI,Aebi Schmidt Holding Ag,Industrials
-ASIX,Advansix,Materials
-SLDP,Solid Power Class A,Consumer Discretionary
-OVID,Ovid Therapeutics,Health Care
-CZFS,Citizens Financial Services Inc,Financials
-RYAM,Rayonier Advanced Materials,Materials
-NXRT,Nexpoint Residential Trust Inc,Real Estate
-GTN,Gray Media Inc,Communication Services
-VLGEA,Village Super Market Inc Class A,Consumer Staples
-ALOY,Realloys Inc,Materials
-OLP,One Liberty Properties Reit Inc,Real Estate
-SWIM,Latham Group Inc,Consumer Discretionary
-WRLD,World Acceptance Corp,Financials
-CWCO,Consolidated Water Ltd,Utilities
-ALMR,Alamar Biosciences Inc,Health Care
-OXM,Oxford Industries Inc,Consumer Discretionary
-DCTH,Delcath Sys Inc,Health Care
-HVT,Haverty Furniture Companies Inc,Consumer Discretionary
-AVBC,Avidia Bancorp Inc,Financials
-BCAX,Bicara Therapeutics Inc,Health Care
-PSIX,Power Solutions International,Industrials
-WTI,W And T Offshore,Energy
-KARD,Kardigan Inc,Health Care
-GLRE,Greenlight Capital Ltd Class A,Financials
-HNRG,Hallador Energy,Utilities
-EVC,Entravision Communications Corp Cl,Communication Services
-MAGN,Magnera,Materials
-ULCC,Frontier Group Holdings,Industrials
-HTLD,Heartland Express Inc,Industrials
 FWRD,Forward Air,Industrials
-HNST,The Honest Company,Consumer Staples
-XMAX,Xmax Inc,Consumer Discretionary
-DGICA,Donegal Group Inc Class A,Financials
-BRSP,Brightspire Capital Class A,Financials
-ALT,Altimmune,Health Care
-NRDS,Nerdwallet Class A,Financials
-NECB,Northeast Community Bancorp Inc,Financials
-DRUG,Bright Minds Biosciences,Health Care
-XRN,Chiron Real Estate Inc,Real Estate
-ILPT,Industrial Logistics Properties Tr,Real Estate
-NMAX,Newsmax Class B,Communication Services
-BATRA,Atlanta Braves Holdings Series A,Communication Services
-NVEC,Nve Corp,Information Technology
-RWT,Redwood Trust Reit,Financials
-AIOT,Powerfleet,Information Technology
-MNTN,Mntn Class A,Communication Services
-AII,American Integrity Insurance Group,Financials
-CBIO,Crescent Biopharma,Health Care
-MCFT,Mastercraft Boat Holdings Inc,Consumer Discretionary
-NVCT,Nuvectis Pharma Inc,Health Care
-EMBC,Embecta,Health Care
-AGNT,Agnt,Real Estate
-CHMG,Chemung Financial Corp,Financials
-YSWY,Yesway Inc Class A,Consumer Staples
-AMSF,Amerisafe Inc,Financials
-NGVC,Natural Grocers By Vitamin Cottage,Consumer Staples
-NWFL,Norwood Financial Corp,Financials
-CLYM,Climb Bio Inc,Health Care
-TATT,Tat Technologies Ltd,Industrials
-BFS,Saul Centers Reit Inc,Real Estate
-IIIV,I3 Verticals Class A,Information Technology
-FOSL,Fossil Group Inc,Consumer Discretionary
-NABL,N Able Inc,Information Technology
-WEST,Westrock Coffee,Consumer Staples
-SGHT,Sight Sciences,Health Care
-NGS,Natural Gas Services Group,Energy
-GCO,Genesco Inc,Consumer Discretionary
-CFFI,C And F Financial Corp,Financials
-CRNC,Cerence,Information Technology
-PKBK,Parke Bancorp Inc,Financials
-PCB,Pcb Bancorp,Financials
-FLGT,Fulgent Genetics,Health Care
-FTK,Flotek Industries Inc,Materials
-CPS,Cooper Standard Holdings,Consumer Discretionary
-CTGO,Contango Silver And Gold Inc,Materials
-TSBK,Timberland Bancorp Inc,Financials
-PRTA,Prothena Plc,Health Care
-AVTX,Avalo Therapeutics,Health Care
-CTRN,Citi Trends Inc,Consumer Discretionary
-EBS,Emergent Biosolutions,Health Care
-ERII,Energy Recovery,Industrials
-OFIX,Orthofix Medical,Health Care
-CHCT,Community Healthcare Trust Inc,Real Estate
-SATL,Satellogic Class A,Industrials
-FRST,Primis Financial Corp,Financials
-CVEO,Civeo Corp,Industrials
-RCKY,Rocky Brands Inc,Consumer Discretionary
-FSTR,Lb Foster,Industrials
-SENS,Senseonics Holdings Inc,Health Care
-FPI,Farmland Partners Inc,Real Estate
-ACIC,American Coastal Insurance Corp,Financials
-VGZ,Vista Gold Corp,Materials
-ISTR,Investar Holding Corp,Financials
-GENB,Generate Biomedicines Inc,Health Care
-MG,Mistras Group Inc,Industrials
-SVV,Savers Value Village,Consumer Discretionary
-GMRS,Gmr Solutions Inc Class A,Health Care
-INDI,Indie Semiconductor Inc Class A,Information Technology
-TTAM,Titan America Sa,Materials
-MASS,908 Devices,Information Technology
-IPI,Intrepid Potash Inc,Materials
-AURA,Aura Biosciences,Health Care
-AADX,Applied Aerospace And Defense Inc,Industrials
-FVR,Frontview Reit,Real Estate
-CRCT,Cricut Class A,Consumer Discretionary
-CCCC,C4 Therapeutics,Health Care
-SPCE,Virgin Galactic Holdings Inc Shs C,Industrials
-BBW,Build A Bear Workshop,Consumer Discretionary
-CAPR,Capricor Therapeutics,Health Care
-ASPN,Aspen Aerogels,Materials
-GNE,Genie Energy Ltd Class B,Utilities
-AEVA,Aeva Technologies,Information Technology
-CMCL,Caledonia Mining Plc,Materials
-NPB,Northpointe Bancshares Inc,Financials
-FWDI,Forward Industries Inc,Information Technology
-TRC,Tejon Ranch,Real Estate
-RLMD,Relmada Therapeutics Inc,Health Care
-DSGN,Design Therapeutics,Health Care
-CLFD,Clearfield Inc,Information Technology
-DMAC,Diamedica Therapeutics Inc,Health Care
-CCOI,Cogent Communications Holdings,Communication Services
-ORN,Orion Group Inc,Industrials
-BCML,Baycom Corp,Financials
-MH,Mcgraw Hill,Consumer Discretionary
-REAX,Real Remax Group,Real Estate
-BELFA,Bel Fuse Class A,Information Technology
-ABR,Arbor Realty Trust Reit,Financials
-RM,Regional Management Corp,Financials
-FRAF,Franklin Financial Services Corp,Financials
-MEC,Mayville Engineering Company Inc,Industrials
-PTLO,Portillo S Inc Class A,Consumer Discretionary
-LFTO,Liftoff Mobile Inc,Communication Services
-FDBC,Fidelity D And D Bancorp Inc,Financials
-NPCE,Neuropace,Health Care
-HY,Hyster Yale Inc Class A,Industrials
-GRND,Grindr Inc,Communication Services
-VMD,Viemed Healthcare Inc,Health Care
-TREE,Lendingtree,Financials
-GRNT,Granite Ridge Resources,Energy
-MNPR,Monopar Therapeutics,Health Care
-LXRX,Lexicon Pharmaceuticals,Health Care
-ATLO,Ames National Corp,Financials
-RPAY,Repay Holdings Corp Class A,Financials
-DSGR,Distribution Solutions Group,Industrials
-MVBF,Mvb Financial Corp,Financials
-URG,Ur Energy Inc,Energy
-ODTX,Odyssey Therapeutics Inc,Health Care
-REI,Ring Energy Inc,Energy
-FSBW,Fs Bancorp Inc,Financials
-RZLT,Rezolute,Health Care
-ALLO,Allogene Therapeutics,Health Care
-TLS,Telos Corporation Corp,Information Technology
-NEWT,Newtekone,Financials
-CWH,Camping World Holdings Inc Class A,Consumer Discretionary
-FIP,Ftai Infrastructure,Industrials
-SFIX,Stitch Fix Class A,Consumer Discretionary
-GRPN,Groupon,Consumer Discretionary
-OEC,Orion Sa,Materials
-SPIR,Spire Global Class A,Industrials
-IA,Innovative Solutions And Support I,Industrials
-PRTH,Priority Technology Holdings Inc,Financials
-LAND,Gladstone Land Reit,Real Estate
-METC,Ramaco Resources Inc Class A,Materials
-RXT,Rackspace Technology Inc,Information Technology
-WSBF,Waterstone Financial Inc,Financials
-ENTA,Enanta Pharmaceuticals Inc,Health Care
-MRAM,Everspin Technologies Inc,Information Technology
-RLGT,Radiant Logistic Inc,Industrials
-SGP,Spyglass Pharma Shs,Health Care
-STRT,Strattec Security Corp,Consumer Discretionary
-SRTA,Strata Critical Medical Class A,Health Care
-JAKK,Jakks Pacific Inc,Consumer Discretionary
-CYH,Community Health Systems Inc,Health Care
-IDR,Idaho Strategic Resources Inc,Materials
-ARDT,Ardent Health Inc,Health Care
-VITL,Vital Farms Inc,Consumer Staples
-MNRO,Monro,Consumer Discretionary
-FCCO,First Community Corp,Financials
 FENC,Fennec Pharmaceuticals,Health Care
-JMSB,John Marshall Bancorp Inc,Financials
-ARCT,Arcturus Therapeutics Holdings Inc,Health Care
-FUNC,First United Corp,Financials
-HCKT,Hackett Group,Information Technology
-NEXN,Nexxen International Ltd,Communication Services
-TBCH,Turtle Beach,Information Technology
-EGHT,8X8 Inc,Information Technology
-CLPT,Clearpoint Neuro Inc,Health Care
-RMR,Rmr Group Class A,Real Estate
-SHOE,Shoe Station Group Inc,Consumer Discretionary
-DNUT,Krispy Kreme,Consumer Discretionary
+CERS,Cerus Corp,Health Care
+STTK,Shattuck Labs Inc,Health Care
+RBB,Rbb Bancorp,Financials
+MOV,Movado Group Inc,Consumer Discretionary
+LCID,Lucid Group,Consumer Discretionary
+ITIC,Investors Title,Financials
+PRAA,Pra Group,Financials
+CRML,Critical Metals Corp,Materials
+NUAI,New Era Energy And Digital Inc,Energy
+BMRC,Bank Of Marin Bancorp,Financials
+ATLC,Atlanticus Holdings Corp,Financials
+IIIV,I3 Verticals Class A,Information Technology
+PRME,Prime Medicine,Health Care
+ANGO,Angiodynamics,Health Care
+HOV,Hovnanian Enterprises Class A,Consumer Discretionary
+CD,Chaince Digital Holdings Inc,Financials
+FNLC,First Bancorp Inc,Financials
+PTLO,Portillo S Inc Class A,Consumer Discretionary
+FPI,Farmland Partners Inc,Real Estate
+MAX,Mediaalpha Class A,Communication Services
+LXRX,Lexicon Pharmaceuticals,Health Care
+CBAN,Colony Bankcorp,Financials
+BATRA,Atlanta Braves Holdings Series A,Communication Services
+PDLB,Ponce Financial Group Inc,Financials
+AQST,Aquestive Therapeutics,Health Care
+ARDT,Ardent Health Inc,Health Care
+CHCT,Community Healthcare Trust Inc,Real Estate
+LPTH,Lightpath Technologies Inc Class A,Information Technology
 GEVO,Gevo,Energy
-CBK,Commercial Bancgroup Inc,Financials
-FRD,Friedman Industries Inc,Materials
-AVIR,Atea Pharmaceuticals,Health Care
-WEYS,Weyco Group Inc,Consumer Discretionary
+CZFS,Citizens Financial Services Inc,Financials
+XRN,Chiron Real Estate Inc,Real Estate
+XMAX,Xmax Inc,Consumer Discretionary
+CRMD,Cormedix,Health Care
+SD,Sandridge Energy Inc,Energy
+YSS,York Space Systems Inc,Industrials
+MEI,Methode Electronics,Information Technology
+NVEC,Nve Corp,Information Technology
+CLB,Core Laboratories,Energy
+MNPR,Monopar Therapeutics,Health Care
+NGNE,Neurogene,Health Care
+HTLD,Heartland Express,Industrials
+CAL,Caleres Inc,Consumer Discretionary
+NAVI,Navient Holdings,Financials
+MCFT,Mastercraft Boat Holdings Inc,Consumer Discretionary
+RCKY,Rocky Brands Inc,Consumer Discretionary
+ALMR,Alamar Biosciences Inc,Health Care
+FSTR,Lb Foster,Industrials
+OLP,One Liberty Properties Reit Inc,Real Estate
+KELYA,Kelly Services Inc Class A,Industrials
+NECB,Northeast Community Bancorp Inc,Financials
+DGICA,Donegal Group Inc Class A,Financials
+GNE,Genie Energy Ltd Class B,Utilities
+MDXG,Mimedx Group,Health Care
+CLYM,Climb Bio Inc,Health Care
+CWCO,Consolidated Water Ltd,Utilities
+ADTN,Adtran Holdings Inc,Information Technology
+NABL,N Able Inc,Information Technology
+AII,American Integrity Insurance Group,Financials
+BRSP,Brightspire Capital Class A,Financials
+CENT,Central Garden And Pet,Consumer Staples
+GRND,Grindr Inc,Communication Services
+SVV,Savers Value Village,Consumer Discretionary
+OXM,Oxford Industries Inc,Consumer Discretionary
+FTK,Flotek Industries Inc,Materials
+ASIX,Advansix,Materials
+PBYI,Puma Biotechnology Inc,Health Care
+PRTA,Prothena Plc,Health Care
+MBUU,Malibu Boats Class A Inc,Consumer Discretionary
+RZLT,Rezolute,Health Care
+SANA,Sana Biotechnology,Health Care
+ALMS,Alumis,Health Care
+NWFL,Norwood Financial Corp,Financials
+AEBI,Aebi Schmidt Holding Ag,Industrials
+ERII,Energy Recovery,Industrials
+VLGEA,Village Super Market Inc Class A,Consumer Staples
+NB,Niocorp Developments,Materials
+DNA,Ginkgo Bioworks Holdings Class A,Health Care
+BFS,Saul Centers Reit Inc,Real Estate
+FVR,Frontview Reit,Real Estate
+AEVA,Aeva Technologies,Information Technology
+GMRS,Gmr Solutions Inc Class A,Health Care
+CPS,Cooper Standard Holdings,Consumer Discretionary
+KARD,Kardigan Inc,Health Care
+TSBK,Timberland Bancorp Inc,Financials
+AVBC,Avidia Bancorp Inc,Financials
+CFFI,C And F Financial Corp,Financials
+PCB,Pcb Bancorp,Financials
+ETD,Ethan Allen Interiors,Consumer Discretionary
+MG,Mistras Group Inc,Industrials
+PKBK,Parke Bancorp Inc,Financials
+RYAM,Rayonier Advanced Materials,Materials
+INDI,Indie Semiconductor Inc Class A,Information Technology
+CCCC,C4 Therapeutics,Health Care
+CHMG,Chemung Financial Corp,Financials
+BBW,Build A Bear Workshop,Consumer Discretionary
+NGVC,Natural Grocers By Vitamin Cottage,Consumer Staples
+ISTR,Investar Holding Corp,Financials
+IPI,Intrepid Potash Inc,Materials
+CVEO,Civeo Corp,Industrials
+VGZ,Vista Gold Corp,Materials
+NMAX,Newsmax Class B,Communication Services
+GRNT,Granite Ridge Resources,Energy
+HNRG,Hallador Energy,Utilities
+NXRT,Nexpoint Residential Trust Inc,Real Estate
+TRC,Tejon Ranch,Real Estate
+AMSF,Amerisafe Inc,Financials
 TBI,Trueblue Inc,Industrials
-BH,Biglari Holdings Incinary Class B,Consumer Discretionary
-BTBT,Bit Digital,Information Technology
-PHAT,Phathom Pharmaceuticals,Health Care
-NRC,Nrc Health,Health Care
-SSMR,Sunshine Silver Mining And Refinin,Materials
-ARKO,Arko,Consumer Discretionary
-ASPI,Asp Isotopes,Materials
-FVCB,Fvcbankcorp Inc,Financials
-VOXR,Vox Royalty Corp,Materials
-MPTI,M Tron Industries Inc,Information Technology
+FRST,Primis Financial Corp,Financials
+SENS,Senseonics Holdings Inc,Health Care
+DSGR,Distribution Solutions Group,Industrials
+HAWK,Hawkeye Inc,Industrials
+NGS,Natural Gas Services Group,Energy
+ASPN,Aspen Aerogels,Materials
+DMAC,Diamedica Therapeutics Inc,Health Care
+HVT,Haverty Furniture Companies Inc,Consumer Discretionary
+ODD,Oddity Tech Class A,Consumer Staples
+CTRN,Citi Trends Inc,Consumer Discretionary
+ODTX,Odyssey Therapeutics Inc,Health Care
+ACIC,American Coastal Insurance Corp,Financials
+ASMB,Assembly Biosciences Inc,Health Care
+YSWY,Yesway Inc Class A,Consumer Staples
+SRTA,Strata Critical Medical Class A,Health Care
+UAMY,United States Antimony Corp,Materials
+RWT,Redwood Trust Reit,Financials
+RLGT,Radiant Logistic Inc,Industrials
+BCML,Baycom Corp,Financials
+FDBC,Fidelity D And D Bancorp Inc,Financials
+MASS,908 Devices,Information Technology
+ILPT,Industrial Logistics Properties Tr,Real Estate
+DSGN,Design Therapeutics,Health Care
+MH,Mcgraw Hill,Consumer Discretionary
 STRZ,Starz Entertainment,Communication Services
-RNGR,Ranger Energy Services Inc Class A,Energy
-XFOR,X4 Pharmaceuticals,Health Care
-ZIP,Ziprecruiter Inc Class A,Communication Services
-ALTO,Alto Ingredients Inc,Materials
-NKSH,National Bankshares Inc,Financials
-ABX,Abacus Global Management Inc Class,Financials
-BSVN,Bank7 Corp,Financials
-HTZ,Hertz Global Hldgs Inc,Industrials
+SLDP,Solid Power Class A,Consumer Discretionary
+JAKK,Jakks Pacific Inc,Consumer Discretionary
+LILA,Liberty Latin America Class A,Communication Services
+ATLO,Ames National Corp,Financials
+IRD,Opus Genetics Inc,Health Care
+RCAT,Red Cat Holdings Inc,Industrials
+PSIX,Power Solutions International,Industrials
+BGS,B And G Foods,Consumer Staples
+FRAF,Franklin Financial Services Corp,Financials
+NPB,Northpointe Bancshares Inc,Financials
+GENB,Generate Biomedicines Inc,Health Care
+STRT,Strattec Security Corp,Consumer Discretionary
+TBCH,Turtle Beach,Information Technology
+WRLD,World Acceptance Corp,Financials
+GSM,Ferroglobe Plc,Materials
+BELFA,Bel Fuse Class A,Information Technology
+DFH,Dream Finders Homes Inc Class A,Consumer Discretionary
+SATL,Satellogic Class A,Industrials
+PRTH,Priority Technology Holdings Inc,Financials
+NEWT,Newtekone,Financials
+CRNC,Cerence,Information Technology
+SPIR,Spire Global Class A,Industrials
+SFIX,Stitch Fix Class A,Consumer Discretionary
+PHAT,Phathom Pharmaceuticals,Health Care
+EDIT,Editas Medicine,Health Care
+KRT,Karat Packaging Inc,Industrials
+JMSB,John Marshall Bancorp Inc,Financials
+VMD,Viemed Healthcare Inc,Health Care
+HCKT,Hackett Group,Information Technology
+NRC,Nrc Health,Health Care
+SGP,Spyglass Pharma Shs,Health Care
+WTI,W And T Offshore,Energy
+CLFD,Clearfield Inc,Information Technology
+ALT,Altimmune,Health Care
+WEYS,Weyco Group Inc,Consumer Discretionary
+MEC,Mayville Engineering Company Inc,Industrials
+WEST,Westrock Coffee,Consumer Staples
+RM,Regional Management Corp,Financials
+RLMD,Relmada Therapeutics Inc,Health Care
+CLW,Clearwater Paper Corp,Materials
+FSBW,Fs Bancorp,Financials
+GCO,Genesco Inc,Consumer Discretionary
+SPTX,Seaport Therapeutics Inc,Health Care
+AVIR,Atea Pharmaceuticals,Health Care
+PANL,Pangaea Logistics Solutions,Industrials
 RMNI,Rimini Street Inc,Information Technology
+CMCL,Caledonia Mining Plc,Materials
+EGHT,8X8 Inc,Information Technology
+MVBF,Mvb Financial Corp,Financials
+CTNM,Contineum Therapeutics Class A,Health Care
+TWI,Titan International Inc,Industrials
+CBK,Commercial Bancgroup Inc,Financials
+BOC,Boston Omaha Corp Class A,Communication Services
+IA,Innovative Solutions And Support I,Industrials
+FUNC,First United Corp,Financials
+AMCX,Amc Global Media Class A,Communication Services
+VITL,Vital Farms Inc,Consumer Staples
+REF,Reformation,Consumer Discretionary
+EBS,Emergent Biosolutions,Health Care
+CWH,Camping World Holdings Inc Class A,Consumer Discretionary
+RMR,Rmr Group Class A,Real Estate
+DNUT,Krispy Kreme,Consumer Discretionary
+NEXN,Nexxen International Ltd,Communication Services
+HYLN,Hyliion Holdings Corp,Industrials
+WSBF,Waterstone Financial Inc,Financials
+AVEX,Aevex Corp Class A,Industrials
+FCCO,First Community Corp,Financials
+TTAM,Titan America Sa,Materials
+LXEO,Lexeo Therapeutics,Health Care
+SMRT,Smartrent Inc Class A,Information Technology
+AIOT,Powerfleet,Information Technology
+SSMR,Sunshine Silver Mining And Refinin,Materials
+NRDS,Nerdwallet Class A,Financials
+ALEC,Alector,Health Care
+TBLA,Taboola.Com Ltd,Communication Services
+BH,Biglari Holdings Incinary Class B,Consumer Discretionary
+AGNT,Agnt,Real Estate
 JOUT,Johnson Outdoors Inc Class A,Consumer Discretionary
 AVBH,Avidbank Holdings Inc,Financials
-MYFW,First Western Financial Inc,Financials
-FNKO,Funko Class A,Consumer Discretionary
-CDNL,Cardinal Infrastructure Group Clas,Industrials
-TWIN,Twin Disc Inc,Industrials
-DFH,Dream Finders Homes Inc Class A,Consumer Discretionary
-SPTX,Seaport Therapeutics Inc,Health Care
-LCNB,Lcnb Corp,Financials
-ISBA,Isabella Bank Corp,Financials
-TWI,Titan International Inc,Industrials
-IMXI,International Money Express Inc,Financials
-ASMB,Assembly Biosciences Inc,Health Care
-FXNC,First National Corp,Financials
-GCBC,Greene County Bancorp Inc,Financials
-BRBS,Blue Ridge Bankshares Inc,Financials
-LILA,Liberty Latin America Class A,Communication Services
-INFU,Infusystem Holdings Inc,Health Care
-OVLY,Oak Valley Bancorp,Financials
-PANL,Pangaea Logistics Solutions,Industrials
-BOC,Boston Omaha Corp Class A,Communication Services
-KINS,Kingstone Companies Inc,Financials
-AGEN,Agenus Inc,Health Care
-ATNI,Atn International Inc,Communication Services
-CTNM,Contineum Therapeutics Class A,Health Care
-KREF,Kkr Real Estate Finance Inc Trust,Financials
-RJET,Republic Airways Holdings,Industrials
-CDZI,Cadiz Inc,Utilities
-III,Information Services Group Inc,Information Technology
 XPER,Xperi Inc,Information Technology
-MGPI,Mgp Ingredients,Consumer Staples
-SMC,Summit Midstream Corp,Energy
-IRD,Opus Genetics Inc,Health Care
-CNDT,Conduent,Industrials
-PINE,Alpine Income Property Trust Inc,Real Estate
-FULC,Fulcrum Therapeutics,Health Care
-OSUR,Orasure Technologies Inc,Health Care
-VABK,Virginia National Bankshares Corp,Financials
+INFU,Infusystem Holdings Inc,Health Care
+MPTI,M Tron Industries Inc,Information Technology
+KINS,Kingstone Companies Inc,Financials
+LMRI,Lumexa Imaging Holdings,Health Care
+ASUR,Asure Software Inc,Industrials
+ATNI,Atn International Inc,Communication Services
+RPAY,Repay Holdings Corp Class A,Financials
 PESI,Perma Fix Environmental Services I,Industrials
-FNRN,First Northern Community Bancorp,Financials
-MTRX,Matrix Service,Industrials
-HBB,Hamilton Beach Brands Holding Comp,Consumer Discretionary
-CTEV,Claritev Corp Class A,Health Care
-COSO,Coastalsouth Bancshares Inc,Financials
-CABA,Cabaletta Bio,Health Care
-CMRC,Bigcommerce Holdings Series,Information Technology
-FLXS,Flexsteel Industries Inc,Consumer Discretionary
-DBI,Designer Brands Class A,Consumer Discretionary
-KRUS,Kura Sushi Usa,Consumer Discretionary
-ANIK,Anika Therapeutics Inc,Health Care
-LTRX,Lantronix Inc,Information Technology
-OCGN,Ocugen,Health Care
-WOOF,Petco Health And Wellness Company,Consumer Discretionary
-KYTX,Kyverna Therapeutics,Health Care
-RELL,Richardson Electronics Ltd,Information Technology
-USCB,Uscb Financial Holdings Inc Class,Financials
-AVEX,Aevex Corp Class A,Industrials
-AMCX,Amc Global Media Class A,Communication Services
-NUS,Nu Skin Enterprises Class A,Consumer Staples
-SMRT,Smartrent Inc Class A,Information Technology
-HPK,Highpeak Energy Inc,Energy
-ZURA,Zura Bio Ltd Class A,Health Care
-WNEB,Western New England Bancorp Inc,Financials
-HAWK,Hawkeye Inc,Industrials
-CHPT,Chargepoint Holdings Inc Class A,Industrials
-DSP,Viant Technology Inc Class A,Information Technology
-NUAI,New Era Energy And Digital Inc,Energy
 JACK,Jack In The Box Inc,Consumer Discretionary
-LEGH,Legacy Housing Corp,Consumer Discretionary
-AVNW,Aviat Networks Inc,Information Technology
-SPOK,Spok Holdings Inc,Communication Services
+METC,Ramaco Resources Inc Class A,Materials
+ENTA,Enanta Pharmaceuticals Inc,Health Care
+FULC,Fulcrum Therapeutics,Health Care
+PCT,Purecycle Technologies,Materials
+TE,T1 Energy,Information Technology
+RJET,Republic Airways Holdings,Industrials
+TROX,Tronox Holdings Plc,Materials
+LAND,Gladstone Land Reit,Real Estate
+PINE,Alpine Income Property Trust Inc,Real Estate
+FRD,Friedman Industries,Materials
+III,Information Services Group Inc,Information Technology
+ORN,Orion Group Inc,Industrials
+LCNB,Lcnb Corp,Financials
+OBIO,Orchestra Biomed Holdings Inc,Health Care
+MYFW,First Western Financial Inc,Financials
+CTGO,Contango Silver And Gold Inc,Materials
 POWW,Outdoor Holding,Industrials
 CLNE,Clean Energy Fuels,Energy
-ELMT,Elmet Group,Industrials
-INR,Infinity Natural Resources Inc Cla,Energy
-IHRT,Iheartmedia Class A,Communication Services
-QUAD,Quad Graphics Inc Class A,Industrials
-BPRN,Princeton Bancorp Inc,Financials
-HLLY,Holley,Consumer Discretionary
-ASIC,Ategrity Specialty Insurance Compa,Financials
-LOVE,Lovesac Company,Consumer Discretionary
-FUBO,Fubotv Class A,Communication Services
-ASUR,Asure Software Inc,Industrials
-LXEO,Lexeo Therapeutics,Health Care
-OBIO,Orchestra Biomed Holdings Inc,Health Care
-RCKT,Rocket Pharmaceuticals,Health Care
-CZWI,Citizens Community Bancorp Inc,Financials
-CV,Capsovision Inc,Health Care
-TDUP,Thredup Class A,Consumer Discretionary
-PEBK,Peoples Bancorp Of North Carolina,Financials
-EROC,Erock Inc Class A,Industrials
-PMTS,Cpi Card Group Inc,Information Technology
-SHAZ,Sharonai Holdings Inc Class A,Information Technology
-PPIH,Perma Pipe International Holdings,Industrials
-ELDN,Eledon Pharmaceuticals Inc,Health Care
-ALEC,Alector,Health Care
-FBLA,Fb Bancorp,Financials
-IMMR,Immersion Corp,Information Technology
-TECX,Tectonic Therapeutic,Health Care
-REF,Reformation,Consumer Discretionary
-XZO,Exzeo Group Inc,Financials
-LMRI,Lumexa Imaging Holdings,Health Care
-PLAY,Dave And Busters Entertainment,Consumer Discretionary
-BLND,Blend Labs Class A,Information Technology
-EFSI,Eagle Financial Services Inc,Financials
+SMC,Summit Midstream Corp,Energy
+BSVN,Bank7 Corp,Financials
+STLN,Starling Oncology,Health Care
+MRAM,Everspin Technologies Inc,Information Technology
+OFIX,Orthofix Medical,Health Care
+FVCB,Fvcbankcorp Inc,Financials
+BRBS,Blue Ridge Bankshares Inc,Financials
+AADX,Applied Aerospace And Defense Inc,Industrials
+TWIN,Twin Disc Inc,Industrials
+ALOY,Realloys Inc,Materials
+NKSH,National Bankshares Inc,Financials
+VOXR,Vox Royalty Corp,Materials
+GCBC,Greene Bancorp,Financials
+OCGN,Ocugen,Health Care
+FNKO,Funko Class A,Consumer Discretionary
+OVLY,Oak Valley Bancorp,Financials
+CASK,Sempreon Inc,Consumer Staples
+XFOR,X4 Pharmaceuticals,Health Care
+KREF,Kkr Real Estate Finance Inc Trust,Financials
+VABK,Virginia National Bankshares Corp,Financials
+FXNC,First National Corp,Financials
+ARCT,Arcturus Therapeutics Holdings Inc,Health Care
+FNRN,First Northern Community Bancorp,Financials
 SI,Shoulder Innovations,Health Care
+CMRC,Bigcommerce Holdings Series,Information Technology
+CSIQ,Canadian Solar,Information Technology
+DDD,3D Systems Corp,Industrials
 SRZN,Surrozen,Health Care
-BNED,Barnes And Noble Education Inc,Consumer Discretionary
-OSG,Octave Specialty Group Inc,Financials
-FRPH,Frp Holdings Inc,Real Estate
-SPRY,Ars Pharmaceuticals,Health Care
-LWAY,Lifeway Foods Inc,Consumer Staples
-SVIA,Silvia,Financials
-BBCP,Concrete Pumping Holdings Inc,Industrials
-CLW,Clearwater Paper Corp,Materials
-SMHI,Seacor Marine Holdings Inc,Energy
-KGEI,Kolibri Global Energy Inc,Energy
-INNV,Innovage Holding Corp,Health Care
-IKT,Inhibikase Therapeutics,Health Care
-ACU,Acme United Corp,Health Care
-ZUMZ,Zumiez,Consumer Discretionary
-VNDA,Vanda Pharmaceuticals Inc,Health Care
-BKTI,Bk Technologies Corp,Information Technology
-HMH,Hmh Holding Inc Class A,Energy
+COSO,Coastalsouth Bancshares Inc,Financials
+ISBA,Isabella Bank Corp,Financials
+CTEV,Claritev Corp Class A,Health Care
+ASIC,Ategrity Specialty Insurance Compa,Financials
+ARKO,Arko,Consumer Discretionary
+TECX,Tectonic Therapeutic,Health Care
+NPCE,Neuropace,Health Care
+ASPI,Asp Isotopes,Materials
 IMRX,Immuneering Class A,Health Care
-SKYH,Sky Harbour Group Class A,Industrials
-FCAP,First Capital Inc,Financials
-KWY,Kingsway Corp,Financials
-APMD,Apnimed Inc,Health Care
-MRBK,Meridian Corp,Financials
-KROS,Keros Therapeutics,Health Care
-TG,Tredegar Corp,Materials
-CMTV,Community Bancorp Vt,Financials
-REFI,Chicago Atlantic Real Estate Finan,Financials
-OPBK,Op Bancorp,Financials
-SITC,Site Centers,Real Estate
-ONIT,Onity Group Inc,Financials
-PCYO,Pure Cycle Corp,Utilities
-INBK,First Internet Bancorp,Financials
-ABEO,Abeona Therapeutics Inc,Health Care
-SEVN,Seven Hills Realty Trust,Financials
-PBFS,Pioneer Bancorp Inc,Financials
-EAF,Graftech International Ltd,Industrials
-BETR,Better Home Finance Holding Class,Financials
-VEL,Velocity Financial Inc,Financials
-HWBK,Hawthorn Bancshares,Financials
-SES,Ses Ai Class A,Industrials
-ALCO,Alico Inc,Consumer Staples
+ENVX,Enovix,Industrials
+IKT,Inhibikase Therapeutics,Health Care
+AGEN,Agenus Inc,Health Care
 PLX,Protalix Biotherapeutics,Health Care
+ALTO,Alto Ingredients Inc,Materials
+VRRM,Verra Mobility Class A,Industrials
+USCB,Uscb Financial Holdings Inc Class,Financials
+LEGH,Legacy Housing Corp,Consumer Discretionary
+CYH,Community Health Systems Inc,Health Care
+KROS,Keros Therapeutics,Health Care
+QUAD,Quad Graphics Inc Class A,Industrials
+IDR,Idaho Strategic Resources Inc,Materials
+REI,Ring Energy Inc,Energy
+CHPT,Chargepoint Holdings Inc Class A,Industrials
+RXT,Rackspace Technology Inc,Information Technology
+RCKT,Rocket Pharmaceuticals,Health Care
+BPRN,Princeton Bancorp Inc,Financials
+CMTV,Community Bancorp Vt,Financials
 RXST,Rxsight,Health Care
-WBTN,Webtoon Entertainment Inc,Communication Services
-DUOT,Duos Technologies Group Inc,Information Technology
-CFBK,Cf Bankshares Inc,Financials
-MBI,Mbia Inc,Financials
-SERV,Serve Robotics,Consumer Discretionary
-BRCB,Black Rock Coffee Bar Class A,Consumer Discretionary
-OFRM,Once Upon A Farm Pbc,Consumer Staples
-BIOA,Bioage Labs,Health Care
-OVBC,Ohio Valley Banc Corp,Financials
-OPFI,Oppfi Inc Class A,Financials
-APC,Arko Petroleum Corp Class A,Consumer Discretionary
-TSSI,Tss Inc,Information Technology
-ANGI,Angi Inc Class A,Communication Services
-WHK,Whitehawk Minerals Corp Class A,Energy
-LIME,Neutron Holdings Inc,Industrials
-AKBA,Akebia Therapeutics Inc,Health Care
-RICK,Rci Hospitality Holdings Inc,Consumer Discretionary
-MFIN,Medallion Financial Corp,Financials
-GOGO,Gogo,Communication Services
-ABAT,American Battery Technology Compan,Materials
-BGS,B And G Foods Inc,Consumer Staples
-PPHC,Public Policy Holding Inc,Industrials
-FBYD,Falcon S Beyond Global Inc Class A,Industrials
-LFCR,Lifecore Biomedical,Health Care
-BNTC,Benitec Biopharma Inc,Health Care
-RSVR,Reservoir Media Inc,Communication Services
-PALI,Palisade Bio Inc,Health Care
-JILL,J Jill Inc,Consumer Discretionary
-ACRE,Ares Commercial Real Estate Reit C,Financials
-ELMD,Electromed Inc,Health Care
-EBMT,Eagle Bancorp Montana Inc,Financials
-ASYS,Amtech Systems Inc,Information Technology
-UIS,Unisys,Information Technology
-UTMD,Utah Medical Products Inc,Health Care
-XRX,Xerox Holdings Corp,Information Technology
-RR,Richtech Robotics Class B,Industrials
-CMT,Core Molding Technologies Inc,Materials
-NATR,Natures Sunshine Products Inc,Consumer Staples
-CIA,Citizens Inc Class A,Financials
-OPTU,Optimum Communications Inc Class A,Communication Services
-ASLE,Aersale Corp,Industrials
-RMBI,Richmond Mutual Bancorporation,Financials
-LTBR,Lightbridge,Energy
-LCTX,Lineage Cell Therapeutics Inc,Health Care
-FC,Franklin Covey,Industrials
-ESCA,Escalade Inc,Consumer Discretionary
-JRVR,James River Group Holdings Inc,Financials
-EVGO,Evgo Inc Class A,Consumer Discretionary
-IPSC,Century Therapeutics,Health Care
-SRI,Stoneridge Inc,Consumer Discretionary
-INGN,Inogen,Health Care
-SEG,Seaport Entertainment Group Inc,Real Estate
-SABS,Sab Biotherapeutics,Health Care
-TAYD,Taylor Devices Inc,Industrials
-KRO,Kronos Worldwide,Materials
-CMDB,Costamare Bulkers Holdings Ltd,Industrials
-AMPY,Amplify Energy,Energy
-GENC,Gencor Industries Inc,Industrials
-RCMT,Rcm Technologies Inc,Industrials
-MITT,Tpg Mortgage Investment Trust Inc,Financials
-EIKN,Eikon Therapeutics,Health Care
-LRMR,Larimar Therapeutics,Health Care
-DTIL,Precision Biosciences Inc,Health Care
-LMNR,Limoneira,Consumer Staples
-PSFE,Paysafe Ltd,Financials
-ZSQR,Z Squared Inc,Information Technology
-ADCT,Adc Therapeutics Ltd,Health Care
-NAUT,Nautilus Biotechnolgy,Health Care
-HDSN,Hudson Technologies Inc,Industrials
-USNA,Usana Health Sciences Inc,Consumer Staples
+SKYH,Sky Harbour Group Class A,Industrials
+HLLY,Holley,Consumer Discretionary
+OSUR,Orasure Technologies Inc,Health Care
+WOOF,Petco Health And Wellness Company,Consumer Discretionary
+WNEB,Western New England Bancorp Inc,Financials
 SSP,Ew Scripps Class A,Communication Services
-TLSI,Trisalus Lf Sc Cm A,Health Care
-KRRO,Korro Bio,Health Care
-XPOF,Xponential Fitness Class A,Consumer Discretionary
-FF,Futurefuel Corp,Energy
+VNDA,Vanda Pharmaceuticals Inc,Health Care
+HBB,Hamilton Beach Brands Holding Comp,Consumer Discretionary
+DSP,Viant Technology Inc Class A,Information Technology
+REAX,Real Remax Group,Real Estate
+IMMR,Immersion Corp,Information Technology
+SPRY,Ars Pharmaceuticals,Health Care
+CZWI,Citizens Community Bancorp Inc,Financials
+DBI,Designer Brands Class A,Consumer Discretionary
+PMTS,Cpi Card Group Inc,Information Technology
+SHOE,Shoe Station Group Inc,Consumer Discretionary
+HY,Hyster Yale Inc Class A,Industrials
+FLXS,Flexsteel Industries Inc,Consumer Discretionary
+GOGO,Gogo,Communication Services
+GRPN,Groupon,Consumer Discretionary
+ABR,Arbor Realty Trust Reit,Financials
+LRMR,Larimar Therapeutics,Health Care
+SHAZ,Sharonai Holdings Inc Class A,Information Technology
+PEBK,Peoples Bancorp Of North Carolina,Financials
+CDZI,Cadiz Inc,Utilities
+FBLA,Fb Bancorp,Financials
+NUS,Nu Skin Enterprises Class A,Consumer Staples
+INNV,Innovage Holding Corp,Health Care
+MTRX,Matrix Service,Industrials
+MNTN,Mntn Class A,Communication Services
+EFSI,Eagle Financial Services Inc,Financials
+FCAP,First Capital Inc,Financials
+BRCB,Black Rock Coffee Bar Class A,Consumer Discretionary
+RELL,Richardson Electronics Ltd,Information Technology
+ABX,Abacus Global Management Class A,Financials
+BNED,Barnes And Noble Education Inc,Consumer Discretionary
+RSVR,Reservoir Media Inc,Communication Services
+SPOK,Spok Holdings Inc,Communication Services
+RNGR,Ranger Energy Services Inc Class A,Energy
+CLPT,Clearpoint Neuro Inc,Health Care
+FRPH,Frp Holdings Inc,Real Estate
+ACU,Acme United Corp,Health Care
+EVGO,Evgo Inc Class A,Consumer Discretionary
+OPFI,Oppfi Inc Class A,Financials
+KYTX,Kyverna Therapeutics,Health Care
+AVNW,Aviat Networks Inc,Information Technology
+CV,Capsovision Inc,Health Care
+DTIL,Precision Biosciences,Health Care
+BTBT,Bit Digital,Information Technology
+HWBK,Hawthorn Bancshares,Financials
+PCYO,Pure Cycle Corp,Utilities
+PPIH,Perma Pipe International Holdings,Industrials
+SEVN,Seven Hills Realty Trust,Financials
 ULH,Universal Logistics Holdings,Industrials
-PNRG,Primeenergy Resources Corp,Energy
-RC,Ready Capital,Financials
-PACK,Ranpak Holdings Class A,Materials
-INTT,Intest Corp,Information Technology
-SMTI,Sanara Medtech,Health Care
-QUIK,Quicklogic Corp,Information Technology
-USAU,Us Gold Corp,Materials
-LAW,Cs Disco,Information Technology
-GALT,Galectin Therapeutics Inc,Health Care
-NXDT,Nexpoint Diversified Real Estate T,Real Estate
-GSIT,Gsi Technology Inc,Information Technology
-BVFL,Bv Financial Inc,Financials
-SCTX,Scribe Therapeutics Inc,Health Care
-ACTG,Acacia Research,Financials
-RGCO,Rgc Resources Inc,Utilities
-MPAA,Motorcar Parts Of America Inc,Consumer Discretionary
-BCBP,Bcb Bancorp Inc,Financials
-CBFV,Cb Financial Services Inc,Financials
-LZM,Lifezone Metals Ltd,Materials
-ALTG,Alta Equipment Group Inc Class A,Industrials
-LARK,Landmark Bancorp Inc,Financials
-RBBN,Ribbon Communications,Information Technology
-EVEX,Eve Holding,Industrials
-SNFCA,Security National Financial Corp C,Financials
-MGNX,Macrogenics Inc,Health Care
-MNTK,Montauk Renewables Inc,Utilities
-ACDC,Profrac Holding Class A,Energy
-VUZI,Vuzix Corp,Information Technology
-BKKT,Bakkt Inc Class A,Financials
-GBFH,Gbank Finl Hldgs Inc,Financials
-NREF,Nexpoint Real Estate Finance,Financials
-BALY,Bally S,Consumer Discretionary
-ESOA,Energy Services Of America Corp,Energy
-GPRO,Gopro Inc Class A,Consumer Discretionary
-BRUN,Boost Run Inc Class A,Information Technology
-SND,Smart Sand Inc,Energy
-EU,Encore Energy,Energy
+SERV,Serve Robotics,Consumer Discretionary
+UIS,Unisys,Information Technology
+IPSC,Century Therapeutics,Health Care
+APMD,Apnimed Inc,Health Care
+ONIT,Onity Group Inc,Financials
+BBCP,Concrete Pumping Holdings Inc,Industrials
+URG,Ur Energy Inc,Energy
+ALCO,Alico Inc,Consumer Staples
+ACRE,Ares Commercial Real Estate Reit C,Financials
+VEL,Velocity Financial Inc,Financials
+ALLO,Allogene Therapeutics,Health Care
+CFBK,Cf Bankshares Inc,Financials
+REFI,Chicago Atlantic Real Estate Finan,Financials
+INBK,First Internet Bancorp,Financials
+ZUMZ,Zumiez,Consumer Discretionary
+PBFS,Pioneer Bancorp Inc,Financials
+OSG,Octave Specialty Group Inc,Financials
+FWDI,Forward Industries Inc,Information Technology
+MBI,Mbia Inc,Financials
+ELMT,Elmet Group,Industrials
+LOVE,Lovesac Company,Consumer Discretionary
+OPBK,Op Bancorp,Financials
+WBTN,Webtoon Entertainment Inc,Communication Services
 GLSI,Greenwich Lifesciences Inc,Health Care
-TRDA,Entrada Therapeutics,Health Care
-NAGE,Niagen Bioscience Inc,Consumer Staples
-SGC,Superior Group Of Companies Inc,Consumer Discretionary
-NXH,Neighborhood Intelligence,Consumer Discretionary
-ORMP,Oramed Pharmaceuticals Inc,Health Care
-WHG,Westwood Holdings Group Inc,Financials
-SIGA,Siga Technologies Inc,Health Care
-PROK,Prokidney Corp Class A,Health Care
+ESCA,Escalade Inc,Consumer Discretionary
+INR,Infinity Natural Resources Inc Cla,Energy
+BNTC,Benitec Biopharma Inc,Health Care
+ASLE,Aersale Corp,Industrials
 STRO,Sutro Biopharma Inc,Health Care
-MNSB,Mainstreet Bancshares,Financials
-EVCM,Evercommerce Inc,Information Technology
-ADV,Advantage Solutions Class A,Communication Services
-NLOP,Net Lease Office Properties,Real Estate
-KRMD,Koru Medical Systems Inc,Health Care
-AOMR,Angel Oak Mortgage Reit,Financials
-NC,Nacco Industries Inc Class A,Energy
-PXED,Phoenix Education Partners,Consumer Discretionary
-WHWK,Whitehawk Therapeutics,Health Care
-WYFI,Whitefiber Inc,Information Technology
-DMRC,Digimarc,Information Technology
-ATOM,Atomera Inc,Information Technology
+WHK,Whitehawk Minerals Corp Class A,Energy
+MNRO,Monro,Consumer Discretionary
+PLAY,Dave And Busters Entertainment,Consumer Discretionary
+CABA,Cabaletta Bio,Health Care
+ASYS,Amtech Systems Inc,Information Technology
+APC,Arko Petroleum Corp Class A,Consumer Discretionary
+LFCR,Lifecore Biomedical,Health Care
+SMHI,Seacor Marine Holdings Inc,Energy
+OEC,Orion Sa,Materials
+LAW,Cs Disco,Information Technology
+BIOA,Bioage Labs,Health Care
+KRUS,Kura Sushi Usa,Consumer Discretionary
+KWY,Kingsway Corp,Financials
+LWAY,Lifeway Foods Inc,Consumer Staples
+KRO,Kronos Worldwide,Materials
+HPK,Highpeak Energy Inc,Energy
+BKTI,Bk Technologies Corp,Information Technology
+PPHC,Public Policy Holding Inc,Industrials
+TAYD,Taylor Devices Inc,Industrials
+OVBC,Ohio Valley Banc Corp,Financials
+EIKN,Eikon Therapeutics,Health Care
+TDUP,Thredup Class A,Consumer Discretionary
+RICK,Rci Hospitality Holdings Inc,Consumer Discretionary
+XZO,Exzeo Group Inc,Financials
+CMT,Core Molding Technologies Inc,Materials
+MRBK,Meridian Corp,Financials
+IMXI,International Money Express Inc,Financials
+GENC,Gencor Industries Inc,Industrials
+HTZ,Hertz Global Hldgs Inc,Industrials
+XPOF,Xponential Fitness Class A,Consumer Discretionary
+DRUG,Bright Minds Biosciences,Health Care
+LMNR,Limoneira,Consumer Staples
+ANIK,Anika Therapeutics Inc,Health Care
+BLND,Blend Labs Class A,Information Technology
+RMBI,Richmond Mutual Bancorporation,Financials
+MFIN,Medallion Financial Corp,Financials
+LIME,Neutron Holdings Inc,Industrials
+TRDA,Entrada Therapeutics,Health Care
+OBMT,Opportunity Bancorp,Financials
+LTRX,Lantronix Inc,Information Technology
+ANGI,Angi Inc Class A,Communication Services
 TARA,Protara Therapeutics Inc,Health Care
-GEMI,Gemini Space Station Inc Class A,Financials
-BRT,Brt Apartments Corp,Real Estate
-PDEX,Pro Dex Inc,Health Care
-KLTR,Kaltura Inc,Information Technology
-IVVD,Invivyd,Health Care
-QTRX,Quanterix,Health Care
-SRBK,Sr Bancorp Inc,Financials
-HUCK,Huckleberry Ai Inc Class B,Information Technology
-MDWD,Mediwound Ltd,Health Care
+OPTU,Optimum Communications Inc Class A,Communication Services
+ELMD,Electromed Inc,Health Care
+SABS,Sab Biotherapeutics,Health Care
 CARL,Carlsmed,Health Care
-SPRB,Spruce Biosciences,Health Care
-PDYN,Palladyne Ai Corp,Industrials
-ALXO,Alx Oncology Holdings Inc,Health Care
-RILY,Brc Group Holdings Inc,Financials
-UPB,Upstream Bio,Health Care
-OSS,One Stop Systems Inc,Information Technology
-RNA,Atrium Therapeutics Inc,Health Care
-ALTI,Alti Global Class A,Financials
-DOUG,Douglas Elliman Inc,Real Estate
-EVI,Evi Industries Inc,Industrials
-SSTK,Shutterstock,Communication Services
-CURI,Curiositystream Inc Class A,Communication Services
-CATX,Perspective Therapeutics,Health Care
-PLTK,Playtika Holding Corp,Communication Services
-ANTX,An2 Therapeutics Inc,Health Care
-CDXS,Codexis,Health Care
-ALMU,Aeluma Inc,Information Technology
-ONL,Orion Properties,Real Estate
-NCMI,National Cinemedia Inc,Communication Services
-AP,Ampco Pittsburgh Corp,Materials
-AIRO,Airo Group Holdings Inc,Industrials
-ESP,Espey Manufacturing And Electronic,Industrials
-EPM,Evolution Petroleum Corp,Energy
-CNTN,Canton Strategic Holdings Inc,Health Care
-SAMG,Silvercrest Asset Management Group,Financials
-FINW,Finwise Bancorp,Financials
-BRCC,Brc Inc Class A,Consumer Staples
-AREC,American Resources Corp Class A,Energy
-VELO,Velo3D Inc,Industrials
-AVXL,Anavex Life Sciences Corp,Health Care
-CVGI,Commercial Vehicle Group Inc,Industrials
-SIDU,Sidus Space Inc Class A,Industrials
-CAMP,Camp4 Therapeutics Corp,Health Care
-CXDO,Crexendo Inc,Information Technology
-CMTG,Claros Mortgage Trust Inc,Financials
-TTGT,Techtarget Inc,Communication Services
-NODK,Ni Holdings Inc,Financials
-PRLD,Prelude Therapeutics,Health Care
-ONEW,Onewater Marine Class A Inc,Consumer Discretionary
-CMPX,Compass Therapeutics,Health Care
-ITG,Itg Class A Inc,Industrials
-CHRS,Coherus Oncology Inc,Health Care
-CBNA,Chain Bridge Bancorp Inc Class A,Financials
-LODE,Comstock Inc,Energy
-RBKB,Rhinebeck Bancorp Inc,Financials
-MLP,Maui Land And Pineapple Inc,Real Estate
-EVMN,Evommune,Health Care
-EGAN,Egain Corp,Information Technology
-HNVR,Hanover Bancorp Inc,Financials
-ZNTL,Zentalis Pharmaceuticals,Health Care
-STRW,Strawberry Fields Reit Inc,Real Estate
+UTMD,Utah Medical Products Inc,Health Care
+OFRM,Once Upon A Farm Pbc,Consumer Staples
+PNRG,Primeenergy Resources Corp,Energy
+KRMD,Koru Medical Systems Inc,Health Care
+CIA,Citizens Inc Class A,Financials
+EROC,Erock Inc Class A,Industrials
+ELDN,Eledon Pharmaceuticals Inc,Health Care
+HDSN,Hudson Technologies Inc,Industrials
+FUBO,Fubotv Class A,Communication Services
+SMTI,Sanara Medtech,Health Care
+NATR,Natures Sunshine Products Inc,Consumer Staples
+SPCE,Virgin Galactic Holdings Inc Shs C,Industrials
+QUIK,Quicklogic Corp,Information Technology
+CADL,Candel Therapeutics Inc,Health Care
+TG,Tredegar Corp,Materials
+PACK,Ranpak Holdings Class A,Materials
+PALI,Palisade Bio Inc,Health Care
+SVIA,Silvia,Financials
+SGC,Superior Group Of Companies Inc,Consumer Discretionary
+ADCT,Adc Therapeutics Ltd,Health Care
+CNDT,Conduent,Industrials
+BCBP,Bcb Bancorp Inc,Financials
+CMDB,Costamare Bulkers Holdings Ltd,Industrials
+JILL,J Jill Inc,Consumer Discretionary
+LARK,Landmark Bancorp Inc,Financials
+EAF,Graftech International Ltd,Industrials
+RCMT,Rcm Technologies Inc,Industrials
+CCOI,Cogent Communications Holdings,Communication Services
+CBFV,Cb Financial Services Inc,Financials
+SEG,Seaport Entertainment Group Inc,Real Estate
+SCTX,Scribe Therapeutics Inc,Health Care
+USNA,Usana Health Sciences Inc,Consumer Staples
+GALT,Galectin Therapeutics Inc,Health Care
 LYEL,Lyell Immunopharma,Health Care
-LCUT,Lifetime Brands Inc,Consumer Discretionary
-DIBS,1Stdibs Com Inc,Consumer Discretionary
-MVST,Microvast Holdings,Industrials
-CPSS,Consumer Portfolio Services Inc,Financials
-MPLT,Maplight Therapeutics,Health Care
-INSE,Inspired Entertainment Inc,Consumer Discretionary
-ECBK,Ecb Bancorp Inc,Financials
-SBC,Sbc Medical Group Holdings Inc,Health Care
-LE,Land End,Consumer Discretionary
-LFMD,Lifemd Inc,Health Care
-VYGR,Voyager Therapeutics,Health Care
-KVHI,Kvh Industries Inc,Information Technology
-GWRS,Global Water Resources Inc,Utilities
-UNCY,Unicycive Therapeutics Inc,Health Care
-GLIBA,Liberty Capital Series A,Communication Services
-TKNO,Alpha Teknova,Health Care
-EPSN,Epsilon Energy Ltd,Energy
-OFLX,Omega Flex Inc,Industrials
-RNAC,Cartesian Therapeutics,Health Care
-AIRJ,Airjoule Technologies Class A,Industrials
-TRAK,Repositrak Inc,Information Technology
-BDTX,Black Diamond Therapeutics Inc,Health Care
-TNXP,Tonix Pharmaceuticals Holding,Health Care
-CURV,Torrid Holdings Inc,Consumer Discretionary
+BVFL,Bv Financial Inc,Financials
+SNFCA,Security National Financial Corp C,Financials
+ACTG,Acacia Research,Financials
+LZM,Lifezone Metals Ltd,Materials
+RGCO,Rgc Resources Inc,Utilities
+ALXO,Alx Oncology Holdings Inc,Health Care
+PDEX,Pro Dex Inc,Health Care
+HMH,Hmh Holding Inc Class A,Energy
+AMPY,Amplify Energy,Energy
+ABAT,American Battery Technology Compan,Materials
+LCTX,Lineage Cell Therapeutics Inc,Health Care
+KRRO,Korro Bio,Health Care
+HUCK,Huckleberry Ai Class B,Information Technology
+MGNX,Macrogenics Inc,Health Care
+PLTK,Playtika Holding Corp,Communication Services
+GBFH,Gbank Finl Hldgs Inc,Financials
+TSSI,Tss Inc,Information Technology
+EVEX,Eve Holding,Industrials
+RR,Richtech Robotics Class B,Industrials
+BRT,Brt Apartments Corp,Real Estate
+IVVD,Invivyd,Health Care
+INTT,Intest Corp,Information Technology
+INGN,Inogen,Health Care
+NXDT,Nexpoint Diversified Real Estate T,Real Estate
+ALTG,Alta Equipment Group Inc Class A,Industrials
+CMTG,Claros Mortgage Trust Inc,Financials
+BETR,Better Home Finance Holding Class,Financials
+ABEO,Abeona Therapeutics Inc,Health Care
+NAUT,Nautilus Biotechnolgy,Health Care
+ANTX,An2 Therapeutics Inc,Health Care
+MDWD,Mediwound Ltd,Health Care
+ESOA,Energy Services Of America Corp,Energy
+WHWK,Whitehawk Therapeutics,Health Care
+SPRB,Spruce Biosciences,Health Care
+FC,Franklin Covey,Industrials
+OSS,One Stop Systems Inc,Information Technology
+SES,Ses Ai Class A,Industrials
+SND,Smart Sand Inc,Energy
+MITT,Tpg Mortgage Investment Trust Inc,Financials
+KGEI,Kolibri Global Energy Inc,Energy
+EVMN,Evommune,Health Care
+PRLD,Prelude Therapeutics,Health Care
+CURI,Curiositystream Class A,Communication Services
+ADV,Advantage Solutions Class A,Communication Services
+SRI,Stoneridge Inc,Consumer Discretionary
+JRVR,James River Group Holdings Inc,Financials
+PDYN,Palladyne Ai Corp,Industrials
+ORMP,Oramed Pharmaceuticals Inc,Health Care
+PROK,Prokidney Corp Class A,Health Care
+FINW,Finwise Bancorp,Financials
+MNSB,Mainstreet Bancshares,Financials
+ITG,Itg Class A Inc,Industrials
+DOUG,Douglas Elliman Inc,Real Estate
+SOC,Sable Offshore Class A,Energy
+LTBR,Lightbridge,Energy
+SIGA,Siga Technologies Inc,Health Care
+SIDU,Sidus Space Inc Class A,Industrials
+SRBK,Sr Bancorp Inc,Financials
+NC,Nacco Industries Inc Class A,Energy
+CDXS,Codexis,Health Care
+WHG,Westwood Holdings Group Inc,Financials
+USAU,Us Gold Corp,Materials
+ONL,Orion Properties,Real Estate
+NAGE,Niagen Bioscience Inc,Consumer Staples
+CVGI,Commercial Vehicle Group Inc,Industrials
+KLTR,Kaltura Inc,Information Technology
+CAMP,Camp4 Therapeutics Corp,Health Care
+RBBN,Ribbon Communications,Information Technology
+EVI,Evi Industries Inc,Industrials
 MOBI,Mobia Medical Inc,Health Care
-SLNH,Soluna Holdings Inc,Information Technology
-SVCO,Silvaco Group Inc,Information Technology
-ARTV,Artiva Biotherapeutics Inc,Health Care
-SUJA,Suja Life Inc Class A,Consumer Staples
+NREF,Nexpoint Real Estate Finance,Financials
+GSIT,Gsi Technology Inc,Information Technology
+CAPR,Capricor Therapeutics,Health Care
+NXH,Neighborhood Intelligence,Consumer Discretionary
+AOMR,Angel Oak Mortgage Reit,Financials
+DIBS,1Stdibs Com Inc,Consumer Discretionary
+SAMG,Silvercrest Asset Management Group,Financials
+FBYD,Falcon S Beyond Global Inc Class A,Industrials
+CBNA,Chain Bridge Bancorp Inc Class A,Financials
 BHR,Braemar Hotels Resorts Inc,Real Estate
-ELA,Envela Corp,Consumer Discretionary
-HQI,Hirequest Inc,Industrials
-AMTX,Aemetis Inc,Energy
+LODE,Comstock Inc,Energy
+MPAA,Motorcar Parts Of America Inc,Consumer Discretionary
+GLIBA,Liberty Capital Series A,Communication Services
+NODK,Ni Holdings Inc,Financials
+SBC,Sbc Medical Group Holdings Inc,Health Care
+ATOM,Atomera Inc,Information Technology
+NLOP,Net Lease Office Properties,Real Estate
+EU,Encore Energy,Energy
+AREC,American Resources Corp Class A,Energy
+EGAN,Egain Corp,Information Technology
+PXED,Phoenix Education Partners,Consumer Discretionary
+CMPX,Compass Therapeutics,Health Care
+AKBA,Akebia Therapeutics Inc,Health Care
+RNA,Atrium Therapeutics Inc,Health Care
+NCMI,National Cinemedia Inc,Communication Services
+RBKB,Rhinebeck Bancorp Inc,Financials
 TCX,Tucows Inc,Information Technology
+INSE,Inspired Entertainment Inc,Consumer Discretionary
+DUOT,Duos Technologies Group Inc,Information Technology
+CDNL,Cardinal Infrastructure Group Clas,Industrials
+EPM,Evolution Petroleum Corp,Energy
+AVXL,Anavex Life Sciences Corp,Health Care
+TLSI,Trisalus Lf Sc Cm A,Health Care
+TKNO,Alpha Teknova,Health Care
+VYGR,Voyager Therapeutics,Health Care
+ONEW,Onewater Marine Class A Inc,Consumer Discretionary
+MLP,Maui Land And Pineapple Inc,Real Estate
+QTRX,Quanterix,Health Care
+WYFI,Whitefiber Inc,Information Technology
+STRW,Strawberry Fields Reit Inc,Real Estate
+ACDC,Profrac Holding Class A,Energy
+EVCM,Evercommerce Inc,Information Technology
+UNCY,Unicycive Therapeutics Inc,Health Care
+AP,Ampco Pittsburgh Corp,Materials
+BALY,Bally S,Consumer Discretionary
+ECBK,Ecb Bancorp Inc,Financials
+MPLT,Maplight Therapeutics,Health Care
+ALMU,Aeluma Inc,Information Technology
+CATX,Perspective Therapeutics,Health Care
+HNVR,Hanover Bancorp Inc,Financials
+RNAC,Cartesian Therapeutics,Health Care
+DMRC,Digimarc,Information Technology
+LE,Land End,Consumer Discretionary
 NERV,Minerva Neurosciences Inc,Health Care
-SION,Sionna Therapeutics,Health Care
-FHTX,Foghorn Therapeutics,Health Care
-CRBP,Corbus Pharmaceuticals Holdings,Health Care
-GYRE,Gyre Therapeutics,Health Care
-ACR,Acres Commercial Realty,Financials
-LDI,Loandepot Class A,Financials
-NKTX,Nkarta,Health Care
-VERI,Veritone Inc,Information Technology
-RDNW,Ridenow Group Inc Class B,Consumer Discretionary
-KLC,Kindercare Learning Companies,Consumer Discretionary
-TRON,Tron Inc,Consumer Discretionary
-PAMT,Pamt Corp,Industrials
-FCBM,First Carolina Financial Services,Financials
-RFIL,Rf Industries Ltd,Information Technology
-LENZ,Lenz Therapeutics,Health Care
-PAL,Proficient Auto Logistics,Industrials
-TENX,Tenax Therapeutics Inc,Health Care
-TCI,Transcontinental Realty Investors,Real Estate
-SMID,Smith Midland Corp,Materials
-INH,Inhibrx Inc Cvr,Health Care
-RAIL,Freightcar America Inc,Industrials
-FLWS,1-800 Flowers.Com Class A,Consumer Discretionary
-INSG,Inseego,Information Technology
+KVHI,Kvh Industries Inc,Information Technology
+CXDO,Crexendo Inc,Information Technology
+RILY,Brc Group Holdings Inc,Financials
+LCUT,Lifetime Brands Inc,Consumer Discretionary
 OPTX,Syntec Optics Holdings Inc Class A,Information Technology
+ELA,Envela Corp,Consumer Discretionary
+PSFE,Paysafe Ltd,Financials
+ESP,Espey Manufacturing And Electronic,Industrials
+FF,Futurefuel Corp,Energy
+VUZI,Vuzix Corp,Information Technology
+ZNTL,Zentalis Pharmaceuticals,Health Care
+ARTV,Artiva Biotherapeutics Inc,Health Care
+SVCO,Silvaco Group Inc,Information Technology
+FHTX,Foghorn Therapeutics,Health Care
+XRX,Xerox Holdings Corp,Information Technology
+GWRS,Global Water Resources Inc,Utilities
+AIRO,Airo Group Holdings Inc,Industrials
+BRUN,Boost Run Inc Class A,Information Technology
+CNTN,Canton Strategic Holdings Inc,Health Care
+CURV,Torrid Holdings Inc,Consumer Discretionary
+TRON,Tron Inc,Consumer Discretionary
+GPRO,Gopro Inc Class A,Consumer Discretionary
+RC,Ready Capital,Financials
+CPSS,Consumer Portfolio Services Inc,Financials
+HQI,Hirequest Inc,Industrials
+PAL,Proficient Auto Logistics,Industrials
+BKKT,Bakkt Inc Class A,Financials
+ZSQR,Z Squared Inc,Information Technology
+BDTX,Black Diamond Therapeutics Inc,Health Care
+BNAI,Brand Engagement Network Inc,Information Technology
+EPSN,Epsilon Energy Ltd,Energy
+UPB,Upstream Bio,Health Care
+VELO,Velo3D Inc,Industrials
+OFLX,Omega Flex Inc,Industrials
 OKUR,Onkure Therapeutics Inc Class A,Health Care
-LUCD,Lucid Diagnostics Inc,Health Care
-FOA,Finance Of America Companies Inc C,Financials
+TRAK,Repositrak Inc,Information Technology
+RAIL,Freightcar America Inc,Industrials
+GYRE,Gyre Therapeutics,Health Care
+LENZ,Lenz Therapeutics,Health Care
+SMID,Smith Midland Corp,Materials
 CIX,Compx International Inc Class A,Industrials
-CHCI,Comstock Holding Companies Inc Cla,Real Estate
-STXS,Stereotaxis Inc,Health Care
-MKTW,Marketwise Inc Class A,Financials
-ORGO,Organogenesis Holdings Class A,Health Care
+FCBM,First Carolina Financial Services,Financials
+LFMD,Lifemd Inc,Health Care
+ALTI,Alti Global Class A,Financials
+BRCC,Brc Inc Class A,Consumer Staples
+SSTK,Shutterstock,Communication Services
 PLBY,Playboy Inc,Consumer Discretionary
-VENU,Venu Holding Corp,Consumer Discretionary
-NL,Nli Holdings Inc,Industrials
-WATT,Energous Corp,Industrials
+AMTX,Aemetis Inc,Energy
+MNTK,Montauk Renewables Inc,Utilities
+GEMI,Gemini Space Station Inc Class A,Financials
+TNXP,Tonix Pharmaceuticals Holding,Health Care
+RDNW,Ridenow Group Inc Class B,Consumer Discretionary
+SION,Sionna Therapeutics,Health Care
+STXS,Stereotaxis Inc,Health Care
+INH,Inhibrx Inc Cvr,Health Care
+RFIL,Rf Industries Ltd,Information Technology
+LUCD,Lucid Diagnostics Inc,Health Care
+TTGT,Techtarget Inc,Communication Services
+LDI,Loandepot Class A,Financials
+CHRS,Coherus Oncology Inc,Health Care
+TCI,Transcontinental Realty Investors,Real Estate
+ORGO,Organogenesis Holdings Class A,Health Care
+ZURA,Zura Bio Ltd Class A,Health Care
+AIRJ,Airjoule Technologies Class A,Industrials
 FGBI,First Guaranty Bancshares Inc,Financials
+PAMT,Pamt Corp,Industrials
+MKTW,Marketwise Inc Class A,Financials
+NKTX,Nkarta,Health Care
+NL,Nli Holdings Inc,Industrials
 VHI,Valhi Inc,Materials
-HYPR,Hyperfine Class A,Health Care
-VALU,Value Line Inc,Financials
-AKE,Akero Therapeutics Cvr,Health Care
-THRY,Thryv Holdings Inc,Information Technology
-ZENA,Zenatech,Information Technology
-RDZN,Roadzen Inc,Information Technology
+TENX,Tenax Therapeutics Inc,Health Care
+VENU,Venu Holding Corp,Consumer Discretionary
+FOA,Finance Of America Companies Inc C,Financials
+CRBP,Corbus Pharmaceuticals Holdings,Health Care
+MVST,Microvast Holdings,Industrials
+CHCI,Comstock Holding Companies Inc Cla,Real Estate
+INSG,Inseego,Information Technology
+WATT,Energous Corp,Industrials
+ACR,Acres Commercial Realty,Financials
 HRTX,Heron Therapeutics Inc,Health Care
-IDN,Intellicheck Inc,Information Technology
-CRBU,Caribou Biosciences,Health Care
-EYPT,Eyepoint Inc,Health Care
-SWMR,Swarmer Inc,Industrials
-OPAL,Opal Fuels Class A,Energy
+AKE,Akero Therapeutics Cvr,Health Care
+IHRT,Iheartmedia Class A,Communication Services
+VALU,Value Line Inc,Financials
+KLC,Kindercare Learning Companies,Consumer Discretionary
+RDZN,Roadzen Inc,Information Technology
+VERI,Veritone Inc,Information Technology
+HYPR,Hyperfine Class A,Health Care
+FLWS,1-800 Flowers.Com Class A,Consumer Discretionary
+SLNH,Soluna Holdings Inc,Information Technology
 AFRI,Forafric Global Plc,Consumer Staples
 NMRA,Neumora Therapeutics Inc,Health Care
-TOYO,Toyo Ltd,Information Technology
 NPWR,Net Power Class A,Industrials
-TYGO,Tigo Energy,Industrials
-SBMT,Silver Bow Mining Corp,Materials
-CABO,Cable One Inc,Communication Services
-BNAI,Brand Engagement Network Inc,Information Technology
-LEE,Lee Enterprises Inc,Communication Services
-VATE,Innovate Corp,Industrials
-FJET,Starfighters Space Inc,Industrials
-ARMP,Armata Pharmaceuticals,Health Care
-AIRS,Airsculpt Technologies Inc,Health Care
-RENT,Rent The Runway Class A,Consumer Discretionary
-BZAI,Blaize Holdings Inc,Information Technology
-REA,Rare Earths Americas,Materials
+SUJA,Suja Life Inc Class A,Consumer Staples
+EYPT,Eyepoint Inc,Health Care
+CRBU,Caribou Biosciences,Health Care
 SHIM,Shimmick Corp,Industrials
-ARL,American Realty Investors Inc,Real Estate
-ELTX,Elicio Therapeutics Inc,Health Care
-CVRX,Cvrx Inc,Health Care
-USGO,Us Goldmining Inc,Materials
-ACH,Accendra Health,Health Care
-INV,Innventure Inc,Financials
-FLYX,Flyexclusive Inc Class A,Industrials
-CNTX,Context Therapeutics Inc,Health Care
-UP,Wheels Up Experience Class A,Industrials
-METCB,Ramaco Resources Class B,Materials
+SWMR,Swarmer Inc,Industrials
+LEE,Lee Enterprises Inc,Communication Services
 LVWR,Livewire Group,Consumer Discretionary
-KPTI,Karyopharm Therapeutics,Health Care
+SBMT,Silver Bow Mining Corp,Materials
+THRY,Thryv Holdings Inc,Information Technology
+TOYO,Toyo Ltd,Information Technology
+IDN,Intellicheck Inc,Information Technology
+ARMP,Armata Pharmaceuticals,Health Care
+FJET,Starfighters Space Inc,Industrials
+ZENA,Zenatech,Information Technology
+ARL,American Realty Investors Inc,Real Estate
+BZAI,Blaize Holdings Inc,Information Technology
+ELTX,Elicio Therapeutics Inc,Health Care
+VATE,Innovate Corp,Industrials
+OPAL,Opal Fuels Class A,Energy
+CNTX,Context Therapeutics Inc,Health Care
+TYGO,Tigo Energy,Industrials
+RENT,Rent The Runway Class A,Consumer Discretionary
+USGO,Us Goldmining Inc,Materials
+CABO,Cable One Inc,Communication Services
+FLYX,Flyexclusive Inc Class A,Industrials
+AIRS,Airsculpt Technologies Inc,Health Care
+METCB,Ramaco Resources Class B,Materials
+CVRX,Cvrx Inc,Health Care
+REA,Rare Earths Americas,Materials
 CNTB,Connect Biopharma Holdings Ltd,Health Care
-ABOS,Acumen Pharmaceuticals Inc,Health Care
 ADRO,Chinook Therapeutics Inc,Health Care
-VUECF,Verdera Energy Corp,Energy
+ABOS,Acumen Pharmaceuticals Inc,Health Care
+UP,Wheels Up Experience Class A,Industrials
+INV,Innventure Inc,Financials
 ADRO,Chinook Therapeutics Inc Cvr,Health Care
+VUECF,Verdera Energy Corp,Energy
 -,Arcellx Inc Cvr,Health Care
+ENVXW,Enovix Corporation Equity Warrants,Industrials
+-,Verdera Energy Corp Contra 2 Restr,Energy
 -,Verdera Energy Corp. Contra Restri,Energy
 PDLI,Pdl Biopharma Inc,Health Care
 GTXI,Gtxi Inc - Cvr,Health Care
--,Verdera Energy Corp Contra 2 Restr,Energy
 SBT,Sterling Bancorp Inc,Financials
 THRD,Third Harmonic Bio Inc,Health Care
 TSE,Trinseo Plc Prvt,Materials
 -,Coherus Oncology Inc,Health Care
 -,Omniab Inc $12.50 Vesting Prvt,Health Care
--,Omniab Inc $15.00 Vesting Prvt,Health Care
