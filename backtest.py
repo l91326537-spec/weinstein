@@ -1029,6 +1029,46 @@ CASH_RULES = (("그냥 100% 보유", 1.0, 1.0, 1.0), ("4단계면 현금 (지금
               ("현금 20% + 3단계면 절반(40%) + 4단계 현금", 0.8, 0.4, 0.0), ("3·4단계면 현금", 1.0, 0.0, 0.0))
 
 
+def midterm_study():
+    """미국 중간선거(11월 첫 월요일 다음 화요일) 전후 S&P500: 선거일 종가 → 그해 연말 · 3개월 · 6개월 · 1년 뒤, 선거 해 연간 수익률과 연중 최대 낙폭"""
+    import yfinance as yf
+    d = yf.download("^GSPC", start="1945-01-01", interval="1d", auto_adjust=False, progress=False)
+    if isinstance(d.columns, pd.MultiIndex):
+        d.columns = d.columns.get_level_values(0)
+    c = d["Close"].dropna()
+    if len(c) < 1000:
+        print("  [중간선거] 데이터 부족"); return
+    rows = []
+    for y in range(1946, dt.date.today().year + 1, 4):
+        nov1 = dt.date(y, 11, 1)
+        eday = nov1 + dt.timedelta(days=(7 - nov1.weekday()) % 7 + 1)          # 11월 첫 월요일 다음 날
+        e = c[:pd.Timestamp(eday)]
+        if not len(e):
+            continue
+        p0 = e.iloc[-1]
+        def at(days=None, ye=False):
+            if ye:
+                x = c[:pd.Timestamp(y, 12, 31)]
+            else:
+                x = c[:pd.Timestamp(eday) + pd.Timedelta(days=days)]
+                if x.index[-1] < pd.Timestamp(eday) + pd.Timedelta(days=days - 5):
+                    return np.nan
+            return (x.iloc[-1] / p0 - 1) * 100
+        yr = c[(c.index >= pd.Timestamp(y, 1, 1)) & (c.index <= pd.Timestamp(y, 12, 31))]
+        ann = (yr.iloc[-1] / c[:pd.Timestamp(y - 1, 12, 31)].iloc[-1] - 1) * 100 if len(yr) else np.nan
+        mdd = (yr / yr.cummax() - 1).min() * 100 if len(yr) else np.nan
+        after = c[(c.index > pd.Timestamp(eday)) & (c.index <= pd.Timestamp(eday) + pd.Timedelta(days=365))]
+        dd_after = (after.min() / p0 - 1) * 100 if len(after) else np.nan
+        rows.append((y, eday, ann, mdd, at(ye=True), at(91), at(182), at(365), dd_after))
+        print(f"  [중간선거] {y} (선거일 {eday}): 그해 연간 {f_(ann)}% · 그해 연중 최대낙폭 {f_(mdd)}% | 선거일→연말 {f_(at(ye=True))}% · 3개월 {f_(at(91))}% · "
+              f"6개월 {f_(at(182))}% · 1년 {f_(at(365))}% · 1년 안 선거일 대비 최저 {f_(dd_after)}%")
+    r = pd.DataFrame(rows, columns=["y", "d", "ann", "mdd", "ye", "m3", "m6", "y1", "dd"])
+    for col, nm in (("ye", "선거일→연말"), ("m3", "3개월"), ("m6", "6개월"), ("y1", "1년"), ("ann", "선거 해 연간")):
+        x = r[col].dropna()
+        if len(x):
+            print(f"  [중간선거] 요약 · {nm}: 평균 {f_(x.mean())}% · 중앙값 {f_(x.median())}% · 오른 해 {int((x > 0).sum())}/{len(x)} · 최악 {f_(x.min())}%")
+
+
 def sector_age_study(frames, sig, ms0):
     """순환매 조건별 효과: 신호 주에 업종이 2단계가 된 지 몇 주인지 · 업종 RS가 언제 0 위로 올라왔는지 · 시장 단계별
        (점수 반영 전, 조건 자체의 승률·평균 R만 봄)"""
@@ -4524,6 +4564,10 @@ def main(argv=None, fetch=None, universe=None):
         sector_age_study(frames, runs[ib][0], args.min_score)
     except Exception as ex:
         print("  [업종 나이] 비교 실패:", ex)
+    try:
+        midterm_study()
+    except Exception as ex:
+        print("  [중간선거] 비교 실패:", ex)
     try:
         macro_study(dfs, cal, market, runs[ib], args.min_score)
     except Exception as ex:
