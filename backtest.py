@@ -1133,6 +1133,62 @@ def midterm_study():
             print(f"  [중간선거] 요약 · {nm}: 평균 {f_(x.mean())}% · 중앙값 {f_(x.median())}% · 오른 해 {int((x > 0).sum())}/{len(x)} · 최악 {f_(x.min())}%")
 
 
+def _sector_age(frames, sig):
+    """신호 주에 업종이 2단계가 된 지 몇 주인지 (2단계 아니면 0)"""
+    pre = {}
+    for t, f in frames.items():
+        if "sec_stage" not in f:
+            continue
+        ss = f["sec_stage"].values
+        run = np.zeros(len(ss), int)
+        for k in range(len(ss)):
+            run[k] = (run[k - 1] + 1 if k else 1) if ss[k] == 2 else 0
+        pre[t] = (f.index, run)
+    out = []
+    for t, d in zip(sig["ticker"], sig["sig_date"]):
+        if t not in pre:
+            out.append(0); continue
+        ix, run = pre[t]
+        k = ix.searchsorted(d, side="right") - 1
+        out.append(int(run[k]) if k >= 0 else 0)
+    return np.array(out)
+
+
+def sector_age_tilt_study(frames, cal, base_run, ms0, mp, fill, msmall, capmap, n=8):
+    """순환매 가점 시안: 업종이 2단계가 된 지 26주 이내 신호에 가점 (조건별 효과: 80점+ 시장 2단계에서 26주 이내 약 3.4R vs 그 뒤 약 2.4R)"""
+    sig0 = base_run[0]
+    age = _sector_age(frames, sig0)
+    sc = sig0["score"].values
+    young, mid = (age >= 1) & (age <= 26), (age >= 27) & (age <= 52)
+    V = [("지금", sig0),
+         ("업종 2단계 26주 이내 +5", sig0.assign(score=np.clip(sc + np.where(young, 5, 0), 0, 100))),
+         ("업종 2단계 26주 이내 +10", sig0.assign(score=np.clip(sc + np.where(young, 10, 0), 0, 100))),
+         ("26주 이내 +5 · 27~52주 -5", sig0.assign(score=np.clip(sc + np.where(young, 5, 0) - np.where(mid, 5, 0), 0, 100)))]
+    rng = np.random.default_rng(67)
+    plan = [(int(rng.integers(0, 53)), int(rng.integers(0, 1 << 30))) for _ in range(n)]
+    res = {}
+    for nm, sg in V:
+        e_, t_ = run_portfolio(sg, frames, cal, ms0, max_pos=mp, fill=fill, max_small=msmall, caps=capmap)
+        c1 = stats_curve(e_["equity"])
+        cg, md, t0 = [], [], time.time()
+        for k, seed in plan:
+            if time.time() - t0 > 240:
+                break
+            r2 = np.random.default_rng(seed)
+            cal2 = cal[k:]
+            sg2 = sg[sg["entry_date"] >= cal2[0]]
+            sg2 = sg2.assign(score=np.clip(sg2["score"] + r2.uniform(-3, 3, len(sg2)), 0, 100), rk=r2.random(len(sg2)))
+            e2, _ = run_portfolio(sg2, frames, cal2, ms0, max_pos=mp, fill=fill, max_small=msmall, caps=capmap, order="rk")
+            c_ = stats_curve(e2["equity"]); cg.append(c_.get("cagr", np.nan)); md.append(c_.get("mdd", np.nan))
+        res[nm] = (c1, len(t_), cg, md, stats_trades(t_))
+    base = res["지금"][2]
+    for nm, (c1, nt, cg, md, ts) in res.items():
+        win = "" if nm == "지금" else f" · 지금보다 나은 횟수 {sum(1 for a, b in zip(cg, base) if a > b)}/{min(len(cg), len(base))}"
+        print(f"  [순환매 가점] {nm}: 한 번 연평균 {f_(c1.get('cagr'))}% · 최대낙폭 {f_(c1.get('mdd'))}% · 거래 {nt}건 (평균 {f_(ts.get('avgR'))}R) | "
+              f"흔들기 {len(cg)}번 중앙값 {f_(np.nanmedian(cg))}% (하위 10% {f_(np.nanpercentile(cg, 10))}% · 상위 10% {f_(np.nanpercentile(cg, 90))}%) · "
+              f"낙폭 중앙값 {f_(np.nanmedian(md))}%{win}")
+
+
 def sector_age_study(frames, sig, ms0):
     """순환매 조건별 효과: 신호 주에 업종이 2단계가 된 지 몇 주인지 · 업종 RS가 언제 0 위로 올라왔는지 · 시장 단계별
        (점수 반영 전, 조건 자체의 승률·평균 R만 봄)"""
@@ -4619,27 +4675,9 @@ def main(argv=None, fetch=None, universe=None):
     except Exception as ex:
         print("  [공포 바구니] 비교 실패:", ex)
     try:
-        _kwi = dict(SK[sk_i], **base_kw)
-        entry_mode_study(frames, cal, runs[ib], args.min_score, mp_i, fill_i, ms_i, capmap,
-                         lambda rule: _sec_pen(collect_variant(frames, start, "base", rule, caps=capmap, **_kwi)))
+        sector_age_tilt_study(frames, cal, runs[ib], args.min_score, mp_i, fill_i, ms_i, capmap)
     except Exception as ex:
-        print("  [매수 시점] 비교 실패:", ex)
-    try:
-        sector_age_study(frames, runs[ib][0], args.min_score)
-    except Exception as ex:
-        print("  [업종 나이] 비교 실패:", ex)
-    try:
-        midterm_study()
-    except Exception as ex:
-        print("  [중간선거] 비교 실패:", ex)
-    try:
-        cheap_bigcap_study(frames, capmap)
-    except Exception as ex:
-        print("  [싼 대형주] 비교 실패:", ex)
-    try:
-        market_defensive_study(frames, runs[ib][0], {t: v.get("sector") for t, v in uni.items()}, args.min_score)
-    except Exception as ex:
-        print("  [방어주] 비교 실패:", ex)
+        print("  [순환매 가점] 비교 실패:", ex)
     try:
         macro_study(dfs, cal, market, runs[ib], args.min_score)
     except Exception as ex:
