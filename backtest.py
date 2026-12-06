@@ -1029,6 +1029,40 @@ CASH_RULES = (("그냥 100% 보유", 1.0, 1.0, 1.0), ("4단계면 현금 (지금
               ("현금 20% + 3단계면 절반(40%) + 4단계 현금", 0.8, 0.4, 0.0), ("3·4단계면 현금", 1.0, 0.0, 0.0))
 
 
+def cheap_bigcap_study(frames, capmap, focus=("GOOGL", "GOOG", "AAPL", "MSFT", "AMZN", "META", "NVDA")):
+    """'싸 보이는' 대형주: 4단계(30주선 하락) + 30주선보다 15% 이상 아래로 처음 내려간 주에 샀다면 이후 13·26·52주 수익,
+       26주 안 추가 최대 하락, 26주 안 30주선 위 회복 비율 (대형주만, 한 번 들어가면 26주 동안 같은 종목 재진입 없음)"""
+    rows = []
+    for t, f in frames.items():
+        if capmap.get(t) != "대형" or "stage" not in f:
+            continue
+        c, st, ma = f["close"].values, f["stage"].values, f["ma30"].values
+        last = -999
+        for k in range(31, len(f) - 1):
+            if k - last < 26 or not (st[k] == 4 and ma[k] < ma[k - 1] and c[k] <= ma[k] * 0.85):
+                continue
+            last = k
+            def fwd(n):
+                return (c[k + n] / c[k] - 1) * 100 if k + n < len(c) else np.nan
+            w = c[k + 1:k + 27]
+            dd = (w.min() / c[k] - 1) * 100 if len(w) else np.nan
+            rec = bool(len(w) and (w > ma[k + 1:k + 27][:len(w)]).any())
+            rows.append((t, f.index[k], fwd(13), fwd(26), fwd(52), dd, rec))
+    r = pd.DataFrame(rows, columns=["t", "d", "f13", "f26", "f52", "dd26", "rec26"])
+    if r.empty:
+        print("  [싼 대형주] 해당 없음"); return
+    print(f"  [싼 대형주] 대형주 4단계 + 30주선 -15% 아래 처음 진입: {len(r)}건 ({r['t'].nunique()}종목)")
+    for col, nm in (("f13", "13주 뒤"), ("f26", "26주 뒤"), ("f52", "52주 뒤")):
+        x = r[col].dropna()
+        print(f"  [싼 대형주] {nm}: 평균 {f_(x.mean())}% · 중앙값 {f_(x.median())}% · 오른 비율 {f_((x > 0).mean() * 100, 0)}% · 하위 10% {f_(x.quantile(0.1))}%")
+    print(f"  [싼 대형주] 26주 안 추가 최대 하락: 중앙값 {f_(r['dd26'].median())}% · 하위 10% {f_(r['dd26'].quantile(0.1))}% · "
+          f"26주 안에 30주선 위로 한 번이라도 회복 {f_(r['rec26'].mean() * 100, 0)}%")
+    for t in focus:
+        x = r[r["t"] == t]
+        for _, q in x.iterrows():
+            print(f"  [싼 대형주] {t} {q['d'].date()}: 13주 {f_(q['f13'])}% · 26주 {f_(q['f26'])}% · 52주 {f_(q['f52'])}% · 26주 안 추가 최대 하락 {f_(q['dd26'])}%")
+
+
 def midterm_study():
     """미국 중간선거(11월 첫 월요일 다음 화요일) 전후 S&P500: 선거일 종가 → 그해 연말 · 3개월 · 6개월 · 1년 뒤, 선거 해 연간 수익률과 연중 최대 낙폭"""
     import yfinance as yf
@@ -4568,6 +4602,10 @@ def main(argv=None, fetch=None, universe=None):
         midterm_study()
     except Exception as ex:
         print("  [중간선거] 비교 실패:", ex)
+    try:
+        cheap_bigcap_study(frames, capmap)
+    except Exception as ex:
+        print("  [싼 대형주] 비교 실패:", ex)
     try:
         macro_study(dfs, cal, market, runs[ib], args.min_score)
     except Exception as ex:
