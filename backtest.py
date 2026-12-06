@@ -1029,6 +1029,36 @@ CASH_RULES = (("그냥 100% 보유", 1.0, 1.0, 1.0), ("4단계면 현금 (지금
               ("현금 20% + 3단계면 절반(40%) + 4단계 현금", 0.8, 0.4, 0.0), ("3·4단계면 현금", 1.0, 0.0, 0.0))
 
 
+DEFENSIVE = {"Consumer Staples", "Health Care", "Utilities"}
+
+
+def market_defensive_study(frames, sig, secmap, ms0):
+    """시장이 나쁠 때(3단계) 방어 업종(필수소비재·헬스케어·유틸리티) 신호가 더 잘 되는지: 시장 단계 × 업종 성격별 승률·평균 R.
+       시장 3단계 신호는 앱에서 -10점이라 80점에 덜 닿으므로, 점수 70+도 같이 봄"""
+    s0 = sig[~sig["dup"]] if "dup" in sig else sig
+    mk = []
+    for t, d in zip(s0["ticker"], s0["sig_date"]):
+        f = frames.get(t)
+        if f is None or "mkt" not in f:
+            mk.append(np.nan); continue
+        k = f.index.searchsorted(d, side="right") - 1
+        mk.append(f["mkt"].values[k] if k >= 0 else np.nan)
+    s0 = s0.assign(_mk=mk, _def=s0["ticker"].map(lambda t: secmap.get(t) in DEFENSIVE))
+    for scope, base in (("모든 신호", s0), ("70점+", s0[s0["score"] >= 70]), (f"{ms0}점+", s0[s0["score"] >= ms0])):
+        for mlab, mv in (("시장 2단계", 2), ("시장 3단계", 3), ("시장 1단계", 1), ("시장 4단계", 4)):
+            for dlab, dv in (("방어 업종", True), ("그 외 업종", False)):
+                x = base[(base["_mk"] == mv) & (base["_def"] == dv)]
+                t_ = stats_trades(x)
+                if t_.get("n"):
+                    print(f"  [방어주] {scope} · {mlab} · {dlab}: {t_['n']}건 · 승률 {f_(t_.get('win'))}% · 평균 {f_(t_.get('avgR'))}R · 수익 중앙값 {f_(x['ret'].median())}%")
+    for sec in sorted(DEFENSIVE):
+        for mlab, mv in (("시장 2단계", 2), ("시장 3단계", 3)):
+            x = s0[(s0["_mk"] == mv) & (s0["ticker"].map(secmap) == sec) & (s0["score"] >= 70)]
+            t_ = stats_trades(x)
+            if t_.get("n"):
+                print(f"  [방어주] 70점+ · {sec} · {mlab}: {t_['n']}건 · 승률 {f_(t_.get('win'))}% · 평균 {f_(t_.get('avgR'))}R")
+
+
 def cheap_bigcap_study(frames, capmap, focus=("GOOGL", "GOOG", "AAPL", "MSFT", "AMZN", "META", "NVDA")):
     """'싸 보이는' 대형주: 4단계(30주선 하락) + 30주선보다 15% 이상 아래로 처음 내려간 주에 샀다면 이후 13·26·52주 수익,
        26주 안 추가 최대 하락, 26주 안 30주선 위 회복 비율 (대형주만, 한 번 들어가면 26주 동안 같은 종목 재진입 없음)"""
@@ -4606,6 +4636,10 @@ def main(argv=None, fetch=None, universe=None):
         cheap_bigcap_study(frames, capmap)
     except Exception as ex:
         print("  [싼 대형주] 비교 실패:", ex)
+    try:
+        market_defensive_study(frames, runs[ib][0], {t: v.get("sector") for t, v in uni.items()}, args.min_score)
+    except Exception as ex:
+        print("  [방어주] 비교 실패:", ex)
     try:
         macro_study(dfs, cal, market, runs[ib], args.min_score)
     except Exception as ex:
