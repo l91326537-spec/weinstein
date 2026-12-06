@@ -1029,6 +1029,61 @@ CASH_RULES = (("그냥 100% 보유", 1.0, 1.0, 1.0), ("4단계면 현금 (지금
               ("현금 20% + 3단계면 절반(40%) + 4단계 현금", 0.8, 0.4, 0.0), ("3·4단계면 현금", 1.0, 0.0, 0.0))
 
 
+def sector_age_study(frames, sig, ms0):
+    """순환매 조건별 효과: 신호 주에 업종이 2단계가 된 지 몇 주인지 · 업종 RS가 언제 0 위로 올라왔는지 · 시장 단계별
+       (점수 반영 전, 조건 자체의 승률·평균 R만 봄)"""
+    pre = {}
+    for t, f in frames.items():
+        if "sec_stage" not in f:
+            continue
+        ss = f["sec_stage"].values
+        run = np.zeros(len(ss), int)
+        for k in range(len(ss)):
+            run[k] = (run[k - 1] + 1 if k else 1) if ss[k] == 2 else 0
+        rs = f["sec_rs"].values if "sec_rs" in f else np.full(len(ss), np.nan)
+        pos = np.zeros(len(rs), int)                      # 업종 RS가 연속으로 0 위였던 주 수
+        for k in range(len(rs)):
+            pos[k] = (pos[k - 1] + 1 if k else 1) if (rs[k] == rs[k] and rs[k] > 0) else 0
+        mk = f["mkt"].values if "mkt" in f else np.full(len(ss), np.nan)
+        pre[t] = (f.index, ss, run, rs, pos, mk)
+    s0 = sig[~sig["dup"]] if "dup" in sig else sig
+    A, R, P, M = [], [], [], []
+    for t, d in zip(s0["ticker"], s0["sig_date"]):
+        if t not in pre:
+            A.append(np.nan); R.append(np.nan); P.append(np.nan); M.append(np.nan); continue
+        ix, ss, run, rs, pos, mk = pre[t]
+        k = ix.searchsorted(d, side="right") - 1
+        if k < 0:
+            A.append(np.nan); R.append(np.nan); P.append(np.nan); M.append(np.nan); continue
+        A.append(run[k] if ss[k] == 2 else -(ss[k] if ss[k] == ss[k] else 9))
+        R.append(rs[k]); P.append(pos[k]); M.append(mk[k])
+    s0 = s0.assign(_age=A, _srs=R, _pos=P, _mk=M)
+    groups = [("업종 2단계 1~8주 (막 돌아섬)", (s0["_age"] >= 1) & (s0["_age"] <= 8)),
+              ("업종 2단계 9~26주", (s0["_age"] >= 9) & (s0["_age"] <= 26)),
+              ("업종 2단계 27~52주", (s0["_age"] >= 27) & (s0["_age"] <= 52)),
+              ("업종 2단계 53주+ (후반)", s0["_age"] >= 53),
+              ("업종 1단계", s0["_age"] == -1), ("업종 3단계", s0["_age"] == -3), ("업종 4단계", s0["_age"] == -4),
+              ("업종 RS 0 위로 올라온 지 1~8주 (새 주도)", (s0["_pos"] >= 1) & (s0["_pos"] <= 8)),
+              ("업종 RS 0 위 9~26주", (s0["_pos"] >= 9) & (s0["_pos"] <= 26)),
+              ("업종 RS 0 위 27주+", s0["_pos"] >= 27),
+              ("업종 RS 0 아래", s0["_srs"] <= 0)]
+    for scope, base in (("모든 신호", s0), (f"{ms0}점+", s0[s0["score"] >= ms0])):
+        for nm, m in groups:
+            x = base[m.reindex(base.index, fill_value=False)]
+            t_ = stats_trades(x)
+            if not t_.get("n"):
+                continue
+            print(f"  [업종 나이] {scope} · {nm}: {t_['n']}건 · 승률 {f_(t_.get('win'))}% · 평균 {f_(t_.get('avgR'))}R · "
+                  f"수익 중앙값 {f_(x['ret'].median())}% · 평균 보유 {f_(t_.get('weeks'), 0)}주")
+    hi = s0[s0["score"] >= ms0]
+    for mlab, mv in (("시장 2단계", 2), ("시장 3단계", 3), ("시장 1단계", 1)):
+        for nm, m in groups[:4]:
+            x = hi[m.reindex(hi.index, fill_value=False) & (hi["_mk"] == mv)]
+            t_ = stats_trades(x)
+            if t_.get("n"):
+                print(f"  [업종 나이] {ms0}점+ · {mlab} · {nm}: {t_['n']}건 · 승률 {f_(t_.get('win'))}% · 평균 {f_(t_.get('avgR'))}R")
+
+
 def fail_exit(sig):
     """매수 스톱으로 샀는데 그 주 금요일 종가가 돌파선 아래로 밀렸으면(가짜 돌파) 다음 주 월요일 시가에 매도"""
     s2 = sig.copy()
@@ -4465,6 +4520,10 @@ def main(argv=None, fetch=None, universe=None):
                          lambda rule: _sec_pen(collect_variant(frames, start, "base", rule, caps=capmap, **_kwi)))
     except Exception as ex:
         print("  [매수 시점] 비교 실패:", ex)
+    try:
+        sector_age_study(frames, runs[ib][0], args.min_score)
+    except Exception as ex:
+        print("  [업종 나이] 비교 실패:", ex)
     try:
         macro_study(dfs, cal, market, runs[ib], args.min_score)
     except Exception as ex:
