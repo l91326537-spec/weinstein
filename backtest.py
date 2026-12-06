@@ -1029,6 +1029,72 @@ CASH_RULES = (("그냥 100% 보유", 1.0, 1.0, 1.0), ("4단계면 현금 (지금
               ("현금 20% + 3단계면 절반(40%) + 4단계 현금", 0.8, 0.4, 0.0), ("3·4단계면 현금", 1.0, 0.0, 0.0))
 
 
+def fail_exit(sig):
+    """매수 스톱으로 샀는데 그 주 금요일 종가가 돌파선 아래로 밀렸으면(가짜 돌파) 다음 주 월요일 시가에 매도"""
+    s2 = sig.copy()
+    if "conf" not in s2:
+        return s2
+    m = (s2["conf"] == False) & s2["nxd"].notna() & (s2["exit_date"].isna() | (s2["exit_date"] > s2["entry_date"]))
+    for i in s2.index[m]:
+        r = s2.loc[i]
+        risk = r["entry"] - r["stop0"]
+        px = r["nxo"]
+        s2.loc[i, ["exit_date", "exit", "why"]] = [r["nxd"], px, "가짜 돌파 정리"]
+        s2.loc[i, "R"] = (px - r["entry"]) / risk if risk > 0 else 0
+        s2.loc[i, "ret"] = (px / r["entry"] - 1) * 100 - 2 * BT["cost_pct"]
+    return s2
+
+
+def entry_mode_study(frames, cal, base_run, ms0, mp, fill, msmall, capmap, mk, n=8):
+    """돌파 매수 시점 비교 (풀백 신호는 그대로): 장중 매수 스톱(지금) / 금요일 종가 확인 → 월요일 시가 /
+       종가 확인 + 그 주 거래량 1.5배 → 월요일 시가 / 매수 스톱 + 금요일에 돌파선 아래로 밀리면 월요일 시가 매도"""
+    sig0 = base_run[0]
+    bk = sig0[sig0["kind"].isin(["B12", "B2"])] if "kind" in sig0 else sig0.iloc[0:0]
+    if "conf" in bk:
+        for lab, m in (("금요일 종가가 돌파선 위 (진짜 돌파)", bk["conf"] == True), ("금요일 종가가 돌파선 아래로 밀림 (가짜 돌파)", bk["conf"] == False)):
+            for hi in (False, True):
+                x = bk[m & (bk["score"] >= ms0)] if hi else bk[m]
+                t_ = stats_trades(x)
+                print(f"  [매수 시점] 장중 매수 스톱 · {lab} · {'%d점+' % ms0 if hi else '모든 신호'}: {t_.get('n', 0)}건 · 승률 {f_(t_.get('win'))}% · 평균 {f_(t_.get('avgR'))}R")
+        print(f"  [매수 시점] 장중 매수 스톱 중 가짜 돌파 비율: {(bk['conf'] == False).mean() * 100:.0f}% (80점+ {(bk[bk['score'] >= ms0]['conf'] == False).mean() * 100:.0f}%)")
+    V = [("장중 매수 스톱 (지금)", sig0)]
+    for nm, rule in (("금요일 종가 확인 → 월요일 시가", "close"), ("종가 확인 + 거래량 1.5배 → 월요일 시가", "closevol")):
+        try:
+            V.append((nm, mk(rule)))
+        except Exception as ex:
+            print(f"  [매수 시점] {nm} 신호 실패: {ex}")
+    V.append(("매수 스톱 + 가짜 돌파면 월요일 시가 매도", fail_exit(sig0)))
+    for nm, sg in V:
+        b = sg[sg["kind"].isin(["B12", "B2"]) & (sg["score"] >= ms0)] if "kind" in sg else sg
+        t_ = stats_trades(b)
+        gp = b["gap_pct"] if "gap_pct" in b and len(b) else pd.Series(dtype=float)
+        gp = (gp.clip(lower=0) if "스톱" in nm else gp).median() if len(gp) else np.nan     # 매수 스톱은 돌파선 아래에서 체결될 수 없음
+        print(f"  [매수 시점] {nm} · {ms0}점+ 돌파 거래: {t_.get('n', 0)}건 · 승률 {f_(t_.get('win'))}% · 평균 {f_(t_.get('avgR'))}R · "
+              f"평균 수익 {f_(t_.get('ret'))}% · 매수가가 돌파선보다 중앙값 {f_(gp)}% 위")
+    rng = np.random.default_rng(61)
+    plan = [(int(rng.integers(0, 53)), int(rng.integers(0, 1 << 30))) for _ in range(n)]
+    res = {}
+    for nm, sg in V:
+        e_, t_ = run_portfolio(sg, frames, cal, ms0, max_pos=mp, fill=fill, max_small=msmall, caps=capmap)
+        c1 = stats_curve(e_["equity"])
+        cg, md, t0 = [], [], time.time()
+        for k, seed in plan:
+            if time.time() - t0 > 240:
+                break
+            r2 = np.random.default_rng(seed)
+            cal2 = cal[k:]
+            sg2 = sg[sg["entry_date"] >= cal2[0]]
+            sg2 = sg2.assign(score=np.clip(sg2["score"] + r2.uniform(-3, 3, len(sg2)), 0, 100), rk=r2.random(len(sg2)))
+            e2, _ = run_portfolio(sg2, frames, cal2, ms0, max_pos=mp, fill=fill, max_small=msmall, caps=capmap, order="rk")
+            c_ = stats_curve(e2["equity"]); cg.append(c_.get("cagr", np.nan)); md.append(c_.get("mdd", np.nan))
+        res[nm] = (c1, len(t_), cg, md)
+    base = res[V[0][0]][2]
+    for nm, (c1, nt, cg, md) in res.items():
+        win = "" if nm == V[0][0] else f" · 지금보다 나은 횟수 {sum(1 for a, b in zip(cg, base) if a > b)}/{min(len(cg), len(base))}"
+        print(f"  [매수 시점] {nm}: 한 번 연평균 {f_(c1.get('cagr'))}% · 최대낙폭 {f_(c1.get('mdd'))}% · 거래 {nt}건 | 흔들기 {len(cg)}번 중앙값 "
+              f"{f_(np.nanmedian(cg))}% (하위 10% {f_(np.nanpercentile(cg, 10))}% · 상위 10% {f_(np.nanpercentile(cg, 90))}%) · 낙폭 중앙값 {f_(np.nanmedian(md))}%{win}")
+
+
 def cash_study(dfs, cal, start):
     """현금 비중 비교 (지수만): 고정 현금 10·20·30%, 3단계면 절반 등. 현금 이자는 미국 3개월 국채(^IRX) 실제 금리,
        못 받으면 연 3%. 지난주 금요일 종가의 단계로 이번 주 비중을 정함(매주 맞춤, 수수료 무시)"""
@@ -3291,7 +3357,7 @@ def collect_variant(frames, start, vol_rule, entry_rule, min_score_floor=50, pb_
                                              signal="돌파", stage_label=f["stage_label"].iloc[i], dup=False, kind="MH", rebreak=False))
                             continue
             # 매수 스톱: 지난주까지 저항선 아래 7% 이내 + 이번 주 고가가 저항선 +0.5%를 넘으면 그 가격에 매수
-            if entry_rule in ("stop", "stopvol"):
+            if entry_rule in ("stop", "stopvol", "close", "closevol"):
                 j = i + 1
                 if j - last_entry <= 4 or not (st[i] in (1, 2)) or not (slope[i] >= -S.CFG["flat_pct"]):
                     continue
@@ -3299,7 +3365,29 @@ def collect_variant(frames, start, vol_rule, entry_rule, min_score_floor=50, pb_
                 if math.isnan(r_) or not (r_ * 0.93 <= c[i] < r_):
                     continue
                 trig = r_ * 1.005
-                if h[j] < trig or o[j] > r_ * (1 + S.CFG["breakout_chase_pct"] / 100):
+                cmode = entry_rule in ("close", "closevol")
+                if h[j] < trig or (not cmode and o[j] > r_ * (1 + S.CFG["breakout_chase_pct"] / 100)):
+                    continue
+                if cmode:     # 금요일 종가가 돌파선 위로 마감한 걸 보고 다음 주 월요일 시가에 매수 (한국에서 사는 방식)
+                    if j + 1 >= len(f) or c[j] < trig or (entry_rule == "closevol" and not (vr[j] >= 1.5)):
+                        continue
+                    is12 = st[i] == 1 or (blen[i] >= 15 and upw[i] <= 8)
+                    if (only12 and not is12) or (block_rebreak and (j - last_bk_stop) <= block_rebreak) or (min_base and not (blen[i] >= min_base)):
+                        continue
+                    e = o[j + 1]
+                    s0 = widen(e * (1 - pct / 100), e, i)
+                    if not (e > s0 > 0) or (e - s0) / e * 100 > BT["max_stop_pct"]:
+                        continue
+                    tr = _hold_from(f, j + 1, e, s0, False, vol_need, be, stop_mode, False, emerg, ma_exit, chand)
+                    last_entry = j + 1
+                    ent, ex, e, px, R, wk, why, s0 = tr
+                    rows.append(dict(ticker=t, sig_date=f.index[j], entry_date=ent, exit_date=ex, entry=e, exit=px, stop0=s0,
+                                     R=R, ret=(px / e - 1) * 100 - 2 * BT["cost_pct"], weeks=wk, why=why,
+                                     score=min(100.0, float(sc[i]) + (b12 if is12 else 0)),
+                                     signal="돌파", stage_label=f["stage_label"].iloc[i], dup=False, kind="B12" if is12 else "B2",
+                                     rebreak=False, gap_pct=(o[j + 1] / trig - 1) * 100))
+                    if why == "손절" and ex is not None:
+                        last_bk_stop = f.index.get_loc(ex)
                     continue
                 is12 = st[i] == 1 or (blen[i] >= 15 and upw[i] <= 8)
                 if only12 and not is12:
@@ -3323,7 +3411,8 @@ def collect_variant(frames, start, vol_rule, entry_rule, min_score_floor=50, pb_
                                  R=R, ret=(px / e - 1) * 100 - 2 * BT["cost_pct"], weeks=wk, why=why,
                                  score=min(100.0, float(sc[i]) + (b12 if is12 else 0)),
                                  signal="돌파", stage_label=f["stage_label"].iloc[i], dup=False, kind="B12" if is12 else "B2", rebreak=rebreak,
-                                 gap=gapk, gap_pct=(o[j] / trig - 1) * 100))
+                                 gap=gapk, gap_pct=(o[j] / trig - 1) * 100, conf=bool(c[j] >= trig),
+                                 nxo=o[j + 1] if j + 1 < len(f) else np.nan, nxd=f.index[j + 1] if j + 1 < len(f) else pd.NaT))
                 if why == "손절" and ex is not None:
                     last_bk_stop = f.index.get_loc(ex)
     return pd.DataFrame(rows)
@@ -4371,18 +4460,11 @@ def main(argv=None, fetch=None, universe=None):
     except Exception as ex:
         print("  [공포 바구니] 비교 실패:", ex)
     try:
-        cash_study(dfs, cal, start)
+        _kwi = dict(SK[sk_i], **base_kw)
+        entry_mode_study(frames, cal, runs[ib], args.min_score, mp_i, fill_i, ms_i, capmap,
+                         lambda rule: _sec_pen(collect_variant(frames, start, "base", rule, caps=capmap, **_kwi)))
     except Exception as ex:
-        print("  [현금 비중] 비교 실패:", ex)
-    try:
-        if fill_i:
-            for nm, fl in (("지금 (남는 돈 QQQ, 4단계 현금)", fill_i), ("시장 3단계면 QQQ 절반", dict(fill_i, half3=True))):
-                e_, t_ = run_portfolio(runs[ib][0], frames, cal, args.min_score, max_pos=mp_i, fill=fl, max_small=ms_i, caps=capmap)
-                r_ = curve_row(nm, "", e_["equity"])
-                print(f"  [현금 비중] 전략 · {nm}: 연평균 {f_(r_['c'].get('cagr'))}% · 최대낙폭 {f_(r_['c'].get('mdd'))}% · 2008 {f_(r_['y08'])}% · "
-                      f"2022 {f_(r_['y22'])}% · 최악의 해 {f_(r_['worst'])}% · 평균 비중 종목 {e_['stk'].mean():.0f}% + QQQ {e_['etf'].mean():.0f}% (현금 이자 0)")
-    except Exception as ex:
-        print("  [현금 비중] 전략 비교 실패:", ex)
+        print("  [매수 시점] 비교 실패:", ex)
     try:
         macro_study(dfs, cal, market, runs[ib], args.min_score)
     except Exception as ex:
