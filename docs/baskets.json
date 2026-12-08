@@ -1,32 +1,283 @@
 {
   "_note": "나만의 ETF(바구니) 초안. 같은 비중으로 합쳐 단계·30주선·상대강도를 계산할 예정. 앱 데이터에 없는 종목(ETF 포함)은 만들 때 확인해서 빼기.",
   "baskets": [
-    {"name": "인사·급여 소프트웨어", "tickers": ["WDAY", "PAYX", "ADP", "PAYC", "PCTY", "DAY"]},
-    {"name": "행동건강·재택의료", "tickers": ["ACHC", "BTSG", "EHC", "UHS", "ADUS", "OPCH"]},
-    {"name": "유전체·생명과학 도구", "tickers": ["ILMN", "TMO", "DHR", "A", "PACB", "TWST"]},
-    {"name": "사이버보안", "tickers": ["RBRK", "CRWD", "PANW", "ZS", "FTNT", "NET", "OKTA"]},
-    {"name": "외식 체인", "tickers": ["CMG", "CAVA", "SG", "WING", "DPZ", "EAT"]},
-    {"name": "동물 의약품", "tickers": ["ELAN", "ZTS", "IDXX", "PAHC"]},
-    {"name": "반려동물 소비", "tickers": ["CHWY", "FRPT", "WOOF", "CENT"]},
-    {"name": "AI 소프트웨어", "tickers": ["PLTR", "SNOW", "NOW", "MDB", "DDOG", "AI", "PATH", "CRM"]},
-    {"name": "데이터·클라우드 인프라", "tickers": ["SNOW", "MDB", "DDOG", "NET", "ESTC", "CFLT"]},
-    {"name": "반도체 장비", "tickers": ["AMAT", "LRCX", "KLAC", "ASML"]},
-    {"name": "백화점·할인점", "tickers": ["M", "KSS", "DDS", "BURL", "TJX", "ROST"]},
-    {"name": "대형 마트", "tickers": ["WMT", "COST", "TGT", "BJ", "KR", "DG", "DLTR"]},
-    {"name": "여가 (골프·스키·피트니스·테마파크)", "tickers": ["GOLF", "MODG", "MTN", "PLNT", "LTH", "FUN"]},
-    {"name": "택배·물류", "tickers": ["UPS", "FDX", "EXPD", "CHRW", "GXO"]},
-    {"name": "철도", "tickers": ["UNP", "CSX", "NSC", "CNI", "CP"]},
-    {"name": "교육", "tickers": ["STRA", "LOPE", "ATGE", "LRN", "DUOL", "GHC", "LAUR"]},
-    {"name": "원유", "tickers": ["XOM", "CVX", "COP", "EOG", "OXY", "DVN"]},
-    {"name": "태양광", "tickers": ["FSLR", "ENPH", "SEDG", "RUN", "NXT", "ARRY"]},
-    {"name": "금", "tickers": ["GLD", "NEM", "AEM", "KGC", "AU", "WPM"]},
-    {"name": "은", "tickers": ["SLV", "PAAS", "AG", "HL", "CDE"]},
-    {"name": "구리", "tickers": ["FCX", "SCCO", "TECK", "CPER"]},
-    {"name": "광산 (종합·희토류)", "tickers": ["BHP", "RIO", "VALE", "MP"]},
-    {"name": "자동차", "tickers": ["TSLA", "GM", "F", "TM", "STLA", "RIVN"]},
-    {"name": "데이터센터·통신 리츠", "tickers": ["EQIX", "DLR", "IRM", "AMT", "CCI"]},
-    {"name": "농산물·식품 원료", "tickers": ["VITL", "CALM", "ADM", "BG", "INGR", "FDP"]},
-    {"name": "화장품·뷰티", "tickers": ["ELF", "ULTA", "EL", "COTY", "IPAR", "OLPX"]}
+    {
+      "name": "인사·급여 소프트웨어",
+      "tickers": [
+        "WDAY",
+        "PAYX",
+        "ADP",
+        "PAYC",
+        "PCTY",
+        "DAY"
+      ]
+    },
+    {
+      "name": "행동건강·재택의료",
+      "tickers": [
+        "ACHC",
+        "BTSG",
+        "EHC",
+        "UHS",
+        "ADUS",
+        "OPCH"
+      ]
+    },
+    {
+      "name": "유전체·생명과학 도구",
+      "tickers": [
+        "ILMN",
+        "TMO",
+        "DHR",
+        "A",
+        "PACB",
+        "TWST"
+      ]
+    },
+    {
+      "name": "사이버보안",
+      "tickers": [
+        "RBRK",
+        "CRWD",
+        "PANW",
+        "ZS",
+        "FTNT",
+        "NET",
+        "OKTA"
+      ]
+    },
+    {
+      "name": "외식 체인",
+      "tickers": [
+        "CMG",
+        "CAVA",
+        "SG",
+        "WING",
+        "DPZ",
+        "EAT"
+      ]
+    },
+    {
+      "name": "동물 의약품",
+      "tickers": [
+        "ELAN",
+        "ZTS",
+        "IDXX",
+        "PAHC"
+      ]
+    },
+    {
+      "name": "반려동물 소비",
+      "tickers": [
+        "CHWY",
+        "FRPT",
+        "WOOF",
+        "CENT"
+      ]
+    },
+    {
+      "name": "AI 소프트웨어",
+      "tickers": [
+        "PLTR",
+        "SNOW",
+        "NOW",
+        "MDB",
+        "DDOG",
+        "AI",
+        "PATH",
+        "CRM"
+      ]
+    },
+    {
+      "name": "데이터·클라우드 인프라",
+      "tickers": [
+        "SNOW",
+        "MDB",
+        "DDOG",
+        "NET",
+        "ESTC",
+        "CFLT"
+      ]
+    },
+    {
+      "name": "반도체 장비",
+      "tickers": [
+        "AMAT",
+        "LRCX",
+        "KLAC",
+        "ASML"
+      ]
+    },
+    {
+      "name": "백화점·할인점",
+      "tickers": [
+        "M",
+        "KSS",
+        "DDS",
+        "BURL",
+        "TJX",
+        "ROST"
+      ]
+    },
+    {
+      "name": "대형 마트",
+      "tickers": [
+        "WMT",
+        "COST",
+        "TGT",
+        "BJ",
+        "KR",
+        "DG",
+        "DLTR"
+      ]
+    },
+    {
+      "name": "여가 (골프·스키·피트니스·테마파크)",
+      "tickers": [
+        "GOLF",
+        "MODG",
+        "MTN",
+        "PLNT",
+        "LTH",
+        "FUN"
+      ]
+    },
+    {
+      "name": "택배·물류",
+      "tickers": [
+        "UPS",
+        "FDX",
+        "EXPD",
+        "CHRW",
+        "GXO"
+      ]
+    },
+    {
+      "name": "철도",
+      "tickers": [
+        "UNP",
+        "CSX",
+        "NSC",
+        "CNI",
+        "CP"
+      ]
+    },
+    {
+      "name": "교육",
+      "tickers": [
+        "STRA",
+        "LOPE",
+        "ATGE",
+        "LRN",
+        "DUOL",
+        "GHC",
+        "LAUR"
+      ]
+    },
+    {
+      "name": "원유",
+      "tickers": [
+        "XOM",
+        "CVX",
+        "COP",
+        "EOG",
+        "OXY",
+        "DVN"
+      ]
+    },
+    {
+      "name": "태양광",
+      "tickers": [
+        "FSLR",
+        "ENPH",
+        "SEDG",
+        "RUN",
+        "NXT",
+        "ARRY"
+      ]
+    },
+    {
+      "name": "금",
+      "tickers": [
+        "GLD",
+        "NEM",
+        "AEM",
+        "KGC",
+        "AU",
+        "WPM"
+      ]
+    },
+    {
+      "name": "은",
+      "tickers": [
+        "SLV",
+        "PAAS",
+        "AG",
+        "HL",
+        "CDE"
+      ]
+    },
+    {
+      "name": "구리",
+      "tickers": [
+        "FCX",
+        "SCCO",
+        "TECK",
+        "CPER"
+      ]
+    },
+    {
+      "name": "광산 (종합·희토류)",
+      "tickers": [
+        "BHP",
+        "RIO",
+        "VALE",
+        "MP"
+      ]
+    },
+    {
+      "name": "자동차",
+      "tickers": [
+        "TSLA",
+        "GM",
+        "F",
+        "TM",
+        "STLA",
+        "RIVN"
+      ]
+    },
+    {
+      "name": "데이터센터·통신 리츠",
+      "tickers": [
+        "EQIX",
+        "DLR",
+        "IRM",
+        "AMT",
+        "CCI"
+      ]
+    },
+    {
+      "name": "농산물·식품 원료",
+      "tickers": [
+        "VITL",
+        "CALM",
+        "ADM",
+        "BG",
+        "INGR",
+        "FDP"
+      ]
+    },
+    {
+      "name": "화장품·뷰티",
+      "tickers": [
+        "ELF",
+        "ULTA",
+        "EL",
+        "COTY",
+        "IPAR",
+        "OLPX"
+      ]
+    }
   ],
   "ideas": [
     "주간 점검표: 금요일 종가 기준 보유 종목 손절선 거리 + 월요일 시가 매수 대상(금요일 종가가 돌파선 위) 자동 정리",
@@ -34,6 +285,9 @@
     "바구니 순위표: 바구니를 상대강도 순으로, '2단계 초기 + 상대강도 플러스'인 바구니 강조 (제2의 보안주 찾기)",
     "바구니 안 종목 비교: 바구니 지수와 각 종목의 상대강도, 누가 끌고 누가 처지는지",
     "실적 발표일 표시: 보유·관심 종목의 다음 실적 발표일과 발표 주 주가 반응",
-    "내 매매 성적표: 일지의 실제 매매 승률·평균 R을 앱 80점+ 백테스트와 비교"
+    "내 매매 성적표: 일지의 실제 매매 승률·평균 R을 앱 80점+ 백테스트와 비교",
+    "기관 보유 변화(SEC 13F, 분기 끝나고 45일 뒤 공개): 기관 수·보유 비율이 늘고 있는지 종목 화면에 표시 (참고용)",
+    "백테스트: 실적 발표 2주 안에 산 신호 vs 아닌 신호의 승률·평균 R·갭 손실 비교 → '발표 직전 신규 매수 금지/절반' 규칙 검토",
+    "엑셀(CSV) 가져오기: 키움 잔고·체결내역 파일을 올리면 보유 종목 자동 입력 (휴대폰에만 저장)"
   ]
 }
