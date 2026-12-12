@@ -69,12 +69,12 @@ def buy_plan(r):
     c, res, bl, ma = r["close"], r.get("res"), r.get("brk_level"), r.get("ma30")
     plan = {}
     alive = bool(r.get("brk_week") and bl and c >= bl * (1 - bs / 100))   # 최근 3주 안 돌파가 아직 살아 있음 (돌파선 -5% 위)
-    if alive and c < bl:
-        # 돌파 뒤 돌파선 아래로 되돌림: 새 고점을 돌파선으로 올리지 않고 처음 돌파선 유지 (DD 사례: 158.87 돌파 → 162.6 고점 → 154.78)
-        b = bl * 1.005
-        plan.update(bkStatus="돌파 후 되돌림", bkBuy=r2(b), bkMax=r2(bl * (1 + chase / 100)), bkStop=r2(b * (1 - bs / 100)))
-    elif alive and c <= bl * (1 + chase / 100):
-        plan.update(bkStatus="돌파함 · 매수 가능", bkBuy=r2(bl * 1.005), bkMax=r2(bl * (1 + chase / 100)), bkStop=r2(c * (1 - bs / 100)))
+    if alive:
+        # 이미 돌파한 종목: 새 고점으로 돌파 매수가를 다시 잡지 않고, 돌파선 +3%까지 되돌림을 지정가로 삼 (와인스테인 '되돌림 매수')
+        # 백테스트: 돌파 뒤 13주 안 돌파선 +3%까지 내려온 비율 93%, 체결된 것 평균 2.44R (돌파 매수 2.44R과 같음), 손절은 돌파 매수와 같은 가격
+        lim, st = bl * 1.03, bl * 1.005 * (1 - bs / 100)
+        plan.update(bkStatus="돌파선 되돌림 · 매수 구간" if c <= lim else "돌파함 · 되돌림 기다림",
+                    bkBuy=r2(lim), bkMax=r2(lim), bkStop=r2(st))
     elif res and c <= res:
         b = res * 1.005
         plan.update(bkStatus="돌파 대기", bkBuy=r2(b), bkMax=r2(res * (1 + chase / 100)), bkStop=r2(b * (1 - bs / 100)))

@@ -134,6 +134,8 @@ function lowWhy(td) {
 const tagPills = tags => (tags || []).map(([n, g, why]) => `<span class="pill ${g > 0 ? "st2" : "st4"}" title="${esc(why)}">${g > 0 ? "★ " : "⚠ "}${esc(n)}</span>`).join(" ");
 /* 매수 점수 기준: 백테스트(2006~)에서 80점 이상만 산 경우가 70점보다 앞·뒤 기간 모두 나았음 */
 const BUY_SCORE = 80;
+/* 이미 돌파한 종목: 돌파선 +3%까지 되돌림을 지정가로 삼 (bkBuy = 지정가 상한, 그 아래면 바로 매수 가능) */
+const isRt = td => /^돌파선 되돌림|^돌파함 · 되돌림/.test(td?.bkStatus || "");
 function ruleCheck(td) {
   const v = [];
   if (SUM && SUM.worst === 4) v.push("시장 4단계");
@@ -144,7 +146,7 @@ function ruleCheck(td) {
   if (td.cap === "소형" && td.signal === "돌파" && !(td.brkVr >= 2)) v.push("소형주 돌파 거래량 2배 미만");
   /* 백테스트는 손절폭 20% 넘는 자리는 사지 않았음 */
   const st_ = td.signal === "풀백" ? td.pbStop : td.signal === "돌파" ? td.bkStop : null;
-  const en_ = td.signal === "돌파" && td.bkBuy && td.close < td.bkBuy ? td.bkBuy : td.close;
+  const en_ = td.signal === "돌파" && td.bkBuy && td.close < td.bkBuy && !isRt(td) ? td.bkBuy : isRt(td) ? Math.min(td.close, td.bkBuy) : td.close;
   if (num(st_) !== null && en_ > 0 && (1 - st_ / en_) * 100 > 20) v.push(`손절폭 ${Math.round((1 - st_ / en_) * 100)}% (20% 초과 · 매수 부적합)`);
   return v;
 }
@@ -194,7 +196,7 @@ function drawChart(box, td, view) {
   if (mp) s += `<polyline points="${mp}" fill="none" stroke="var(--ma)" stroke-width="2.2"/>`;
   // 기준선(매수 스톱·손절)
   const pb = td.signal === "풀백" && td.pbStop;     /* 매수 계획 칸과 같은 값: 풀백이면 풀백 손절, 아니면 돌파 매수가·돌파 손절 */
-  const lines = [[pb ? null : (td.bkBuy || td.buyStop), "var(--s2)", "매수"], [pb ? td.pbStop : (td.bkStop || td.stop), "var(--s4)", "손절"]];
+  const lines = [[pb ? null : (td.bkBuy || td.buyStop), "var(--s2)", isRt(td) ? "되돌림 지정가" : "매수"], [pb ? td.pbStop : (td.bkStop || td.stop), "var(--s4)", "손절"]];
   for (const [v, c, lab] of lines) {
     if (num(v) === null || v < lo || v > hi) continue;
     s += `<line x1="2" x2="${plotW + 2}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-dasharray="5 4" stroke-width="1.2"/><text x="6" y="${y(v) - 3}" font-size="10" font-weight="700" fill="${c}">${lab} ${fmt(v)}</text>`;
@@ -360,7 +362,8 @@ async function renderAlerts() {
 }
 function planLines(c) {
   const out = [];
-  if (c.bkBuy) out.push(`<span>돌파 매수 <b>${fmt(c.bkBuy)}</b>~${fmt(c.bkMax)} · 손절 <b>${fmt(c.bkStop)}</b>${c.bkStatus === "추격 한도 넘음" ? " <span class='tag'>추격 금지</span>" : ""}</span>`);
+  if (c.bkBuy && isRt(c)) out.push(`<span>돌파선 되돌림 매수 <b>${fmt(c.bkBuy)}</b> 이하 · 손절 <b>${fmt(c.bkStop)}</b>${c.bkStatus.startsWith("돌파선") ? " <span class='tag good'>지금</span>" : ""}</span>`);
+  else if (c.bkBuy) out.push(`<span>돌파 매수 <b>${fmt(c.bkBuy)}</b>~${fmt(c.bkMax)} · 손절 <b>${fmt(c.bkStop)}</b>${c.bkStatus === "추격 한도 넘음" ? " <span class='tag'>추격 금지</span>" : ""}</span>`);
   if (c.pbZone) out.push(`<span>풀백 매수 <b>${fmt(c.pbZone[0])}~${fmt(c.pbZone[1])}</b> · 손절 <b>${fmt(c.pbStop)}</b>${c.pbNow ? " <span class='tag good'>지금</span>" : ""}</span>`);
   return out.join("");
 }
@@ -421,7 +424,7 @@ async function viewStock(v, t) {
   const s = store.get().settings;
   /* 추천 수량: 지금 신호의 매수가·손절 기준 (풀백이면 현재가와 풀백 손절, 아니면 돌파 매수가와 돌파 손절) */
   const usePb = td.signal === "풀백" && td.pbStop;
-  const entry = usePb ? td.close : (td.bkBuy && td.close < td.bkBuy ? td.bkBuy : td.close);
+  const entry = usePb ? td.close : isRt(td) ? Math.min(td.close, td.bkBuy) : (td.bkBuy && td.close < td.bkBuy ? td.bkBuy : td.close);
   const stopFor = usePb ? td.pbStop : (td.bkStop || td.stop);
   const risk = num(stopFor) ? entry - stopFor : null;
   const acct = isKRW(t) ? s.account : s.account / fxRate();   // 계좌(원)를 종목 통화로
@@ -455,8 +458,8 @@ async function viewStock(v, t) {
   ${secMembers(t)}
   ${td.score != null ? `<section class="card"><h3>매수 계획</h3>
     <div class="kv">
-      <div><span>돌파 매수가</span><b style="color:var(--s2)">${td.bkBuy ? fmt(td.bkBuy) : "–"}</b><small>${td.bkStatus ? esc(td.bkStatus) : ""}</small></div>
-      <div><span>추격 한도</span><b>${td.bkMax ? fmt(td.bkMax) : "–"}</b><small>이 위면 사지 않기</small></div>
+      <div><span>${isRt(td) ? "되돌림 지정가" : "돌파 매수가"}</span><b style="color:var(--s2)">${td.bkBuy ? fmt(td.bkBuy) : "–"}</b><small>${td.bkStatus ? esc(td.bkStatus) : ""}</small></div>
+      <div><span>${isRt(td) ? "돌파선" : "추격 한도"}</span><b>${isRt(td) ? fmt(td.bkLine) : td.bkMax ? fmt(td.bkMax) : "–"}</b><small>${isRt(td) ? "이미 돌파함 · 새 돌파가를 잡지 않음" : "이 위면 사지 않기"}</small></div>
       <div><span>돌파 손절 (${td.small ? "ATR×2" : "-5%"})</span><b style="color:var(--s4)">${td.bkStop ? fmt(td.bkStop) : "–"}</b></div>
       <div><span>풀백 매수 구간</span><b style="color:var(--s2)">${td.pbZone ? fmt(td.pbZone[0]) + "~<wbr>" + fmt(td.pbZone[1]) : "–"}</b><small>${td.pbNow ? "지금 구간 안" : "30주선~+5%"}</small></div>
       <div><span>풀백 손절</span><b style="color:var(--s4)">${td.pbStop ? fmt(td.pbStop) : "–"}</b><small>${td.small ? "ATR×2까지 넓힘" : td.pbNow ? "3주 저점·30주선 아래" : "30주선 -2%"}</small></div>
@@ -466,6 +469,7 @@ async function viewStock(v, t) {
       <div><span>추천 수량 (${s.riskPct}% 위험)</span><b>${qty ? qty.toLocaleString() + "주" : "–"}</b><small>${qtyAmt ? "약 " + (qtyAmt / 10000).toFixed(0) + "만원" : ""}</small></div>
     </div>
     ${td.small ? `<div class="warn">소형주: 백테스트에서 성적이 나빴던 그룹이에요. 돌파는 그 주 거래량이 평균 2배 이상일 때만${td.brkVr ? ` (지금 ${fmt(td.brkVr, 1)}배)` : ""}, 손절은 주간 평균 변동폭(${fmt(td.atr)})×2로 넓히고 수량을 줄였어요.</div>` : ""}
+    ${isRt(td) ? `<p class="note"><b>이미 돌파한 종목</b>이라 새 고점으로 돌파 매수가를 다시 잡지 않아요. 돌파선 ${fmt(td.bkLine)} +3% (${fmt(td.bkBuy)}) 이하에서 <b>지정가</b>로 사고, 손절은 ${fmt(td.bkStop)} (돌파 매수와 같은 자리). 백테스트: 돌파 뒤 13주 안 93%가 이 구간까지 되돌아왔고, 체결된 것은 평균 2.44R로 돌파 매수와 같았어요.</p>` : ""}
     <p class="note">주문 요령 (백테스트 근거): 돌파 매수는 <b>스톱 지정가</b>로 · 지정가는 돌파 매수가 +2%${td.bkBuy ? ` (${fmt(td.bkBuy * 1.02)})` : ""}까지만 → 갭으로 그 위에서 시작하면 체결 안 됨 (갭 위 매수 0.96R vs 보통 1.93R). 손절은 금요일 종가가 손절가 아래면 매도 + 손절가 -3%${td.bkStop ? ` (${fmt(td.bkStop * 0.97)})` : ""}에 비상 자동 매도.</p>
     <p class="note">추천 수량: ${isKRW(t) ? "" : "환율 " + fmt(fxRate(), 0) + "원 기준, "}손절 시 계좌 ${Math.round(s.account / 10000).toLocaleString()}만원의 ${s.riskPct}%만 잃는 수량${capped ? " · 손절폭이 좁아 계좌의 25%로 줄였어요" : ""}</p>
     ${td.mvN != null ? `<p class="note">미너비니 트렌드 템플릿 <b style="color:${td.mvOk ? "var(--s2)" : "var(--muted)"}">${td.mvOk ? "충족" : "미충족"} (${td.mvN}/6)</b> · 30·40주선 위, 30주선 > 40주선, 40주선 상승, 52주 저점 +30% 이상, 52주 고점 -25% 이내. 참고용이에요 (백테스트: 충족 종목만 샀을 때 한 번은 연 +2%p, 다시 돌리면 차이 없음).</p>` : ""}
@@ -847,8 +851,10 @@ async function weekOrders() {
   for (const c of pool) {
     if (buys.length >= slots) break;
     let o = null;
-    if (c.signal === "돌파" && c.bkBuy && (c.bkStatus === "돌파 대기" || c.bkStatus === "돌파 후 되돌림")) {
+    if (c.signal === "돌파" && c.bkBuy && (c.bkStatus === "돌파 대기")) {
       o = { kind: "스톱 지정가", stopPx: c.bkBuy, limit: Math.min(c.bkBuy * 1.02, c.bkMax || 1e12), entry: c.bkBuy, sl: c.bkStop, note: "가격이 스톱가에 닿으면 지정가로 매수 · 시가가 지정가 위면 체결 안 됨(갭 추격 금지)" };
+    } else if (c.signal === "돌파" && c.bkBuy && isRt(c)) {
+      o = c.close <= c.bkBuy ? { kind: "지정가", limit: c.bkBuy, entry: c.close, sl: c.bkStop, note: `돌파선 되돌림 · 월요일 ${fmt(c.bkBuy)} 이하에서 매수` } : null;
     } else if (c.signal === "돌파" && c.bkBuy && c.bkStatus === "돌파함 · 매수 가능") {
       o = { kind: "지정가", limit: c.bkMax, entry: Math.min(c.close, c.bkMax), sl: c.bkStop, note: `이미 돌파함 · 월요일 ${fmt(c.bkMax)} 이하에서만 매수 (추격 한도)` };
     } else if (c.signal === "풀백" && c.pbNow && c.pbStop) {
@@ -1257,10 +1263,11 @@ async function weekCheck() {
   const idx = Object.entries({ QQQ: "QQQ", VOO: "SPY" }).map(([t, k]) => ({ t, k, x: SUM.exitSig?.[k] })).filter(o => o.x);
   // 월요일 시가 매수 대상: 80점+ 돌파 신호(대·중형) + 관심 종목, 금요일 종가가 돌파선 위
   const heldT = new Set(d.holdings.map(h => h.t)), seen = new Set(), buys = [], waits = [];
-  const judge = (t, n, sector, line, close, score, ext, cap, src, stopPx, note) => {
+  const judge = (t, n, sector, line, close, score, ext, cap, src, stopPx, note, rt) => {
     if (line == null || close == null) return;
     const over = (close / line - 1) * 100, v = [];
-    if (close <= line) { waits.push({ t, n, line, close, over, score, src, note }); return; }
+    if (rt && over > CHASE_LIM) { waits.push({ t, n, line, close, over, score, src, note: `이미 돌파 · ${fmt(line * (1 + CHASE_LIM / 100))} 이하 되돌림 기다림` }); return; }
+    if (close <= line && !(rt && close > (stopPx ?? 0))) { waits.push({ t, n, line, close, over, score, src, note }); return; }
     if (SUM.worst === 4) v.push("시장 4단계");
     if (score == null || score < BUY_SCORE) v.push(`점수 ${score ?? "–"} (${BUY_SCORE} 미만)`);
     if (ext != null && ext >= EXT_MAX) v.push(`이격 ${Math.round(ext)}% (${EXT_MAX}% 이상)`);
@@ -1281,10 +1288,10 @@ async function weekCheck() {
     judge(w.t, td.name, td.sector, line, close, td.score, td.ext, td.cap, "관심", td.small && td.atr ? Math.min(en * 0.95, en - 2 * td.atr) : en * 0.95, w.note);
   }
   for (const c of SUM.candidates.filter(c => c.signal === "돌파" && c.score >= BUY_SCORE && c.cap !== "소형" && !heldT.has(c.t) && !seen.has(c.t)))
-    judge(c.t, c.n, c.s, lineOf(c), c.close, c.score, c.ext, c.cap, `${BUY_SCORE}점+ 돌파`, c.bkStop, "");
+    judge(c.t, c.n, c.s, lineOf(c), c.close, c.score, c.ext, c.cap, isRt(c) ? `${BUY_SCORE}점+ 돌파선 되돌림` : `${BUY_SCORE}점+ 돌파`, c.bkStop, "", isRt(c));
   buys.sort((a, b) => a.v.length - b.v.length || (b.score ?? 0) - (a.score ?? 0));
   waits.sort((a, b) => (b.over ?? -99) - (a.over ?? -99));
-  const near = SUM.candidates.filter(c => c.signal === "돌파" && c.score >= BUY_SCORE && c.cap !== "소형" && !heldT.has(c.t) && (c.bkStatus === "돌파 대기" || c.bkStatus === "돌파 후 되돌림")).length;
+  const near = SUM.candidates.filter(c => c.signal === "돌파" && c.score >= BUY_SCORE && c.cap !== "소형" && !heldT.has(c.t) && (c.bkStatus === "돌파 대기" || c.bkStatus === "돌파함 · 되돌림 기다림")).length;
   return { W_, hold, idx, buys, waits, s, near };
 }
 function checkText(C) {
@@ -1323,7 +1330,7 @@ async function viewCheck(v) {
     ${C.idx.map(o => `<div class="row between"><span><b class="mono">${o.t}</b> <span class="muted" style="font-size:12px">${o.t === "VOO" ? "S&P500(SPY) 기준 · " : ""}30주선 ${fmt(o.x.ma30)} · 종가 ${fmt(o.x.close)}</span></span><span class="pill ${o.x.out ? "st4" : "st2"}">${o.x.out ? "매도 신호" : "유지"}</span></div>`).join("")}
   </section>
   <section class="card"><h2>2. 월요일 시가 매수 대상 ${ok.length}</h2>
-    <p class="note">금요일 종가가 돌파선 위인 ${BUY_SCORE}점+ 돌파 종목(대·중형)과 관심 종목. 월요일 시가에 지정가로 사고, 상한은 돌파선 +2~3% (갭으로 그 위에서 열리면 안 삼).</p>
+    <p class="note">금요일 종가가 돌파선 위인 ${BUY_SCORE}점+ 돌파 종목(대·중형)과 관심 종목. 이미 돌파한 종목은 새 돌파가를 잡지 않고 돌파선 +3% 이하로 되돌아왔을 때(손절선 위) 사요. 월요일 시가에 지정가로 사고, 상한은 돌파선 +2~3% (갭으로 그 위에서 열리면 안 삼).</p>
     ${ok.length ? `<div class="list">${ok.map(buyItem).join("")}</div>` : `<p class="note">이번 주는 규칙을 모두 통과한 대상이 없어요.</p>`}
     ${no.length ? `<h4>돌파했지만 규칙상 보류 ${no.length}</h4><div class="list">${no.map(buyItem).join("")}</div>` : ""}
     ${C.near ? `<p class="note">아직 돌파선 아래인 ${BUY_SCORE}점+ 후보 ${C.near}개는 금요일 종가가 돌파선 위로 마감하면 주간 점검표의 월요일 매수 대상에 나와요.</p>` : ""}
