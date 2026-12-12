@@ -419,6 +419,172 @@ def supply_study(frames, cal, base_run, sig_s, sig_s0, ms0, mp, fill, msmall, ca
     return rows
 
 
+INS_URL = "https://www.sec.gov/files/structureddata/data/form-345-data-sets/{y}q{q}_form345.zip"
+
+
+def _ins_read(z, name, cols):
+    fn = next((n for n in z.namelist() if n.upper().endswith(name)), None)
+    if fn is None:
+        return None
+    with z.open(fn) as fh:
+        d = pd.read_csv(fh, sep="\t", dtype=str, usecols=lambda c: c.upper() in cols, quoting=3, on_bad_lines="skip", encoding_errors="replace")
+    d.columns = [c.upper() for c in d.columns]
+    return d
+
+
+def load_insider(start_year=2006):
+    """SEC 내부자 거래 데이터 세트(Form 3·4·5, 분기별 zip, 2006년~)에서 장내 매수(P)·매도(S)만.
+       결과: 공시 1건당 [ticker, fdate(공시일 = 시장이 아는 날), owner, officer(임원 여부), buy($), sell($)]"""
+    import io, zipfile, requests
+    out, bad = [], []
+    today = pd.Timestamp.today()
+    for y in range(start_year, today.year + 1):
+        for q in range(1, 5):
+            if pd.Timestamp(y, 3 * q, 1) > today:
+                break
+            try:
+                r = requests.get(INS_URL.format(y=y, q=q), headers={"User-Agent": S.SEC_UA}, timeout=120)
+                time.sleep(0.3)
+                if not r.ok:
+                    bad.append(f"{y}q{q}:{r.status_code}"); continue
+                z = zipfile.ZipFile(io.BytesIO(r.content))
+                sub = _ins_read(z, "SUBMISSION.TSV", {"ACCESSION_NUMBER", "FILING_DATE", "ISSUERTRADINGSYMBOL", "DOCUMENT_TYPE"})
+                tr = _ins_read(z, "NONDERIV_TRANS.TSV", {"ACCESSION_NUMBER", "TRANS_CODE", "TRANS_SHARES", "TRANS_PRICEPERSHARE"})
+                ow = _ins_read(z, "REPORTINGOWNER.TSV", {"ACCESSION_NUMBER", "RPTOWNERCIK", "RPTOWNER_RELATIONSHIP"})
+                if sub is None or tr is None:
+                    bad.append(f"{y}q{q}:파일 없음"); continue
+                tr = tr[tr["TRANS_CODE"].isin(["P", "S"])].copy()
+                tr["v"] = pd.to_numeric(tr["TRANS_SHARES"], errors="coerce") * pd.to_numeric(tr["TRANS_PRICEPERSHARE"], errors="coerce")
+                tr = tr[tr["v"] > 0]
+                g = tr.pivot_table(index="ACCESSION_NUMBER", columns="TRANS_CODE", values="v", aggfunc="sum").fillna(0)
+                g = g.reindex(columns=["P", "S"], fill_value=0).reset_index()
+                m = g.merge(sub, on="ACCESSION_NUMBER")
+                if ow is not None:
+                    ow = ow.drop_duplicates("ACCESSION_NUMBER")
+                    m = m.merge(ow, on="ACCESSION_NUMBER", how="left")
+                else:
+                    m["RPTOWNERCIK"], m["RPTOWNER_RELATIONSHIP"] = m["ACCESSION_NUMBER"], ""
+                m = m[m.get("DOCUMENT_TYPE", pd.Series("4", index=m.index)).astype(str).str.startswith("4")]
+                fd = pd.to_datetime(m["FILING_DATE"], format="%d-%b-%Y", errors="coerce")
+                fd = fd.fillna(pd.to_datetime(m["FILING_DATE"], errors="coerce"))
+                out.append(pd.DataFrame({"ticker": m["ISSUERTRADINGSYMBOL"].astype(str).str.upper().str.strip().str.replace(".", "-", regex=False),
+                                         "fdate": fd, "owner": m["RPTOWNERCIK"].astype(str),
+                                         "officer": m["RPTOWNER_RELATIONSHIP"].astype(str).str.contains("Officer|Director", case=False, na=False),
+                                         "buy": m["P"].values, "sell": m["S"].values}).dropna(subset=["fdate"]))
+            except Exception as ex:
+                bad.append(f"{y}q{q}:{str(ex)[:60]}")
+    d = pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=["ticker", "fdate", "owner", "officer", "buy", "sell"])
+    print(f"  [내부자] SEC 데이터 {len(out)}분기 · 장내 매수 {int((d['buy'] > 0).sum())}건 · 매도 {int((d['sell'] > 0).sum())}건"
+          + (f" · 실패 {len(bad)}분기 (예: {bad[:3]})" if bad else ""))
+    return d
+
+
+def insider_weekly(ins, cal_by_t):
+    """종목별·주별: 최근 13주(≈90일) 동안 매수한 임원 수·매수액, 매도액 (공시일 기준 → 그 주 금요일에 알 수 있음)"""
+    out = {}
+    for t, g in ins.groupby("ticker"):
+        idx = cal_by_t.get(t)
+        if idx is None:
+            continue
+        wk = idx[np.clip(idx.searchsorted(g["fdate"].values, side="left"), 0, len(idx) - 1)]    # 공시일이 속한 주(주봉 날짜 = 그 주 월요일 이후 첫 봉)
+        g = g.assign(wk=wk)
+        b = g[(g["buy"] > 0) & g["officer"]]
+        bv = b.groupby("wk")["buy"].sum().reindex(idx, fill_value=0)
+        sv = g[g["sell"] > 0].groupby("wk")["sell"].sum().reindex(idx, fill_value=0)
+        # 13주 창 안의 서로 다른 매수 임원 수
+        bw = b[["wk", "owner"]].drop_duplicates()
+        cnt = np.zeros(len(idx))
+        pos = {d: i for i, d in enumerate(idx)}
+        own_hits = {}
+        for w_, o in zip(bw["wk"], bw["owner"]):
+            own_hits.setdefault(o, []).append(pos[w_])
+        for o, ps in own_hits.items():
+            mark = np.zeros(len(idx))
+            for p_ in ps:
+                mark[p_:min(len(idx), p_ + 13)] = 1
+            cnt += mark
+        out[t] = pd.DataFrame({"nbuy13": cnt, "buy13": bv.rolling(13, min_periods=1).sum().values,
+                               "sell13": sv.rolling(13, min_periods=1).sum().values, "buy_wk": bv.values}, index=idx)
+    return out
+
+
+def insider_study(frames, start, capmap, iw):
+    """내부자 신호 뒤 4·13·26·52주 수익률 (SPY 대비): 클러스터 매수(13주 안 임원 2명+ 장내 매수, 처음 생긴 주),
+       큰 매도(13주 매도 합계 $2천만+ · 매수 없음), 단계별(1단계 바닥 + 내부자 매수가 사용자 아이디어). 생존 편향 있음(지금 지수 종목)"""
+    hz = (4, 13, 26, 52)
+    ev = []
+    for t, f in frames.items():
+        w = iw.get(t)
+        if w is None:
+            continue
+        w = w.reindex(f.index).fillna(0)
+        c, st, idx, nb, b13, s13 = f["close"].values, f["stage"].values, f.index, w["nbuy13"].values, w["buy13"].values, w["sell13"].values
+        n = len(f)
+        lastc = lastb = lasts = -99
+        for i in range(1, n):
+            if idx[i] < start:
+                continue
+            kind = None
+            if nb[i] >= 2 and nb[i - 1] < 2 and i - lastc >= 13:            # 1명 매수 뒤 2명째가 생긴 주도 클러스터로
+                kind, lastc = "클러스터 매수", i
+            elif nb[i] >= 1 and nb[i - 1] < 1 and i - lastb >= 13:
+                kind, lastb = "임원 1명 매수", i
+            elif s13[i] >= 2e7 and s13[i - 1] < 2e7 and b13[i] == 0 and i - lasts >= 13:
+                kind, lasts = "큰 매도 ($2천만+/13주, 매수 없음)", i
+            if not kind:
+                continue
+            fwd = [(c[i + h] / c[i] - 1) * 100 if i + h < n else np.nan for h in hz]
+            ev.append(dict(kind=kind, stage=st[i], cap=capmap.get(t), year=idx[i].year, **{f"r{h}": v for h, v in zip(hz, fwd)}))
+    # 기준: 아무 주 (같은 종목들, 4주마다)
+    base = []
+    for t, f in frames.items():
+        c, idx = f["close"].values, f.index
+        for i in range(0, len(f) - 1, 4):
+            if idx[i] >= start:
+                base.append(dict(stage=f["stage"].values[i], cap=capmap.get(t), **{f"r{h}": (c[i + h] / c[i] - 1) * 100 if i + h < len(f) else np.nan for h in hz}))
+    ev, base = pd.DataFrame(ev), pd.DataFrame(base)
+    def line(lab, d, b=None):
+        if not len(d):
+            print(f"  [내부자] {lab}: 0건"); return
+        med = " · ".join(f"{h}주 {d[f'r{h}'].median():+.1f}%" for h in hz)
+        extra = ""
+        if b is not None and len(b):
+            extra = " (기준 대비 26주 " + f"{d['r26'].median() - b['r26'].median():+.1f}%p" + ", 52주 " + f"{d['r52'].median() - b['r52'].median():+.1f}%p)"
+        print(f"  [내부자] {lab}: {len(d)}건 · 중앙값 {med} · 26주 뒤 오른 비율 {(d['r26'] > 0).mean() * 100:.0f}%{extra}")
+    line("기준: 아무 주 (전체)", base)
+    if not len(ev):
+        return
+    for k in ("클러스터 매수", "임원 1명 매수", "큰 매도 ($2천만+/13주, 매수 없음)"):
+        e = ev[ev["kind"] == k]
+        line(k, e, base)
+        line(f"{k} · 대·중형", e[e["cap"] != "소형"], base[base["cap"] != "소형"])
+        for s_ in (1, 2, 3, 4):
+            line(f"{k} · {s_}단계일 때", e[e["stage"] == s_], base[base["stage"] == s_])
+    cb = ev[ev["kind"] == "클러스터 매수"]
+    for a, b in ((2006, 2010), (2011, 2016), (2017, 2021), (2022, 2030)):
+        line(f"클러스터 매수 {a}~{min(b, 2026)}", cb[(cb["year"] >= a) & (cb["year"] <= b)])
+
+
+def insider_signal_study(allsig, capmap, buckets, iw):
+    """앱 매수 신호(대·중형) 중 직전 13주 안 임원 장내 매수가 있던 것 vs 없던 것 / 큰 매도가 있던 것 → 승률·평균 R"""
+    d = allsig[allsig["ticker"].map(capmap) != "소형"].copy()
+    def get(t, dd, col):
+        w = iw.get(t)
+        if w is None:
+            return np.nan
+        k = w.index.searchsorted(dd, side="right") - 1
+        return w[col].values[k] if k >= 0 else np.nan
+    d["nb"] = [get(t, x, "nbuy13") for t, x in zip(d["ticker"], d["sig_date"])]
+    d["s13"] = [get(t, x, "sell13") for t, x in zip(d["ticker"], d["sig_date"])]
+    have = d["nb"].notna()
+    for lab, m in (("임원 2명+ 매수 (클러스터)", have & (d["nb"] >= 2)), ("임원 1명 매수", have & (d["nb"] == 1)), ("매수 없음", have & (d["nb"] == 0)),
+                   ("큰 매도 $2천만+ (매수 없음)", have & (d["nb"] == 0) & (d["s13"] >= 2e7)), ("매도 적음 (<$2백만)", have & (d["s13"] < 2e6)),
+                   ("1단계→2단계 돌파 · 임원 매수 있음", have & (d["nb"] >= 1) & (d["kind"] == "B12")), ("1단계→2단계 돌파 · 임원 매수 없음", have & (d["nb"] == 0) & (d["kind"] == "B12"))):
+        st = stats_trades(d[m])
+        buckets.append((f"[내부자] 매수 신호 직전 13주 {lab} (대·중형)", st))
+        print(f"  [내부자] 신호 · {lab}: {st.get('n', 0)}건 · 승률 {f_(st.get('win'))}% · 평균 {f_(st.get('avgR'))}R · 3R+ {f_(st.get('big'))}%")
+
+
 def event_study(allsig, capmap, buckets, days=90):
     """돌파 매수 주 거래량이 큰(2배+) 대·중형 돌파 중, 직전 90일 안에 인수합병·주식교환·공개매수 공시가 있던 것 vs 없던 것"""
     d = allsig[allsig["kind"].isin(["B12", "B2"]) & (allsig["ticker"].map(capmap) != "소형") & (allsig["evr"] >= 2)].copy()
@@ -4899,6 +5065,13 @@ def main(argv=None, fetch=None, universe=None):
         event_study(allsig, capmap, buckets)
     except Exception as ex:
         print("  이벤트 거래량 분석 실패:", ex)
+    try:
+        ins = load_insider()
+        iw = insider_weekly(ins, {t: f.index for t, f in frames.items()})
+        insider_study(frames, start, capmap, iw)
+        insider_signal_study(allsig, capmap, buckets, iw)
+    except Exception as ex:
+        print("  [내부자] 분석 실패:", ex)
     pb, bk = allsig["signal"] == "풀백", allsig["signal"] == "돌파"
     late = (allsig["upw"] >= S.CFG["late_weeks"]) | (allsig["rise"] >= S.CFG["late_rise"])
     def es_row(lab, pairs):
