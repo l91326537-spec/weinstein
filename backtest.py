@@ -5627,9 +5627,87 @@ def e_pos(r):
     return r["entry"]
 
 
+def key_res(f, look=52, band=0.05):
+    """'여러 번 막힌 가격대': 26주 최고가(res)와, 지난 52주의 고점들(앞뒤 2주보다 높은 주) 중 26주 최고가 -5%~최고가 사이에 든 것을 모아 2개 이상이면 그 중앙값, 아니면 26주 최고가.
+       예: DD 2026-12 고점 155.4·153.7·155.4·158.9 → 155.4 (26주 최고가 158.9 대신)"""
+    if "res_key" in f:
+        return f["res_key"].values
+    h = f["high"].values.astype(float)
+    n = len(h)
+    sw = np.zeros(n, bool)
+    for m in range(2, n - 2):
+        x = h[m - 2:m + 3]
+        if not np.isnan(x).any() and h[m] == x.max():
+            sw[m] = True
+    res = f["res"].values
+    out = res.copy()
+    for j in range(look, n):
+        mx = res[j]
+        if math.isnan(mx):
+            continue
+        lo = j - look
+        idx = [m for m in range(max(lo, 0), j - 2) if sw[m] and mx * (1 - band) <= h[m] <= mx]     # 고점 확인에 앞뒤 2주 필요 → j-3주까지
+        vals = [h[m] for m in idx]
+        if mx not in vals:
+            vals.append(mx)
+        if len(vals) >= 2:
+            out[j] = float(np.median(vals))
+    f["res_key"] = out
+    return out
+
+
+def rt_key_study(frames, cal, ms0, mp, fill, msmall, capmap, mk, n=8):
+    """돌파 매수 방식 비교 (풀백 신호는 그대로, 흔들기 n번): 금요일 종가 확인 → 월요일 시가(사용자 방식) /
+       돌파선 되돌림 지정가(+3%, 3주, 앱 isRt) / 돌파선을 '여러 번 막힌 가격대'로 · 둘 다"""
+    V = []
+    for nm, kw in (("금요일 종가 → 월요일 시가 (지금 사용자 방식)", dict(entry_rule="close")),
+                   ("돌파선 되돌림 지정가 +3% · 3주 (앱 새 방식)", dict(entry_rule="rt")),
+                   ("돌파선 = 여러 번 막힌 가격대 · 종가 → 월요일 시가", dict(entry_rule="close", res_key=True)),
+                   ("돌파선 = 여러 번 막힌 가격대 · 되돌림 지정가", dict(entry_rule="rt", res_key=True))):
+        try:
+            V.append((nm, mk(**kw)))
+        except Exception as ex:
+            print(f"  [돌파 방식] {nm} 신호 실패: {ex}")
+    if not V:
+        return []
+    for nm, sg in V:
+        b = sg[sg["kind"].isin(["B12", "B2"]) & (sg["score"] >= ms0)] if "kind" in sg else sg
+        t_ = stats_trades(b)
+        gp = b["gap_pct"].median() if "gap_pct" in b and len(b) else np.nan
+        print(f"  [돌파 방식] {nm} · {ms0}점+ 돌파 거래: {t_.get('n', 0)}건 · 승률 {f_(t_.get('win'))}% · 평균 {f_(t_.get('avgR'))}R · "
+              f"평균 수익 {f_(t_.get('ret'))}% · 3R+ {f_(t_.get('big'))}% · 매수가-돌파선 중앙값 {f_(gp)}%")
+    rng = np.random.default_rng(67)
+    plan = [(int(rng.integers(0, 53)), int(rng.integers(0, 1 << 30))) for _ in range(n)]
+    res, rows = {}, []
+    for nm, sg in V:
+        e_, t_ = run_portfolio(sg, frames, cal, ms0, max_pos=mp, fill=fill, max_small=msmall, caps=capmap)
+        rows.append(curve_row(f"[돌파 방식] {nm}", f"거래 {len(t_)}건", e_["equity"]))
+        r_ = rows[-1]
+        cg, md, t0 = [], [], time.time()
+        for k, seed in plan:
+            if time.time() - t0 > 300:
+                break
+            r2 = np.random.default_rng(seed)
+            cal2 = cal[k:]
+            sg2 = sg[sg["entry_date"] >= cal2[0]]
+            sg2 = sg2.assign(score=np.clip(sg2["score"] + r2.uniform(-3, 3, len(sg2)), 0, 100), rk=r2.random(len(sg2)))
+            e2, _ = run_portfolio(sg2, frames, cal2, ms0, max_pos=mp, fill=fill, max_small=msmall, caps=capmap, order="rk")
+            c_ = stats_curve(e2["equity"]); cg.append(c_.get("cagr", np.nan)); md.append(c_.get("mdd", np.nan))
+        res[nm] = (r_, len(t_), cg, md)
+    base, bmd = res[V[0][0]][2], res[V[0][0]][3]
+    for nm, (r_, nt, cg, md) in res.items():
+        win = "" if nm == V[0][0] else (f" · 첫 줄보다 연평균 나은 횟수 {sum(1 for a, b in zip(cg, base) if a > b)}/{min(len(cg), len(base))}"
+                                        f" · 낙폭 나은 횟수 {sum(1 for a, b in zip(md, bmd) if a > b)}/{min(len(md), len(bmd))}")
+        print(f"  [돌파 방식] {nm}: 한 번 연평균 {f_(r_['c'].get('cagr'))}% · 최대낙폭 {f_(r_['c'].get('mdd'))}% · ~2015 {f_(r_['a'].get('cagr'))}% · "
+              f"2016~ {f_(r_['b'].get('cagr'))}% · 거래 {nt}건 | 흔들기 {len(cg)}번 중앙값 {f_(np.nanmedian(cg) if cg else np.nan)}% · "
+              f"낙폭 중앙값 {f_(np.nanmedian(md) if md else np.nan)}%{win}")
+    return rows
+
+
 def collect_variant(frames, start, vol_rule, entry_rule, min_score_floor=50, pb_rule="near", pb_bonus=0, small=None, caps=None, score_col="score2",
                     rt_stop=False, b12=0, only12=False, mh=None, block_rebreak=0, be=None, pb_stop="mix", stop_mode="intra", emerg=None,
-                    vol_need=None, min_base=0, max_gap=None, ma_exit=None, chand=None):
+                    vol_need=None, min_base=0, max_gap=None, ma_exit=None, chand=None, res_key=False):
+    """res_key: 돌파선을 26주 최고가 대신 '여러 번 막힌 가격대'(key_res)로 · entry_rule 'rt': 금요일 종가 돌파 확인 뒤 3주 동안 돌파선 +3% 지정가(되돌림 매수, 앱 isRt와 같음)"""
     """vol_need: 돌파 매수한 주 거래량이 이 배수 미만이면 다음 주 시가 매도 · min_base: 기저가 이 주 수 미만인 돌파는 안 삼
        max_gap: 시가가 매수 스톱 가격보다 이 % 넘게 위에서 시작하면 그 돌파는 건너뜀"""
     """mh: 잔고점 돌파 dict(stop='pct'|'low3', bonus=점수 가점, k=최근 몇 주 고점)
@@ -5664,6 +5742,8 @@ def collect_variant(frames, start, vol_rule, entry_rule, min_score_floor=50, pb_
                 return min(s0, e - 2 * atr[i])
             return s0
         o, h, c, res, vr, bvr = f["open"].values, f["high"].values, f["close"].values, f["res"].values, f["vr"].values, f["brk_vr"].values
+        if res_key:
+            res = key_res(f)
         st, slope, ma, low3 = f["stage"].values, f["slope"].values, f["ma30"].values, f["low3"].values
         idx_ok = f.index >= start
         last_entry = -99
@@ -5759,7 +5839,7 @@ def collect_variant(frames, start, vol_rule, entry_rule, min_score_floor=50, pb_
                                              signal="돌파", stage_label=f["stage_label"].iloc[i], dup=False, kind="MH", rebreak=False))
                             continue
             # 매수 스톱: 지난주까지 저항선 아래 7% 이내 + 이번 주 고가가 저항선 +0.5%를 넘으면 그 가격에 매수
-            if entry_rule in ("stop", "stopvol", "close", "closevol"):
+            if entry_rule in ("stop", "stopvol", "close", "closevol", "rt"):
                 j = i + 1
                 if j - last_entry <= 4 or not (st[i] in (1, 2)) or not (slope[i] >= -S.CFG["flat_pct"]):
                     continue
@@ -5767,7 +5847,7 @@ def collect_variant(frames, start, vol_rule, entry_rule, min_score_floor=50, pb_
                 if math.isnan(r_) or not (r_ * 0.93 <= c[i] < r_):
                     continue
                 trig = r_ * 1.005
-                cmode = entry_rule in ("close", "closevol")
+                cmode = entry_rule in ("close", "closevol", "rt")
                 if h[j] < trig or (not cmode and o[j] > r_ * (1 + S.CFG["breakout_chase_pct"] / 100)):
                     continue
                 if cmode:     # 금요일 종가가 돌파선 위로 마감한 걸 보고 다음 주 월요일 시가에 매수 (한국에서 사는 방식)
@@ -5775,6 +5855,29 @@ def collect_variant(frames, start, vol_rule, entry_rule, min_score_floor=50, pb_
                         continue
                     is12 = st[i] == 1 or (blen[i] >= 15 and upw[i] <= 8)
                     if (only12 and not is12) or (block_rebreak and (j - last_bk_stop) <= block_rebreak) or (min_base and not (blen[i] >= min_base)):
+                        continue
+                    if entry_rule == "rt":       # 되돌림 지정가: 돌파선 +3%, 3주 동안 · 손절은 돌파선×1.005×0.95
+                        L, kf = r_ * 1.03, None
+                        for k in range(j + 1, min(j + 4, len(f))):
+                            if lowv[k] <= L:
+                                kf = k
+                                break
+                        if kf is None:
+                            continue
+                        e = min(o[kf], L)
+                        s0 = widen(trig * (1 - pct / 100), e, i)
+                        if not (e > s0 > 0) or (e - s0) / e * 100 > BT["max_stop_pct"]:
+                            continue
+                        tr = _hold_from(f, kf, e, s0, o[kf] > L, vol_need, be, stop_mode, False, emerg, ma_exit, chand)
+                        last_entry = kf
+                        ent, ex, e, px, R, wk, why, s0 = tr
+                        rows.append(dict(ticker=t, sig_date=f.index[j], entry_date=ent, exit_date=ex, entry=e, exit=px, stop0=s0,
+                                         R=R, ret=(px / e - 1) * 100 - 2 * BT["cost_pct"], weeks=wk, why=why,
+                                         score=min(100.0, float(sc[i]) + (b12 if is12 else 0)),
+                                         signal="돌파", stage_label=f["stage_label"].iloc[i], dup=False, kind="B12" if is12 else "B2",
+                                         rebreak=False, gap_pct=(e / trig - 1) * 100))
+                        if why == "손절" and ex is not None:
+                            last_bk_stop = f.index.get_loc(ex)
                         continue
                     e = o[j + 1]
                     s0 = widen(e * (1 - pct / 100), e, i)
@@ -6996,6 +7099,11 @@ def main(argv=None, fetch=None, universe=None):
         lev[0].extend(pullback_vol_study(frames, cal, runs[ib], args.min_score, mp_i, fill_i, ms_i, capmap, buckets))
     except Exception as ex:
         print("  풀백 거래량 비교 실패:", ex)
+    try:
+        _kw_rt = dict(SK[sk_i], **base_kw)
+        lev[0].extend(rt_key_study(frames, cal, args.min_score, mp_i, fill_i, ms_i, capmap, lambda **kw: _sec_pen(collect_variant(frames, start, "base", kw.pop("entry_rule"), caps=capmap, **dict(_kw_rt, **kw)))))
+    except Exception as ex:
+        print("  돌파 방식 비교 실패:", ex)
     try:
         vol2_study(allsig, frames, capmap, buckets)
     except Exception as ex:
