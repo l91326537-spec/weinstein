@@ -9,7 +9,7 @@
 - `backtest.py`: 백테스트. 연구 함수마다 `main()` 끝부분에서 try/except로 호출.
 - `.github/workflows/main.yml`: 앱 데이터 업데이트 (평일 21:40 UTC + 토요일 03:17 UTC 백업, main에 push하면 즉시).
 - `.github/workflows/backtest.yml`: `backtest.py`가 main에 올라오면 자동 백테스트 (약 40~70분). 새 push가 오면 진행 중인 실행이 취소되니, 결과를 볼 때까지 backtest.py를 main에 다시 올리지 않기.
-- `docs/baskets.json`: 바구니(나만의 ETF) 26개와 기능 아이디어 목록. `build_site.build_baskets`가 같은 비중 지수를 계산해 `summary.json`의 `baskets`와 `data/t/B{번호}.json`에 씀. 앱에서 만든 바구니는 `app.js`의 `calcBasket`/`stageW`(screener.classify를 옮긴 것, 공개 데이터 194종목으로 단계·라벨 일치 확인)가 같은 방식으로 계산.
+- `docs/baskets.json`: 바구니(나만의 ETF) 27개와 기능 아이디어 목록. `build_site.build_baskets`가 같은 비중 지수를 계산해 `summary.json`의 `baskets`와 `data/t/B{번호}.json`에 씀. 앱에서 만든 바구니는 `app.js`의 `calcBasket`/`stageW`(screener.classify를 옮긴 것, 공개 데이터 194종목으로 단계·라벨 일치 확인)가 같은 방식으로 계산.
 - `extras.py`: 회사 소개(야후 영어 첫 문장)·실적 발표일·SEC 증자(S-3·S-1·424B)·내부자 Form 4. `build_site`가 호출해 `data/extra.json`에 씀. 지난번 배포한 extra.json을 공개 사이트에서 받아 이어 씀(시간 한도 8분, 못 본 종목은 다음 갱신). 대상: `docs/desc.json` 종목 + 바구니 + my_tickers + 60점+ 후보. 한국어 소개는 `docs/desc.json`(직접 작성: 보유·관심·바구니 + S&P500·나스닥100 약 600종목, 새 종목은 추가). 앱은 한국어가 있으면 한국어만, 없으면 영어 자동 소개(야후 → 안 되면 나스닥).
 - 앱 화면: `#perf` 내 성적 비교, 일지의 '기록 붙여넣기'(`parseRecords`). `#baskets`·`#basket/p{번호}`(미리 만든)·`#basket/c{id}`(내가 만든), `#check` 주간 점검표, 보유 경고(`holdWarnings`·`buyConflicts`). 관심 종목(돌파선 직접 지정)·내 바구니·현금·VOO 수량은 휴대폰 저장소(`store`)에.
 
