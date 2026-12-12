@@ -420,6 +420,26 @@ def supply_study(frames, cal, base_run, sig_s, sig_s0, ms0, mp, fill, msmall, ca
 
 
 INS_URL = "https://www.sec.gov/files/structureddata/data/form-345-data-sets/{y}q{q}_form345.zip"
+INS_PAGES = ("https://www.sec.gov/data-research/sec-markets-data/insider-transactions-data-sets", "https://www.sec.gov/dera/data/form-345")
+INS_URLS = (INS_URL, "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/{y}q{q}_form345.zip",
+            "https://www.sec.gov/files/dera/data/form-345/{y}q{q}_form345.zip")
+
+
+def _ins_links():
+    """SEC 안내 페이지에서 분기 zip 링크를 직접 읽음 (주소 형식이 바뀌어도 맞게)"""
+    import re, requests
+    links = {}
+    for pg in INS_PAGES:
+        try:
+            r = requests.get(pg, headers={"User-Agent": S.SEC_UA}, timeout=60)
+            for u in re.findall(r'href="([^"]*?(\d{4}q\d)_form345\.zip)"', r.text):
+                links[u[1]] = u[0] if u[0].startswith("http") else "https://www.sec.gov" + u[0]
+            print(f"  [내부자] 안내 페이지 {pg}: {r.status_code} · zip 링크 {len(links)}개" + (f" (예: {next(iter(links.values()))})" if links else ""))
+        except Exception as ex:
+            print("  [내부자] 안내 페이지 읽기 실패:", pg, ex)
+        if links:
+            break
+    return links
 
 
 def _ins_read(z, name, cols):
@@ -437,14 +457,22 @@ def load_insider(start_year=2006):
        결과: 공시 1건당 [ticker, fdate(공시일 = 시장이 아는 날), owner, officer(임원 여부), buy($), sell($)]"""
     import io, zipfile, requests
     out, bad = [], []
+    links, good = _ins_links(), None
     today = pd.Timestamp.today()
     for y in range(start_year, today.year + 1):
         for q in range(1, 5):
             if pd.Timestamp(y, 3 * q, 1) > today:
                 break
             try:
-                r = requests.get(INS_URL.format(y=y, q=q), headers={"User-Agent": S.SEC_UA}, timeout=120)
-                time.sleep(0.3)
+                cands = ([links[f"{y}q{q}"]] if f"{y}q{q}" in links else []) + ([good] if good else list(INS_URLS))
+                for u in cands:
+                    r = requests.get(u.format(y=y, q=q), headers={"User-Agent": S.SEC_UA}, timeout=120)
+                    time.sleep(0.3)
+                    if r.ok:
+                        if "{y}" in u and good is None:
+                            good = u
+                            print("  [내부자] 찾은 주소 형식:", u)
+                        break
                 if not r.ok:
                     bad.append(f"{y}q{q}:{r.status_code}"); continue
                 z = zipfile.ZipFile(io.BytesIO(r.content))
