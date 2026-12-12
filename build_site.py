@@ -15,7 +15,17 @@ import screener as S
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "docs", "data")
 TDIR = os.path.join(DATA, "t")
-EXTRA = ["SPY", "QQQ", "KRW=X", "^VIX", "HYG", "IEF"]
+EXTRA = ["SPY", "QQQ", "VOO", "KRW=X", "^VIX", "HYG", "IEF"]
+BASKETS = os.path.join(HERE, "docs", "baskets.json")
+
+
+def load_baskets():
+    try:
+        with open(BASKETS, encoding="utf-8") as fh:
+            return json.load(fh).get("baskets") or []
+    except Exception as e:
+        print("바구니 파일을 읽지 못함:", e)
+        return []
 
 
 def r2(x, d=2):
@@ -100,6 +110,7 @@ def stock_payload(r):
              stopPct=r2(r["stop_pct"], 1), rs=r2(r["rs"], 1), vr=r2(r["vr"], 1), brkVr=r2(r.get("brk_vr"), 1),
              volGrade=r["volGrade"], rsGrade=r["rsGrade"], breakdown=r["breakdown"], caps=r["caps"],
              sectorStage=r.get("sector_stage"), kind=r.get("kind") or "",
+             bkLine=r2(r["res"] if r.get("res") and r["close"] <= r["res"] else r.get("brk_level")),
              mvN=int(r.get("mv_n") or 0), mvOk=bool(r.get("minervini")), sqz=bool(r.get("squeeze")), tags=r.get("tags") or [])
     d.update(buy_plan(r))
     return d
@@ -177,12 +188,86 @@ def market_breadth(dfs, uni, sectors, weeks=52):
                 hist=[r2(x, 1) for x in pa.iloc[-weeks:].tolist()], warn=warn, n=int(n.iloc[-1]))
 
 
+def basket_frame(dfs, tickers):
+    """같은 비중 바구니 지수 (매주 같은 비중으로 다시 맞춤).
+       종목마다 지난주 종가 대비 이번 주 시·고·저·종 비율을 평균 → 지수 주봉. 거래량 = 종목 거래대금 합($)"""
+    R, V = {}, {}
+    for t in tickers:
+        df = dfs.get(t)
+        if df is None or len(df) < 40:
+            continue
+        pc = df["Close"].shift(1)
+        R[t] = pd.DataFrame({k: df[k] / pc for k in ("Open", "High", "Low", "Close")})
+        V[t] = df["Close"] * df["Volume"]
+    if not R:
+        return None, []
+    idx = sorted(set().union(*[r.index for r in R.values()]))
+    mean = {k: pd.concat([r[k].reindex(idx) for r in R.values()], axis=1).clip(0.3, 3).mean(axis=1, skipna=True) for k in ("Open", "High", "Low", "Close")}
+    c = mean["Close"].fillna(1.0)
+    c.iloc[0] = 1.0
+    close = 100 * c.cumprod()
+    prev = close.shift(1).fillna(100)
+    out = pd.DataFrame({"Open": prev * mean["Open"].fillna(1), "High": prev * mean["High"].fillna(1),
+                        "Low": prev * mean["Low"].fillna(1), "Close": close,
+                        "Volume": pd.concat([v.reindex(idx) for v in V.values()], axis=1).sum(axis=1)}, index=pd.DatetimeIndex(idx))
+    out["High"] = out[["High", "Open", "Close"]].max(axis=1)
+    out["Low"] = out[["Low", "Open", "Close"]].min(axis=1)
+    return out.iloc[1:], list(R)
+
+
+def ret(c, n):
+    c = c.dropna()
+    return (float(c.iloc[-1]) / float(c.iloc[-1 - n]) - 1) * 100 if len(c) > n else None
+
+
+def build_baskets(dfs, byt, bench, written):
+    """docs/baskets.json의 바구니마다 같은 비중 지수의 단계·30주선·이격·상대강도 + 바구니 안 종목 순위.
+       지수 주봉은 data/t/B<번호>.json (종목 파일과 같은 모양)"""
+    out = []
+    b_us = bench.get("us") if bench else None
+    for i, b in enumerate(load_baskets()):
+        df, got = basket_frame(dfs, b.get("tickers") or [])
+        if df is None or len(df) < 60:
+            continue
+        st = S.stage_of(df)
+        if not st:
+            continue
+        f = f"B{i + 1}"
+        rs, rs4 = S.mansfield(df["Close"], b_us) if b_us is not None else (None, None)
+        with open(os.path.join(TDIR, f + ".json"), "w", encoding="utf-8") as fh:
+            json.dump(dict(t=f, name=b["name"], basket=True, stage=st["stage"], label=st["stage_label"], close=r2(st["close"]),
+                           ma30=r2(st["ma30"]), ext=r2(st["ext"], 1), slope=r2(st["slope"], 1), w=series_payload(df, b_us)),
+                      fh, ensure_ascii=False, separators=(",", ":"))
+        written.add(f)
+        bc = df["Close"]
+        b13, b26 = ret(bc, 13), ret(bc, 26)
+        mem = []
+        for t in got:
+            c = dfs[t]["Close"]
+            r = byt.get(t)
+            if r is None:
+                s2 = S.stage_of(dfs[t])
+                r = dict(score=None, stage=s2["stage"] if s2 else None, ext=s2["ext"] if s2 else None, signal="", cap=None, name=t)
+            m13, m26 = ret(c, 13), ret(c, 26)
+            mem.append([t, r.get("score"), r.get("stage"), r2(r.get("ext"), 1), r2(m13, 1),
+                        r2(m13 - b13, 1) if m13 is not None and b13 is not None else None,
+                        r2(m26 - b26, 1) if m26 is not None and b26 is not None else None,
+                        r.get("signal") or "", r.get("cap") or "", str(r.get("name") or t)[:28]])
+        mem.sort(key=lambda m: -(m[5] if m[5] is not None else -999))
+        out.append(dict(i=i + 1, f=f, name=b["name"], tickers=b.get("tickers"), miss=[t for t in b.get("tickers") or [] if t not in got],
+                        stage=st["stage"], label=st["stage_label"], ext=r2(st["ext"], 1), slope=r2(st["slope"], 1),
+                        rs=r2(rs, 1), rs4=r2(rs4, 1), r4=r2(ret(bc, 4), 1), r13=r2(b13, 1), r26=r2(b26, 1),
+                        wa=int(st.get("weeks_above") or 0), mem=mem))
+    return out
+
+
 def mcint(x):
     return int(x) if x is not None and not pd.isna(x) else None
 
 
 def main(fetch=None, universe=None):
-    R = S.compute(fetch=fetch or S.fetch_weekly, universe=universe, extra=EXTRA)
+    bt = sorted({t for b in load_baskets() for t in b.get("tickers") or []})
+    R = S.compute(fetch=fetch or S.fetch_weekly, universe=universe, extra=EXTRA + bt)
     dfs, rows, uni, bench = R["dfs"], R["rows"], R["uni"], R["bench"]
     got = sum(1 for t in uni if t in dfs)
     if "^GSPC" not in dfs or got < len(uni) * 0.5:
@@ -199,7 +284,7 @@ def main(fetch=None, universe=None):
         b = bench.get(info.get("bench", "us")) if bench else None
         if (t.startswith("^") and t not in S.MARKET) or "=" in t:
             continue
-        if t in uni and t not in byt and not info.get("mine"):
+        if t in uni and t not in byt and not info.get("mine") and t not in bt:
             continue          # 거래대금·가격 기준에서 걸러진 종목은 앱 데이터에서 뺌
         mc = info.get("mcap")
         mc = int(mc) if mc is not None and not pd.isna(mc) else None
@@ -221,10 +306,6 @@ def main(fetch=None, universe=None):
                           sc=payload.get("score"), st=payload.get("stage"), sg=payload.get("signal") or "",
                           c=r2(c.iloc[-1]), w1=r2((c.iloc[-1] / c.iloc[-2] - 1) * 100, 1) if len(c) > 1 else None,
                           k="etf" if t in names else "stock"))
-    # 오래된 종목 파일 정리
-    for fn in os.listdir(TDIR):
-        if fn.endswith(".json") and fn[:-5] not in written:
-            os.remove(os.path.join(TDIR, fn))
     # 요약
     mk = {t: (dict(name=S.MARKET[t], stage=v["stage"], label=v["stage_label"], ext=r2(v["ext"], 1),
                    slope=r2(v["slope"], 1), close=r2(v["close"])) if v else None) for t, v in R["mk"].items()}
@@ -247,14 +328,23 @@ def main(fetch=None, universe=None):
         d.update(t=r["ticker"], f=safe(r["ticker"]), n=str(r["name"]), s=r.get("sector_ko"), cap=r.get("cap"), mc=mcint(r.get("mcap")), mine=r.get("mine"))
         cands.append(d)
     breadth = market_breadth(dfs, uni, R["sectors"])
+    try:
+        baskets = build_baskets(dfs, byt, bench, written)
+    except Exception as e:                 # 바구니 계산이 실패해도 앱 데이터는 그대로 만듦
+        print("바구니 계산 실패:", e)
+        baskets = []
     fx = r2(dfs["KRW=X"]["Close"].iloc[-1], 1) if "KRW=X" in dfs else None
     summary = dict(fx=fx, updated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), day=R["day"],
                    weekComplete=week_complete(), lastBar=str(dfs["^GSPC"].index[-1].date()) if "^GSPC" in dfs else None,
-                   market=mk, worst=R["worst"], breadth=breadth, sectors=secs, candidates=cands,
+                   market=mk, worst=R["worst"], breadth=breadth, sectors=secs, candidates=cands, baskets=baskets,
                    exitSig={t: index_exit(dfs[t]) for t in ("QQQ", "SPY") if t in dfs},
                    fear=fear_gauge(dfs),
                    index=sorted(index, key=lambda x: x["t"]),
                    counts=dict(total=len(rows), universe=len(uni), **{c: sum(1 for r in rows if r.get("cap") == c) for c in ("대형", "중형", "소형")}))
+    # 오래된 종목 파일 정리 (바구니 파일까지 쓴 뒤)
+    for fn in os.listdir(TDIR):
+        if fn.endswith(".json") and fn[:-5] not in written:
+            os.remove(os.path.join(TDIR, fn))
     with open(os.path.join(DATA, "summary.json"), "w", encoding="utf-8") as fh:
         json.dump(summary, fh, ensure_ascii=False, separators=(",", ":"))
     print(f"앱 데이터 완료: 종목 파일 {len(written)}개 · 후보 {len(cands)}개")

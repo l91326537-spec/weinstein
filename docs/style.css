@@ -124,3 +124,4 @@ th{font-size:11px;color:var(--muted)}td.l,th.l{text-align:left}
 .glist b{font-size:13px}
 .glist span{font-size:13px;color:var(--muted);line-height:1.5}
 .guide:not([open]){gap:0}
+.item.wrapn .n{white-space:normal}

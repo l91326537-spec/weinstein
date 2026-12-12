@@ -31,12 +31,12 @@ function grade9(label, g) {
 /* ---------- 저장 (이 기기에만) ---------- */
 const STORE_KEY = "stage_app_v1";
 const store = (() => {
-  let d = { settings: { account: 10000000, riskPct: 1, maxPos: 6 }, holdings: [], trades: [] };
+  let d = { settings: { account: 10000000, riskPct: 1, maxPos: 6 }, holdings: [], trades: [], baskets: [], watch: [] };
   try { const raw = localStorage.getItem(STORE_KEY); if (raw) d = Object.assign(d, JSON.parse(raw)); } catch (e) { }
   return {
     get: () => d,
     save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(d)); return true; } catch (e) { toast("저장하지 못했습니다. 백업을 받아 두세요."); return false; } },
-    replace(n) { d = Object.assign({ settings: {}, holdings: [], trades: [] }, n); this.save(); }
+    replace(n) { d = Object.assign({ settings: {}, holdings: [], trades: [], baskets: [], watch: [] }, n); this.save(); }
   };
 })();
 
@@ -324,6 +324,8 @@ async function viewHome(v) {
   const secs = SUM.sectors;
   v.innerHTML = `
   <a class="card item" href="#orders" style="text-decoration:none"><span class="pill st2">주문</span><span style="min-width:0"><b>이번 주 주문</b><div class="n">${(() => { const a = watchAge(store.get().settings); return a != null && a >= WATCH_DAYS - 5 ? `<b style="color:var(--s4)">자동감시주문 만료 임박 (${a}일 전 설정)</b>` : "매수·매도·손절 주문, 키움 자동감시 설정값 · 보내기/복사"; })()}</div></span><span class="r">›</span></a>
+  <a class="card item" href="#check" style="text-decoration:none"><span class="pill st2">점검</span><span style="min-width:0"><b>주간 점검표</b><div class="n">보유 종목 손절선 거리 · 월요일 시가 매수 대상 · 보유 경고</div></span><span class="r">›</span></a>
+  <a class="card item" href="#baskets" style="text-decoration:none"><span class="pill st1">바구니</span><span style="min-width:0"><b>바구니 (나만의 ETF)</b><div class="n">${(() => { const g = (SUM.baskets || []).filter(bStrong); return g.length ? `★ 2단계 초기 + RS 플러스: ${g.slice(0, 3).map(b => esc(b.name)).join(" · ")}${g.length > 3 ? ` 외 ${g.length - 3}` : ""}` : "같은 비중 지수의 단계·30주선·상대강도, 바구니 안 종목 순위"; })()}</div></span><span class="r">›</span></a>
   <a class="card item" href="#guide" style="text-decoration:none"><span class="pill st1">정리</span><span style="min-width:0"><b>원칙·백테스트 정리</b><div class="n">4단계, 매수·매도 원칙, 백테스트로 확인한 것</div></span><span class="r">›</span></a>
   <section class="card"><h3>시장</h3>${mrow}
     ${worst === 4 ? `<div class="warn">시장 4단계: 와인스테인 원칙상 신규 매수 보류</div>` : worst === 3 ? `<div class="warn">시장 3단계: 매수 규모 축소, 손절 좁히기</div>` : ""}
@@ -352,7 +354,10 @@ async function renderAlerts() {
   for (const h of H) { try { const td = await loadT(h.t); const st = holdStatus(td, h); if (st.st.t !== "정상") out.push(`<a class="item" href="#hold"><span class="pill ${st.st.c}">${esc(st.st.t)}</span><span><b class="mono">${esc(h.t)}</b> <span class="muted" style="font-size:12px">손절 ${fmt(st.stop)} · 현재 ${fmt(st.close)}</span></span><span></span></a>`); } catch (e) { } }
   if (!document.body.contains(el)) return;
   el.hidden = false;
-  el.innerHTML = `<h2>보유 종목 점검</h2>${out.length ? `<div class="list">${out.join("")}</div>` : `<div class="ok">보유 ${H.length}종목 모두 정상</div>`}`;
+  const HW = await holdWarnings();
+  if (!document.body.contains(el)) return;
+  el.innerHTML = `<h2>보유 종목 점검</h2>${out.length ? `<div class="list">${out.join("")}</div>` : `<div class="ok">보유 ${H.length}종목 모두 정상</div>`}
+    ${HW.out.map(x => `<a class="warn" href="#check" style="display:block;text-decoration:none">${esc(x)}</a>`).join("")}`;
 }
 function planLines(c) {
   const out = [];
@@ -442,6 +447,11 @@ async function viewStock(v, t) {
     <div><div class="chartinfo"></div><div class="chartbox" id="chart"></div></div>
     <p class="note"><span style="color:var(--ma)">━</span> 30주선 · 회색 막대 거래량 · 차트를 누르거나 끌면 그 주 값이 위에 나와요 · 두 손가락으로 벌리면 확대, 옆으로 끌면 이동 (PC는 마우스 휠)</p>
   </section>
+  ${(() => { const bs = basketsOf(td.t), wt = watchList().find(x => x.t === td.t);
+    return `<section class="card"><div class="row between"><h3>바구니 · 관심</h3><button class="btn sm" id="watchBtn">${wt ? "관심 고치기" : "관심 추가"}</button></div>
+      ${bs.length ? `<div class="row" style="gap:6px">${bs.map(b => `<a class="pill st1" style="text-decoration:none" href="${b.href}">${esc(b.name)}</a>`).join("")}</div>` : `<p class="note">이 종목이 들어 있는 바구니가 없어요. <a href="#baskets">바구니</a>에서 직접 만들 수 있어요.</p>`}
+      ${wt ? `<p class="note">관심 종목 · 돌파선 ${fmt(wt.line ?? lineOf(td))}${wt.note ? " · " + esc(wt.note) : ""} → 금요일 종가가 이 위면 주간 점검표에 매수 대상으로 떠요.</p>` : ""}
+      <div id="conf"></div></section>`; })()}
   ${secMembers(t)}
   ${td.score != null ? `<section class="card"><h3>매수 계획</h3>
     <div class="kv">
@@ -481,6 +491,8 @@ async function viewStock(v, t) {
   v.querySelectorAll("[data-wk]").forEach(b => b.onclick = () => { chartWeeks = +b.dataset.wk; view.n = chartWeeks; view.end = null; draw(); });
   window.onresize = () => { if (document.body.contains(box)) draw(); };
   const bb = $("#buyBtn", v); if (bb) bb.onclick = () => buySheet(td, qty, viol);
+  $("#watchBtn", v).onclick = () => watchSheet(td.t, lineOf(td));
+  if (!held && td.score != null && !INDEX_T.has(td.t)) portfolioMix().then(M => { const c = buyConflicts(td.t, td.sector, M), el = $("#conf", v); if (el && c.length && document.body.contains(el)) el.innerHTML = `<div class="warn">보유 규칙: ${c.map(esc).join(" · ")}</div>`; });
 }
 
 /* ---------- 시트(입력창) ---------- */
@@ -574,7 +586,7 @@ async function viewHold(v) {
         <button class="btn primary" type="submit">추가하고 평가</button>
       </form><p class="note">손절가는 그 종목의 지금 신호로 자동으로 정해져요(돌파 -5%, 풀백 = 3주 저점·30주선 아래, 그 외 매수가 -5%). 카드의 '수정'에서 바꿀 수 있어요.</p></section>
     <section class="card" id="pf"${H.length ? "" : " hidden"}><h3>포트폴리오 평가</h3><div class="muted">계산 중…</div></section>
-    ${H.length > d.settings.maxPos ? `<div class="warn">보유 ${H.length}종목 · 설정한 최대 ${d.settings.maxPos}종목을 넘었어요</div>` : ""}
+    <section class="card" id="hw"><h2>보유 경고</h2><div class="muted">계산 중…</div></section>
     <div class="list" id="hl">${H.length ? H.map(h => `<div class="card" data-id="${h.id}"><div class="muted">${esc(h.t)} 계산 중…</div></div>`).join("") : `<div class="empty">보유 종목이 없습니다.<br>종목 화면에서 '매수 기록'을 누르면 여기서 손절선을 관리해요.</div>`}</div>`;
   for (const h of H) {
     const el = v.querySelector(`[data-id="${h.id}"]`);
@@ -597,6 +609,7 @@ async function viewHold(v) {
     } catch (e) { el.innerHTML = `<b class="mono">${esc(h.t)}</b><p class="note">이 종목 데이터가 없습니다. 저장소의 my_tickers.txt에 추가하면 다음 갱신부터 계산돼요.</p>`; }
   }
   bindQuickAdd(v);
+  holdWarnings().then(x => { const el = $("#hw", v); if (el && document.body.contains(el)) el.innerHTML = warnCard(x) + `<div class="btns"><a class="btn sm" href="#check">주간 점검표</a></div>`; });
   if (H.length) renderPortfolio(v, H, d.settings);
 }
 
@@ -782,7 +795,10 @@ function viewSettings(v) {
     <label>계좌 금액 (원)<input id="g_acc" type="number" inputmode="numeric" value="${esc(s.account)}"></label>
     <div class="grid2"><label>한 번 손절 시 계좌 손실<select id="g_risk">${[0.5, 1, 1.5, 2].map(x => `<option value="${x}" ${+s.riskPct === x ? "selected" : ""}>${x}%</option>`).join("")}</select></label>
     <label>최대 보유 종목<input id="g_max" type="number" min="1" max="20" value="${esc(s.maxPos)}"></label></div>
-    <label>QQQ 보유 수량 (남는 돈을 채우는 용도)<input id="g_qqq" type="number" inputmode="numeric" min="0" value="${esc(s.qqqShares || 0)}"></label>
+    <div class="grid2"><label>QQQ 보유 수량<input id="g_qqq" type="number" inputmode="numeric" min="0" value="${esc(s.qqqShares || 0)}"></label>
+    <label>VOO 보유 수량<input id="g_voo" type="number" inputmode="numeric" min="0" value="${esc(s.vooShares || 0)}"></label></div>
+    <label>현금 (원 · 달러 예수금은 원으로 바꿔서)<input id="g_cash" type="number" inputmode="numeric" min="0" value="${esc(s.cash ?? "")}" placeholder="비우면 현금 비중 점검 안 함"></label>
+    <p class="note">현금·QQQ·VOO를 넣으면 보유 경고에서 현금 20% 유지·지수 50% 이상을 점검해요.</p>
     <button class="btn primary" type="submit">저장</button></form></section>
   <section class="card"><h3>백업</h3>
     <p class="note">보유 종목과 매매일지는 이 휴대폰 브라우저에만 저장돼요. 앱을 지우거나 브라우저 데이터를 지우면 사라지니 가끔 백업 파일을 받아 두세요.</p>
@@ -798,7 +814,7 @@ function viewSettings(v) {
     if (r.ok) { const lm = r.headers.get("last-modified"); el.textContent = "최근 결과" + (lm ? " · " + new Date(lm).toLocaleDateString("ko-KR") : ""); $("#btlink", v).hidden = false; }
     else el.textContent = "아직 백테스트 결과가 없어요.";
   }).catch(() => { const el = $("#btinfo", v); if (el) el.textContent = "결과를 확인하지 못했어요."; });
-  $("#setf", v).onsubmit = e => { e.preventDefault(); const d = store.get(); d.settings = { ...d.settings, account: +$("#g_acc", v).value || 0, riskPct: +$("#g_risk", v).value, maxPos: +$("#g_max", v).value || 6, qqqShares: +$("#g_qqq", v).value || 0 }; store.save(); toast("저장했어요"); };
+  $("#setf", v).onsubmit = e => { e.preventDefault(); const d = store.get(); d.settings = { ...d.settings, account: +$("#g_acc", v).value || 0, riskPct: +$("#g_risk", v).value, maxPos: +$("#g_max", v).value || 6, qqqShares: +$("#g_qqq", v).value || 0, vooShares: +$("#g_voo", v).value || 0, cash: $("#g_cash", v).value === "" ? null : +$("#g_cash", v).value }; store.save(); toast("저장했어요"); };
   $("#exp", v).onclick = () => { const blob = new Blob([JSON.stringify(store.get(), null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `stage-backup-${today()}.json`; document.body.appendChild(a); a.click(); a.remove(); };
   $("#imp", v).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.holdings) || !Array.isArray(d.trades)) throw 0; store.replace(d); toast(`불러왔어요 · 보유 ${d.holdings.length} · 거래 ${d.trades.length}`); } catch (_) { toast("백업 파일 형식이 아니에요"); } };
 }
@@ -941,17 +957,404 @@ async function viewOrders(v) {
   };
 }
 
+/* ---------- 바구니 (나만의 ETF) ---------- */
+/* 미리 만든 바구니(docs/baskets.json)는 build_site.build_baskets가 계산, 앱에서 만든 바구니는 같은 방식으로 이 앱이 계산.
+   같은 비중 지수: 매주 종목마다 지난주 종가 대비 시·고·저·종 비율을 평균 (매주 같은 비중으로 다시 맞춤) */
+const FLAT = 0.8;
+const sma = (a, n) => a.map((_, i) => { if (i < n - 1) return null; let s = 0; for (let k = i - n + 1; k <= i; k++) { if (a[k] == null) return null; s += a[k]; } return s / n; });
+/* screener.classify를 옮긴 것: 주봉 배열의 마지막 주 단계 */
+function stageW(w) {
+  const n = w.length, i = n - 1, c = w.map(r => r[W.c]), h = w.map(r => r[W.h]), ma = sma(c, 30);
+  if (n < 41 || ma[i] == null || ma[i - 10] == null) return null;
+  const slope = (ma[i] / ma[i - 10] - 1) * 100, prior = ma[i - 26] != null ? (ma[i] / ma[i - 26] - 1) * 100 : 0;
+  const peak = Math.max(...ma.slice(Math.max(0, i - 99), i + 1).filter(x => x != null));
+  const above = c.map((x, k) => ma[k] != null && x > ma[k]);
+  let crosses = 0; for (let k = i - 14; k <= i; k++) crosses += Math.abs(above[k] - above[k - 1]);
+  const res = k => k >= 26 ? Math.max(...h.slice(k - 26, k)) : null;
+  const brk = k => { const r = res(k); return r != null && c[k] > r && c[k - 1] <= r; };
+  const brkWeek = [1, 2, 3].find(k => brk(i - k + 1)) || null;
+  let wa = 0; for (let k = i; k >= 0 && above[k]; k--) wa++;
+  const slopeAt = k => ma[k] != null && ma[k - 10] != null ? (ma[k] / ma[k - 10] - 1) * 100 : null;
+  let upW = 0; for (let k = i; k >= 10 && slopeAt(k) > FLAT; k--) upW++;
+  const m52 = ma.slice(Math.max(0, i - 51), i + 1).filter(x => x != null);
+  const rise52 = m52.length >= 20 ? (ma[i] / Math.min(...m52) - 1) * 100 : null;
+  const up13 = ma[i - 13] != null ? (ma[i] / ma[i - 13] - 1) * 100 : null;
+  const ab = above[i], ext = (c[i] / ma[i] - 1) * 100, nearBelow = !ab && c[i] >= ma[i] * 0.97, bottom = ma[i] < peak * 0.85 || prior < -3;
+  let st;
+  if (crosses >= 3 && Math.abs(slope) < 2 * FLAT) st = bottom ? 1 : 3;
+  else if (slope > FLAT && (ab || nearBelow)) st = 2;
+  else if (slope < -FLAT && !ab) st = 4;
+  else st = bottom ? 1 : 3;
+  let label = st + "단계";
+  const late = upW >= 40 || (rise52 != null && rise52 >= 60), r_ = res(i);
+  if (st === 1 && brkWeek && ab && slope >= -FLAT) { st = 2; label = "1단계→2단계 돌파"; }
+  else if (st === 1 && r_ != null && c[i] >= r_ * 0.95) label = "1단계 후반 (저항 근접)";
+  else if (st === 2 && ext >= 20) label = "2단계 (과열)";
+  else if (st === 2 && late) label = "2단계 후반";
+  else if (st === 2 && up13 != null && up13 < 1 && !brkWeek) label = "2단계? (30주선 평평)";
+  else if (st === 2 && brkWeek) label = "2단계 돌파";
+  else if (st === 2 && !ab) label = "2단계 (30주선 시험)";
+  else if (st === 2 && Math.min(wa, 30) <= 12) label = "2단계 초기";
+  else if (st === 3 && ab) label = "3단계 가능성 (30주선 평평)";
+  return { stage: st, label, ext, slope, ma30: ma[i], close: c[i], wa: Math.min(wa, 30) };
+}
+/* 맨스필드 RS: (종목÷S&P500) ÷ 그 52주 평균 - 1 */
+function mansfieldW(w, bw) {
+  const bm = new Map(bw.map(r => [r[W.d], r[W.c]])), bd = bw.map(r => r[W.d]);
+  let j = -1;
+  const rs = w.map(r => { while (j + 1 < bd.length && bd[j + 1] <= r[W.d]) j++; const b = j >= 0 ? bm.get(bd[j]) : null; return b ? r[W.c] / b : null; });
+  const m = sma(rs, 52);
+  return rs.map((x, i) => x != null && m[i] ? (x / m[i] - 1) * 100 : null);
+}
+function basketW(tds) {
+  const dates = [...new Set(tds.flatMap(td => td.w.map(r => r[W.d])))].sort();
+  const maps = tds.map(td => { const m = new Map(); td.w.forEach((r, k) => { const p = k > 0 ? td.w[k - 1][W.c] : null; if (p > 0) m.set(r[W.d], [r[W.o] / p, r[W.h] / p, r[W.l] / p, r[W.c] / p, r[W.c] * r[W.v]]); }); return m; });
+  const out = []; let prev = 100;
+  dates.forEach((d, j) => {
+    const xs = maps.map(m => m.get(d)).filter(Boolean);
+    const avg = k => xs.length ? xs.reduce((a, x) => a + Math.min(3, Math.max(0.3, x[k] || 1)), 0) / xs.length : 1;
+    const c = j ? prev * avg(3) : 100, o = j ? prev * avg(0) : 100;
+    if (j) out.push([d, o, Math.max(prev * avg(1), o, c), Math.min(prev * avg(2), o, c), c, xs.reduce((a, x) => a + (x[4] || 0), 0), null, null]);
+    prev = c;
+  });
+  const ma = sma(out.map(r => r[W.c]), 30);
+  out.forEach((r, i) => r[W.ma] = ma[i]);
+  return out;
+}
+const retW = (w, n) => w.length > n ? (w[w.length - 1][W.c] / w[w.length - 1 - n][W.c] - 1) * 100 : null;
+const r1 = x => x == null || isNaN(x) ? null : Math.round(x * 10) / 10;
+/* 앱에서 만든 바구니 계산 (서버 바구니와 같은 모양으로) */
+const bcache = {};
+async function calcBasket(b) {
+  const key = b.id + ":" + b.tickers.join(",") + ":" + (SUM?.updated || "");
+  if (bcache[key]) return bcache[key];
+  const tds = [], miss = [];
+  for (const t of b.tickers) { try { tds.push(await loadT(t)); } catch (e) { miss.push(t); } }
+  if (!tds.length) return null;
+  const w = basketW(tds);
+  let bench = null; try { bench = await loadT("^GSPC"); } catch (e) { }
+  if (bench) { const rs = mansfieldW(w, bench.w); w.forEach((r, i) => r[W.rs] = rs[i] == null ? null : r1(rs[i])); }
+  const st = stageW(w), n = w.length;
+  const b13 = retW(w, 13), b26 = retW(w, 26);
+  const mem = tds.map(td => { const m13 = retW(td.w, 13), m26 = retW(td.w, 26), ix = SUM.index.find(x => x.t === td.t) || {};
+    return [td.t, td.score ?? null, td.stage ?? null, r1(td.ext), r1(m13), m13 != null && b13 != null ? r1(m13 - b13) : null, m26 != null && b26 != null ? r1(m26 - b26) : null, td.signal || "", td.cap || ix.cap || "", td.name || td.t]; })
+    .sort((a, b) => (b[5] ?? -999) - (a[5] ?? -999));
+  return bcache[key] = { custom: true, id: b.id, name: b.name, tickers: b.tickers, miss, w, t: b.name,
+    stage: st?.stage ?? null, label: st?.label || "데이터 부족", ext: r1(st?.ext), slope: r1(st?.slope), wa: st?.wa ?? 0,
+    rs: n ? w[n - 1][W.rs] : null, rs4: n > 4 ? w[n - 5][W.rs] : null, r4: r1(retW(w, 4)), r13: r1(b13), r26: r1(b26), mem };
+}
+const myBaskets = () => store.get().baskets || [];
+/* 이 종목이 들어 있는 바구니 (미리 만든 것 + 내가 만든 것) */
+function basketsOf(t) {
+  return [...(SUM?.baskets || []).map(b => ({ name: b.name, href: `#basket/p${b.i}`, tk: b.tickers || b.mem.map(m => m[0]) })),
+    ...myBaskets().map(b => ({ name: b.name, href: `#basket/c${b.id}`, tk: b.tickers }))].filter(b => b.tk.includes(t));
+}
+/* '2단계 초기 + 상대강도 플러스' = 제2의 보안주 후보 */
+const bStrong = b => b.stage === 2 && (b.rs ?? -1) > 0 && !/후반|과열/.test(b.label || "") && (b.wa <= 12 || /초기|돌파/.test(b.label || ""));
+const bOrder = b => ({ 2: 0, 1: 1, 3: 2, 4: 3 }[b.stage] ?? 4);
+function basketItem(b, href) {
+  const lead = (b.mem || []).slice(0, 2).map(m => m[0]).join(" · ");
+  const better = b.rs != null && b.rs4 != null && b.rs > b.rs4;
+  return `<a class="item" href="${href}">${pill(b.stage, b.label)}
+    <span style="min-width:0"><b>${esc(b.name)}</b>${bStrong(b) ? ` <span class="pill st2">★ 2단계 초기 + RS</span>` : ""}
+      <div class="n">${(b.mem || []).length}종목 · 30주선 ${pct(b.ext)} · 13주 ${pct(b.r13)}${lead ? " · 선두 " + esc(lead) : ""}</div></span>
+    <span class="r"><span class="muted" style="font-size:11px">RS${better ? " ↑" : ""}</span><b class="${(b.rs ?? 0) >= 0 ? "pos" : "neg"}">${fmt(b.rs, 1)}</b></span></a>`;
+}
+async function viewBaskets(v) {
+  const P = (SUM.baskets || []).slice().sort((a, b) => bOrder(a) - bOrder(b) || (b.rs ?? -99) - (a.rs ?? -99));
+  const mine = myBaskets();
+  v.innerHTML = `<h1>바구니 (나만의 ETF)</h1>
+    <p class="note">비슷한 종목을 같은 비중으로 묶어 지수처럼 본 거예요. 바구니도 종목처럼 단계·30주선·상대강도(RS)를 봐요. 바구니가 2단계 초기이고 RS가 플러스면, 그 안에서 바구니보다 강한 선두 종목을 찾아보세요.</p>
+    <section class="card"><div class="row between"><h2>내가 만든 바구니</h2><button class="btn sm primary" id="bnew">새로 만들기</button></div>
+      <div class="list" id="mylist">${mine.length ? mine.map(b => `<div class="item" data-cb="${esc(b.id)}"><span></span><span class="muted">${esc(b.name)} 계산 중…</span><span></span></div>`).join("") : `<p class="note">아직 없어요. '새로 만들기'로 티커를 넣거나, 아래 바구니를 열어 '복사해서 고치기'를 누르세요.</p>`}</div></section>
+    <section class="card"><div class="row between"><h2>바구니 순위</h2><span class="tag good">★ ${P.filter(bStrong).length}개</span></div>
+      <p class="note">단계 순(2→1→3→4), 같은 단계는 상대강도 순 · RS 옆 ↑는 4주 전보다 좋아짐</p>
+      ${P.length ? `<div class="list">${P.map(b => basketItem(b, `#basket/p${b.i}`)).join("")}</div>` : `<div class="empty">아직 바구니 데이터가 없어요. 다음 데이터 갱신 뒤에 보여요.</div>`}</section>`;
+  $("#bnew", v).onclick = () => basketSheet();
+  for (const b of mine) {
+    const el = v.querySelector(`[data-cb="${CSS.escape(b.id)}"]`);
+    const B = await calcBasket(b);
+    if (!el || !document.body.contains(el)) return;
+    el.outerHTML = B ? basketItem(B, `#basket/c${b.id}`) : `<div class="item"><span></span><span>${esc(b.name)} · 데이터가 있는 종목이 없어요</span><span></span></div>`;
+  }
+}
+async function findBasket(key) {
+  if (!key) return null;
+  if (key[0] === "p") { const b = (SUM.baskets || []).find(x => "p" + x.i === key); if (!b) return null; const td = await loadT(b.f); return { ...b, w: td.w, t: b.name }; }
+  const c = myBaskets().find(x => "c" + x.id === key);
+  return c ? calcBasket(c) : null;
+}
+async function viewBasket(v, key) {
+  v.innerHTML = `<div class="empty">바구니 계산 중…</div>`;
+  let B = null; try { B = await findBasket(key); } catch (e) { }
+  if (!B) { v.innerHTML = `<div class="empty">바구니를 찾지 못했어요. <a href="#baskets">바구니 목록</a></div>`; return; }
+  const held = new Set(store.get().holdings.map(h => h.t));
+  const mem = B.mem || [], n = mem.length;
+  const row = (m, i) => { const [t, sc, st, ext, r13, rel, rel26, sg, cap] = m;
+    return `<tr><td class="l"><a href="#stock/${encodeURIComponent(t)}" class="mono" style="font-weight:800">${esc(t)}</a>${held.has(t) ? ` <span class="pill st2">보유</span>` : ""}${cap === "소형" ? ` <b class="capt">소형</b>` : ""}${sg ? ` <span class="pill st2">${esc(sg)}</span>` : ""}${n >= 4 && i < 2 && (rel ?? 0) > 0 ? ` <span class="tag good">끌고 감</span>` : n >= 4 && i >= n - 2 && (rel ?? 0) < 0 ? ` <span class="tag">처짐</span>` : ""}</td>
+      <td><b>${sgn(rel)}</b></td><td>${sgn(r13)}</td><td>${sc ?? "–"}</td><td>${st ? pill(st) : "–"}</td><td>${pct(ext)}</td><td>${sgn(rel26)}</td></tr>`; };
+  v.innerHTML = `<div class="row between"><a class="btn sm" href="#baskets">‹ 바구니</a>${B.custom ? `<span class="btns"><button class="btn sm" id="bedit">고치기</button><button class="btn sm danger" id="bdel">삭제</button></span>` : `<button class="btn sm" id="bcopy">복사해서 고치기</button>`}</div>
+  <section class="card">
+    <div class="row between" style="align-items:flex-start"><div style="min-width:0"><h1>${esc(B.name)}</h1><div class="muted" style="font-size:13px">${n}종목 같은 비중${B.custom ? " · 내가 만든 바구니" : ""}</div>
+      <div class="row" style="margin-top:6px">${pill(B.stage, B.label)}${bStrong(B) ? `<span class="pill st2">★ 2단계 초기 + RS 플러스</span>` : ""}</div></div></div>
+    <div class="kv">
+      <div><span>30주선 이격</span><b>${pct(B.ext)}</b></div>
+      <div><span>30주선 기울기</span><b>${pct(B.slope)}</b><small>10주 변화</small></div>
+      <div><span>상대강도 RS</span><b class="${(B.rs ?? 0) >= 0 ? "pos" : "neg"}">${fmt(B.rs, 1)}</b><small>4주 전 ${fmt(B.rs4, 1)}</small></div>
+      <div><span>4주</span><b>${sgn(B.r4)}</b></div><div><span>13주</span><b>${sgn(B.r13)}</b></div><div><span>26주</span><b>${sgn(B.r26)}</b></div>
+    </div>
+    <div class="seg" role="group">${[[52, "1년"], [104, "2년"], [156, "3년"]].map(([k, l]) => `<button data-wk="${k}" aria-pressed="${k === chartWeeks}">${l}</button>`).join("")}</div>
+    <div><div class="chartinfo"></div><div class="chartbox" id="chart"></div></div>
+    <p class="note"><span style="color:var(--ma)">━</span> 30주선 · 회색 막대는 종목 거래대금 합($) · 시작 100 · RS는 S&P500 대비</p>
+  </section>
+  <section class="card"><h3>바구니 안 종목 순위</h3>
+    <p class="note">'바구니 대비'는 최근 13주 수익률에서 바구니 13주 수익률을 뺀 값(%p)이에요. 플러스면 바구니를 끌고 가는 종목, 마이너스면 처지는 종목. 살 때는 바구니보다 강한 종목 + 80점 이상.</p>
+    <div class="tw"><table><thead><tr><th class="l">종목</th><th>바구니 대비</th><th>13주</th><th>점수</th><th>단계</th><th>이격</th><th>26주 대비</th></tr></thead>
+    <tbody>${mem.map(row).join("")}</tbody></table></div>
+    ${B.miss?.length ? `<p class="note">데이터가 없어 빠진 종목: ${B.miss.map(esc).join(", ")}</p>` : ""}
+  </section>`;
+  const box = $("#chart", v), td = { t: B.name, w: B.w }, view = { n: chartWeeks, end: null };
+  const draw = () => { drawChart(box, td, view); v.querySelectorAll("[data-wk]").forEach(x => x.setAttribute("aria-pressed", view.end == null && Math.round(view.n) === +x.dataset.wk)); };
+  draw(); bindChartZoom(box, td, view, draw);
+  v.querySelectorAll("[data-wk]").forEach(b => b.onclick = () => { chartWeeks = +b.dataset.wk; view.n = chartWeeks; view.end = null; draw(); });
+  window.onresize = () => { if (document.body.contains(box)) draw(); };
+  const cb = $("#bcopy", v); if (cb) cb.onclick = () => basketSheet({ name: B.name + " (내 것)", tickers: B.tickers || mem.map(m => m[0]) }, true);
+  const eb = $("#bedit", v); if (eb) eb.onclick = () => basketSheet(myBaskets().find(x => x.id === B.id));
+  const db = $("#bdel", v); if (db) db.onclick = () => confirmSheet(`'${B.name}' 바구니를 삭제할까요?`, () => { const d = store.get(); d.baskets = myBaskets().filter(x => x.id !== B.id); store.save(); go("#baskets"); });
+}
+function basketSheet(b, copy) {
+  const edit = b && !copy ? b : null;
+  openSheet(`<h2>${edit ? "바구니 고치기" : "새 바구니"}</h2>
+    <form class="form" id="bf2">
+      <label>이름<input id="b_name" required maxlength="30" value="${esc(b?.name || "")}" placeholder="예: 내 AI 반도체"></label>
+      <label>티커 (띄어쓰기나 쉼표로 구분, 2~20개)<textarea id="b_tk" rows="3" style="border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;font-size:16px;color:var(--fg);font-family:var(--mono);text-transform:uppercase">${esc((b?.tickers || []).join(" "))}</textarea></label>
+      <p class="note" id="b_err" style="color:var(--s4)"></p>
+      <div class="btns"><button class="btn primary" type="submit">저장</button><button class="btn" type="button" id="b_cancel">취소</button></div>
+      <p class="note">앱 데이터에 있는 종목만 넣을 수 있어요(종목 화면에서 검색되는 종목). 이 휴대폰에만 저장되고 백업 파일에 같이 들어가요.</p>
+    </form>`, sh => {
+    $("#b_cancel", sh).onclick = closeSheet;
+    $("#bf2", sh).onsubmit = e => {
+      e.preventDefault();
+      const name = $("#b_name", sh).value.trim(), tk = [...new Set($("#b_tk", sh).value.toUpperCase().split(/[\s,]+/).filter(Boolean))];
+      const known = new Set(SUM.index.map(x => x.t)), bad = tk.filter(t => !known.has(t));
+      if (!name) { $("#b_err", sh).textContent = "이름을 넣으세요."; return; }
+      if (bad.length) { $("#b_err", sh).textContent = `앱 데이터에 없는 종목: ${bad.join(", ")} · 빼고 저장하세요 (my_tickers.txt에 추가하면 다음 갱신부터 생겨요).`; return; }
+      if (tk.length < 2 || tk.length > 20) { $("#b_err", sh).textContent = "종목은 2~20개로 넣으세요."; return; }
+      const d = store.get(); d.baskets = myBaskets();
+      const id = edit ? edit.id : uid();
+      if (edit) d.baskets = d.baskets.map(x => x.id === id ? { ...x, name, tickers: tk } : x); else d.baskets.push({ id, name, tickers: tk });
+      store.save(); closeSheet(); toast("바구니를 저장했어요"); go(`#basket/c${id}`);
+    };
+  });
+}
+
+/* ---------- 보유 경고 ---------- */
+/* 사용자 규칙: 개별 종목 최대 6개, 업종당 1종목(같은 바구니도 1종목), 지수(QQQ·VOO) 50% 이상, 현금 20% 유지 */
+const INDEX_T = new Set(["QQQ", "VOO", "SPY", "QQQM", "IVV", "SPLG"]);
+const CASH_MIN = 20, INDEX_MIN = 50;
+async function lastClose(t) { try { const td = await loadT(t); return td.w[td.w.length - 1][W.c]; } catch (e) { return null; } }
+async function portfolioMix() {
+  const d = store.get(), s = d.settings, rows = [];
+  let idx = 0, idxMiss = [];
+  for (const h of d.holdings) {
+    try {
+      const td = await loadT(h.t), close = td.w[td.w.length - 1][W.c], val = toKRW(close * h.shares, h.t);
+      if (INDEX_T.has(h.t)) idx += val; else rows.push({ h, td, close, val, sector: td.sector || null });
+    } catch (e) { if (!INDEX_T.has(h.t)) rows.push({ h, td: null, close: null, val: 0, sector: null }); }
+  }
+  for (const [t, n] of [["QQQ", +s.qqqShares || 0], ["VOO", +s.vooShares || 0]]) {
+    if (!n) continue;
+    const px = await lastClose(t);
+    if (px == null) idxMiss.push(t); else idx += toKRW(px * n, t);
+  }
+  const stk = rows.reduce((a, r) => a + r.val, 0), cash = s.cash == null || s.cash === "" ? null : +s.cash;
+  const total = stk + idx + (cash || 0);
+  return { rows, stk, idx, cash, total, idxMiss, cashPct: cash != null && total > 0 ? cash / total * 100 : null, idxPct: total > 0 ? idx / total * 100 : null };
+}
+/* 같은 업종·바구니로 묶이는 보유 종목 */
+function groupsOf(rows) {
+  const sec = {}, bk = {};
+  for (const r of rows) {
+    if (r.sector) (sec[r.sector] = sec[r.sector] || []).push(r.h.t);
+    for (const b of basketsOf(r.h.t)) (bk[b.name] = bk[b.name] || []).push(r.h.t);
+  }
+  return { sec, bk };
+}
+async function holdWarnings(M) {
+  M = M || await portfolioMix();
+  const s = store.get().settings, max = +s.maxPos || 6, out = [];
+  if (M.rows.length > max) out.push(`개별 종목 ${M.rows.length}개 · 최대 ${max}개를 넘었어요`);
+  const G = groupsOf(M.rows);
+  for (const [k, ts] of Object.entries(G.sec)) if (ts.length >= 2) out.push(`같은 업종 ${ts.length}개: ${k} (${ts.join(", ")}) · 업종당 1종목`);
+  for (const [k, ts] of Object.entries(G.bk)) if (ts.length >= 2) out.push(`같은 바구니 ${ts.length}개: ${k} (${ts.join(", ")})`);
+  if (M.cashPct != null && M.cashPct < CASH_MIN) out.push(`현금 ${M.cashPct.toFixed(0)}% · ${CASH_MIN}% 미만`);
+  if (M.cash != null && M.idxPct != null && M.idxPct < INDEX_MIN) out.push(`지수(QQQ·VOO) ${M.idxPct.toFixed(0)}% · ${INDEX_MIN}% 미만`);
+  return { out, M, setup: M.cash == null };
+}
+/* 새로 살 종목이 규칙과 겹치는지: 업종·바구니 중복, 종목 수, 현금 */
+function buyConflicts(t, sector, M) {
+  const s = store.get().settings, max = +s.maxPos || 6, v = [];
+  if (M.rows.some(r => r.h.t === t)) return ["이미 보유"];
+  if (M.rows.length >= max) v.push(`종목 수 ${M.rows.length}/${max} · 빈자리 없음`);
+  const sameSec = sector ? M.rows.filter(r => r.sector === sector).map(r => r.h.t) : [];
+  if (sameSec.length) v.push(`같은 업종 보유: ${sameSec.join(", ")}`);
+  const mb = basketsOf(t).map(b => b.name);
+  const sameB = M.rows.filter(r => basketsOf(r.h.t).some(b => mb.includes(b.name))).map(r => r.h.t).filter(x => !sameSec.includes(x));
+  if (sameB.length) v.push(`같은 바구니 보유: ${sameB.join(", ")}`);
+  if (M.cashPct != null && M.cashPct < CASH_MIN) v.push(`현금 ${M.cashPct.toFixed(0)}% · 지수(QQQ·VOO)를 팔아 마련`);
+  return v;
+}
+function warnCard(W_, title = "보유 경고") {
+  const { out, M, setup } = W_;
+  const mix = M.total > 0 && !setup ? `<div class="kv"><div><span>개별 종목</span><b>${M.rows.length}개</b><small>${Math.round(M.stk / M.total * 100)}%</small></div><div><span>지수 QQQ·VOO</span><b class="${M.idxPct < INDEX_MIN ? "neg" : ""}">${M.idxPct.toFixed(0)}%</b><small>${INDEX_MIN}% 이상</small></div><div><span>현금</span><b class="${M.cashPct < CASH_MIN ? "neg" : ""}">${M.cashPct.toFixed(0)}%</b><small>${CASH_MIN}% 유지</small></div></div>` : "";
+  return `<h2>${title}</h2>${mix}
+    ${out.length ? out.map(x => `<div class="warn">${esc(x)}</div>`).join("") : `<div class="ok">종목 수·업종·바구니${setup ? "" : "·현금"} 모두 규칙 안이에요</div>`}
+    ${setup ? `<p class="note">설정에서 현금(원)과 QQQ·VOO 수량을 넣으면 현금 20%·지수 50% 비중도 점검해요. <a href="#settings">설정</a></p>` : ""}
+    ${M.idxMiss.length ? `<p class="note">${M.idxMiss.join(", ")} 시세가 아직 없어 지수 비중에서 빠졌어요(다음 갱신부터 계산).</p>` : ""}`;
+}
+
+/* ---------- 관심 종목 (돌파선 직접 지정) ---------- */
+const watchList = () => store.get().watch || [];
+const lineOf = c => num(c.bkLine) ?? (num(c.bkBuy) ? c.bkBuy / 1.005 : null);
+function watchSheet(t, line, note) {
+  const ex = watchList().find(x => x.t === t);
+  openSheet(`<h2>관심 종목 · <span class="mono">${esc(t)}</span></h2>
+    <form class="form" id="wf">
+      <label>돌파선 (금요일 종가가 이 위면 월요일 시가 매수 대상)<input id="w_line" type="number" step="any" inputmode="decimal" value="${esc(ex?.line ?? (line ? (+line).toFixed(2) : ""))}" placeholder="비우면 앱이 계산한 돌파선"></label>
+      <label>메모<input id="w_note" maxlength="60" value="${esc(ex?.note ?? note ?? "")}" placeholder="예: 돌파 후 되돌림 대기"></label>
+      <div class="btns"><button class="btn primary" type="submit">저장</button>${ex ? `<button class="btn danger" type="button" id="w_del">관심 해제</button>` : ""}<button class="btn" type="button" id="w_cancel">취소</button></div>
+    </form>`, sh => {
+    $("#w_cancel", sh).onclick = closeSheet;
+    const del = $("#w_del", sh); if (del) del.onclick = () => { const d = store.get(); d.watch = watchList().filter(x => x.t !== t); store.save(); closeSheet(); toast("관심 해제했어요"); route(); };
+    $("#wf", sh).onsubmit = e => {
+      e.preventDefault();
+      const d = store.get(), l = num($("#w_line", sh).value), rec = { t, line: l, note: $("#w_note", sh).value.trim(), added: ex?.added || today() };
+      d.watch = ex ? watchList().map(x => x.t === t ? rec : x) : [...watchList(), rec];
+      store.save(); closeSheet(); toast("관심 종목에 저장했어요"); route();
+    };
+  });
+}
+
+/* ---------- 화면: 주간 점검표 ---------- */
+/* 금요일 주봉 종가 기준: 보유 종목 손절선 거리 + 월요일 시가 매수 대상(금요일 종가가 돌파선 위).
+   매수는 80점+ · 이격 15% 미만 · 지정가 상한 돌파선 +3% (월요일 시가 매수가 장중 스톱과 비슷하거나 약간 나음 · 백테스트) */
+const CHASE_LIM = 3, EXT_MAX = 15;
+async function weekCheck() {
+  const d = store.get(), s = d.settings;
+  const W_ = await holdWarnings(), M = W_.M;
+  const hold = [];
+  for (const r of M.rows) {
+    if (!r.td) { hold.push({ t: r.h.t, nodata: true }); continue; }
+    const st = holdStatus(r.td, r.h), close = st.close, stop = st.stop, dist = (close - stop) / close * 100;
+    const act = r.td.stage === 4 ? ["매도", "4단계", "st4"] : close < stop ? ["매도", "종가 < 손절선", "st4"] : dist < 5 ? ["주의", "손절선 5% 안", "st3"] : r.td.stage === 3 ? ["유지", "3단계 · 지켜보기", "st3"] : ["유지", "", "st2"];
+    hold.push({ t: r.h.t, close, stop, dist, stage: r.td.stage, label: r.td.label, act, shares: r.h.shares });
+  }
+  const ord = h => h.nodata ? 3 : h.act[0] === "매도" ? 0 : h.act[0] === "주의" ? 1 : 2;
+  hold.sort((a, b) => ord(a) - ord(b) || (a.dist ?? 999) - (b.dist ?? 999));
+  const idx = Object.entries({ QQQ: "QQQ", VOO: "SPY" }).map(([t, k]) => ({ t, k, x: SUM.exitSig?.[k] })).filter(o => o.x);
+  // 월요일 시가 매수 대상: 80점+ 돌파 신호(대·중형) + 관심 종목, 금요일 종가가 돌파선 위
+  const heldT = new Set(d.holdings.map(h => h.t)), seen = new Set(), buys = [], waits = [];
+  const judge = (t, n, sector, line, close, score, ext, cap, src, stopPx, note) => {
+    if (line == null || close == null) return;
+    const over = (close / line - 1) * 100, v = [];
+    if (close <= line) { waits.push({ t, n, line, close, over, score, src, note }); return; }
+    if (SUM.worst === 4) v.push("시장 4단계");
+    if (score == null || score < BUY_SCORE) v.push(`점수 ${score ?? "–"} (${BUY_SCORE} 미만)`);
+    if (ext != null && ext >= EXT_MAX) v.push(`이격 ${Math.round(ext)}% (${EXT_MAX}% 이상)`);
+    if (over > CHASE_LIM) v.push(`돌파선 +${over.toFixed(1)}% · 추격 금지`);
+    if (cap === "소형") v.push("소형주");
+    v.push(...buyConflicts(t, sector, M));
+    const limit = line * (1 + CHASE_LIM / 100), stop = stopPx ?? close * 0.95;
+    buys.push({ t, n, line, close, over, score, ext, src, note, v, limit, limit2: line * 1.02, stop, qty: orderQty(t, Math.min(close, limit), stop, s) });
+  };
+  for (const w of watchList()) {
+    if (heldT.has(w.t)) continue;
+    seen.add(w.t);          // 관심 종목은 내가 정한 돌파선이 먼저
+    let td = null; try { td = await loadT(w.t); } catch (e) { }
+    if (!td) { waits.push({ t: w.t, n: "", line: w.line, close: null, src: "관심", note: "데이터 없음" }); continue; }
+    const line = num(w.line) ?? lineOf(td), close = td.w[td.w.length - 1][W.c];
+    const en = Math.min(close, (line || close) * (1 + CHASE_LIM / 100));      // 월요일 시가 매수 → 손절 -5% (소형주는 ATR×2까지)
+    judge(w.t, td.name, td.sector, line, close, td.score, td.ext, td.cap, "관심", td.small && td.atr ? Math.min(en * 0.95, en - 2 * td.atr) : en * 0.95, w.note);
+  }
+  for (const c of SUM.candidates.filter(c => c.signal === "돌파" && c.score >= BUY_SCORE && c.cap !== "소형" && !heldT.has(c.t) && !seen.has(c.t)))
+    judge(c.t, c.n, c.s, lineOf(c), c.close, c.score, c.ext, c.cap, `${BUY_SCORE}점+ 돌파`, c.bkStop, "");
+  buys.sort((a, b) => a.v.length - b.v.length || (b.score ?? 0) - (a.score ?? 0));
+  waits.sort((a, b) => (b.over ?? -99) - (a.over ?? -99));
+  const near = SUM.candidates.filter(c => c.signal === "돌파" && c.score >= BUY_SCORE && c.cap !== "소형" && !heldT.has(c.t) && c.bkStatus === "돌파 대기").length;
+  return { W_, hold, idx, buys, waits, s, near };
+}
+function checkText(C) {
+  const L = [`[주간 점검표] ${SUM.lastBar || ""} 주 · 금요일 종가 기준`];
+  L.push("", "■ 보유 종목 손절선");
+  C.hold.forEach(h => L.push(h.nodata ? `- ${h.t}: 데이터 없음` : `- ${h.t} ${fmt(h.close)} · 손절 ${fmt(h.stop)} (${h.dist < 0 ? "이탈" : pct(-h.dist)}) → ${h.act[0]}${h.act[1] ? " (" + h.act[1] + ")" : ""}`));
+  if (!C.hold.length) L.push("- 없음");
+  C.idx.forEach(o => L.push(`- ${o.t}: ${o.x.out ? "매도 신호 (4단계·반등 실패)" : "유지"}`));
+  const ok = C.buys.filter(b => !b.v.length), no = C.buys.filter(b => b.v.length);
+  L.push("", "■ 월요일 시가 매수 대상");
+  ok.forEach(b => L.push(`- ${b.t} (${b.src} · ${b.score ?? "–"}점) 돌파선 ${fmt(b.line)} · 금요일 ${fmt(b.close)} · 지정가 상한 ${fmt(b.limit)} · ${b.qty ?? "–"}주 · 손절 ${fmt(b.stop)}`));
+  if (!ok.length) L.push("- 없음");
+  if (no.length) { L.push("", "■ 돌파했지만 규칙상 보류"); no.forEach(b => L.push(`- ${b.t}: ${b.v.join(" · ")}`)); }
+  if (C.W_.out.length) { L.push("", "■ 보유 경고"); C.W_.out.forEach(x => L.push("- " + x)); }
+  return L.join("\n");
+}
+async function viewCheck(v) {
+  v.innerHTML = `<h1>주간 점검표</h1><div class="muted">계산 중…</div>`;
+  const C = await weekCheck();
+  if (!document.body.contains(v)) return;
+  const ok = C.buys.filter(b => !b.v.length), no = C.buys.filter(b => b.v.length);
+  const buyItem = b => `<a class="item wrapn" href="#stock/${encodeURIComponent(b.t)}">${ring(b.score, 42)}
+    <span style="min-width:0"><b class="mono">${esc(b.t)}</b> <span class="pill ${b.src === "관심" ? "st1" : "st2"}">${esc(b.src)}</span>
+      <div class="n">돌파선 <b>${fmt(b.line)}</b> · 금요일 종가 <b>${fmt(b.close)}</b> (${pct(b.over)}) · 이격 ${pct(b.ext)}</div>
+      ${b.v.length ? `<div class="n" style="color:var(--s4)">${b.v.map(esc).join(" · ")}</div>`
+        : `<div class="n">월요일 시가 매수 · 지정가 상한 <b>${fmt(b.limit2)}~${fmt(b.limit)}</b> (돌파선 +2~3%) · <b>${b.qty ?? "–"}주</b></div><div class="n">손절: 금요일 종가 <b style="color:var(--s4)">${fmt(b.stop)}</b> 아래면 매도</div>`}
+      ${b.note ? `<div class="n muted">${esc(b.note)}</div>` : ""}</span><span></span></a>`;
+  v.innerHTML = `<div class="row between"><h1>주간 점검표</h1><button class="btn sm" id="cshare">보내기·복사</button></div>
+  <p class="note">${esc(SUM.lastBar || "")} 주 · 금요일 주봉 종가 기준. 매도는 손절선·4단계·반등 실패 신호만, 점수 하락으로는 팔지 않아요.</p>
+  ${SUM.weekComplete ? "" : `<div class="warn">이번 주봉이 아직 확정되지 않았어요(주중 데이터). 금요일 미국장 마감 뒤 토요일에 다시 보세요.</div>`}
+  ${SUM.worst === 4 ? `<div class="warn">시장 4단계: 신규 매수 없음, 지수도 매도</div>` : SUM.worst === 3 ? `<div class="warn">시장 3단계: 새 매수는 조심 (점수에 -10 반영됨)</div>` : ""}
+  <section class="card"><h2>1. 보유 종목 손절선</h2>
+    ${C.hold.length ? `<div class="tw"><table><thead><tr><th class="l">종목</th><th>금요일 종가</th><th>손절선</th><th>거리</th><th>단계</th><th class="l">판단</th></tr></thead><tbody>
+      ${C.hold.map(h => h.nodata ? `<tr><td class="l mono">${esc(h.t)}</td><td colspan="5" class="l muted">데이터 없음</td></tr>` : `<tr><td class="l"><a class="mono" style="font-weight:800" href="#stock/${encodeURIComponent(h.t)}">${esc(h.t)}</a></td><td>${fmt(h.close)}</td><td style="color:var(--s4)">${fmt(h.stop)}</td><td><b class="${h.dist < 5 ? "neg" : ""}">${h.dist < 0 ? "이탈" : pct(-h.dist)}</b></td><td>${pill(h.stage)}</td><td class="l" style="white-space:normal"><span class="pill ${h.act[2]}">${h.act[0]}</span>${h.act[1] ? `<div class="muted" style="font-size:11px">${esc(h.act[1])}</div>` : ""}</td></tr>`).join("")}
+    </tbody></table></div><p class="note">거리 = 손절선까지 얼마나 떨어져야 하는지(금요일 종가 기준). '이탈'은 금요일 종가가 손절선 아래 → 월요일 매도. 5% 안이면 '주의'. 손절선은 보유 화면의 '수정'에서 바꿔요.</p>` : `<p class="note">보유 종목이 없어요.</p>`}
+    ${C.idx.map(o => `<div class="row between"><span><b class="mono">${o.t}</b> <span class="muted" style="font-size:12px">${o.t === "VOO" ? "S&P500(SPY) 기준 · " : ""}30주선 ${fmt(o.x.ma30)} · 종가 ${fmt(o.x.close)}</span></span><span class="pill ${o.x.out ? "st4" : "st2"}">${o.x.out ? "매도 신호" : "유지"}</span></div>`).join("")}
+  </section>
+  <section class="card"><h2>2. 월요일 시가 매수 대상 ${ok.length}</h2>
+    <p class="note">금요일 종가가 돌파선 위인 ${BUY_SCORE}점+ 돌파 종목(대·중형)과 관심 종목. 월요일 시가에 지정가로 사고, 상한은 돌파선 +2~3% (갭으로 그 위에서 열리면 안 삼).</p>
+    ${ok.length ? `<div class="list">${ok.map(buyItem).join("")}</div>` : `<p class="note">이번 주는 규칙을 모두 통과한 대상이 없어요.</p>`}
+    ${no.length ? `<h4>돌파했지만 규칙상 보류 ${no.length}</h4><div class="list">${no.map(buyItem).join("")}</div>` : ""}
+    ${C.near ? `<p class="note">아직 돌파선 아래인 ${BUY_SCORE}점+ 후보 ${C.near}개는 '이번 주 주문'의 스톱 지정가나 다음 주 점검표에서 봐요.</p>` : ""}
+  </section>
+  <section class="card"><div class="row between"><h2>3. 관심 종목</h2><a class="btn sm" href="#stock">종목 찾기</a></div>
+    ${watchList().length ? `<div class="list">${watchList().map(w => { const x = C.waits.find(q => q.t === w.t), b = C.buys.find(q => q.t === w.t);
+      return `<div class="item"><span class="pill ${b ? (b.v.length ? "st3" : "st2") : "st1"}">${b ? (b.v.length ? "보류" : "매수 대상") : "대기"}</span>
+        <span style="min-width:0"><a class="mono" style="font-weight:800" href="#stock/${encodeURIComponent(w.t)}">${esc(w.t)}</a> <span class="muted" style="font-size:12px">돌파선 ${fmt(w.line ?? b?.line ?? x?.line)}${x && x.close != null ? ` · 종가 ${fmt(x.close)} (돌파선까지 ${pct((x.line / x.close - 1) * 100)})` : ""}</span>${w.note ? `<div class="n">${esc(w.note)}</div>` : ""}</span>
+        <button class="btn sm" data-wedit="${esc(w.t)}">고치기</button></div>`; }).join("")}</div>`
+      : `<p class="note">종목 화면에서 '관심 추가'를 누르고 돌파선을 넣어 두면, 금요일 종가가 그 위일 때 여기서 매수 대상으로 알려 줘요.</p>`}
+  </section>
+  <section class="card">${warnCard(C.W_, "4. 보유 경고")}</section>
+  <p class="note">자동 계산이에요. 주문 전에 차트를 한 번 더 보세요. 투자 조언이 아니며 수익을 보장하지 않습니다.</p>`;
+  v.querySelectorAll("[data-wedit]").forEach(b => b.onclick = () => watchSheet(b.dataset.wedit));
+  $("#cshare", v).onclick = async () => {
+    const text = checkText(C);
+    try { if (navigator.share) { await navigator.share({ title: "주간 점검표", text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(text); toast("점검표를 복사했어요"); } catch (e) { toast("복사하지 못했어요"); }
+  };
+}
+
 /* ---------- 라우터 ---------- */
 async function route() {
   const v = $("#view");
   const [tab, arg] = (location.hash.slice(1) || "home").split("/");
   document.querySelectorAll(".tabs a").forEach(a => a.toggleAttribute("aria-current", false));
-  const cur = document.querySelector(`.tabs a[data-tab="${tab === "settings" ? "hold" : tab === "guide" ? "home" : tab}"]`); if (cur) cur.setAttribute("aria-current", "page");
+  const cur = document.querySelector(`.tabs a[data-tab="${tab === "settings" ? "hold" : ["guide", "orders", "check", "baskets", "basket"].includes(tab) ? "home" : tab}"]`); if (cur) cur.setAttribute("aria-current", "page");
   if (!SUM) { try { await loadSummary(); } catch (e) { v.innerHTML = `<div class="empty">데이터를 불러오지 못했어요.<br>아직 첫 갱신 전이거나 인터넷 연결이 끊겼어요.</div>`; $("#updated").textContent = "데이터 없음"; return; } }
   window.onresize = null;
   try {
     if (tab === "cands") viewCands(v);
     else if (tab === "orders") await viewOrders(v);
+    else if (tab === "check") await viewCheck(v);
+    else if (tab === "baskets") await viewBaskets(v);
+    else if (tab === "basket") await viewBasket(v, arg ? decodeURIComponent(arg) : "");
     else if (tab === "stock") await viewStock(v, arg ? decodeURIComponent(arg).toUpperCase() : "");
     else if (tab === "hold") await viewHold(v);
     else if (tab === "journal") await viewJournal(v);
