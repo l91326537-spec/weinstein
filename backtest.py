@@ -5670,6 +5670,11 @@ def rt_key_study(frames, cal, ms0, mp, fill, msmall, capmap, mk, n=8):
             print(f"  [돌파 방식] {nm} 신호 실패: {ex}")
     if not V:
         return []
+    rs_rows = []
+    try:
+        rs_rows = rs_cross_study(frames, cal, ms0, mp, fill, msmall, capmap, V[0][1])
+    except Exception as ex:
+        print("  [RS 0 돌파] 실패:", ex)
     for nm, sg in V:
         b = sg[sg["kind"].isin(["B12", "B2"]) & (sg["score"] >= ms0)] if "kind" in sg else sg
         t_ = stats_trades(b)
@@ -5701,6 +5706,69 @@ def rt_key_study(frames, cal, ms0, mp, fill, msmall, capmap, mk, n=8):
         print(f"  [돌파 방식] {nm}: 한 번 연평균 {f_(r_['c'].get('cagr'))}% · 최대낙폭 {f_(r_['c'].get('mdd'))}% · ~2015 {f_(r_['a'].get('cagr'))}% · "
               f"2016~ {f_(r_['b'].get('cagr'))}% · 거래 {nt}건 | 흔들기 {len(cg)}번 중앙값 {f_(np.nanmedian(cg) if cg else np.nan)}% · "
               f"낙폭 중앙값 {f_(np.nanmedian(md) if md else np.nan)}%{win}")
+    return rows + rs_rows
+
+
+def rs_cross_study(frames, cal, ms0, mp, fill, msmall, capmap, sg, n=8):
+    """돌파 신호를 RS(맨스필드) 상태로 나눔: RS가 0 위로 올라온 지 몇 주째인가 (신호 주 기준, 연속으로 0 위였던 주 수)"""
+    def run_pos(t, d):
+        f = frames.get(t)
+        if f is None:
+            return np.nan
+        r = f["rs"][f.index <= d].values
+        if not len(r) or np.isnan(r[-1]):
+            return np.nan
+        if r[-1] <= 0:
+            return 0.0
+        k = 0
+        for x in r[::-1]:
+            if np.isnan(x) or x <= 0:
+                break
+            k += 1
+        return float(k)
+    sg = sg.copy()
+    bk = sg["kind"].isin(["B12", "B2"]) if "kind" in sg else pd.Series(False, index=sg.index)
+    sg["rs_run"] = [run_pos(t, d) if b else np.nan for t, d, b in zip(sg["ticker"], sg["sig_date"], bk)]
+    rr = sg["rs_run"]
+    G = [("RS 0 미만", rr == 0), ("RS 0 위로 올라온 지 1~4주 (막 넘음)", (rr >= 1) & (rr <= 4)),
+         ("RS 0 위 5~13주", (rr >= 5) & (rr <= 13)), ("RS 0 위 14주+ (이미 오래 강함)", rr >= 14)]
+    for hi in (False, True):
+        for lab, m in G:
+            x = sg[bk & m & ((sg["score"] >= ms0) if hi else True)]
+            st = stats_trades(x)
+            print(f"  [RS 0 돌파] {'%d점+ ' % ms0 if hi else '모든 '}돌파 · {lab}: {st.get('n', 0)}건 · 승률 {f_(st.get('win'))}% · 평균 {f_(st.get('avgR'))}R · 3R+ {f_(st.get('big'))}% · 평균 수익 {f_(st.get('ret'))}%")
+    for k12, lab in (("B12", "1→2 돌파"), ("B2", "2단계 중간 돌파")):
+        for lab2, m in G[1:2] + G[3:4]:
+            st = stats_trades(sg[(sg["kind"] == k12) & m])
+            print(f"  [RS 0 돌파] {lab} · {lab2}: {st.get('n', 0)}건 · 승률 {f_(st.get('win'))}% · 평균 {f_(st.get('avgR'))}R")
+    sc = sg["score"].values
+    just = (bk & (rr >= 1) & (rr <= 4)).values
+    neg = (bk & (rr == 0)).values
+    V = [("지금 (금요일 종가 → 월요일 시가)", sc), ("RS 막 넘은 돌파 +5", sc + np.where(just, 5, 0)),
+         ("RS 0 미만 돌파 -10", sc - np.where(neg, 10, 0))]
+    rng = np.random.default_rng(71)
+    plan = [(int(rng.integers(0, 53)), int(rng.integers(0, 1 << 30))) for _ in range(n)]
+    rows, res = [], {}
+    for nm, s_ in V:
+        g = sg.assign(score=np.clip(s_, 0, 100))
+        e_, t_ = run_portfolio(g, frames, cal, ms0, max_pos=mp, fill=fill, max_small=msmall, caps=capmap)
+        rows.append(curve_row(f"[RS 0 돌파] {nm}", f"거래 {len(t_)}건", e_["equity"]))
+        cg, t0 = [], time.time()
+        for k, seed in plan:
+            if time.time() - t0 > 240:
+                break
+            r2 = np.random.default_rng(seed)
+            cal2 = cal[k:]
+            g2 = g[g["entry_date"] >= cal2[0]]
+            g2 = g2.assign(score=np.clip(g2["score"] + r2.uniform(-3, 3, len(g2)), 0, 100), rk=r2.random(len(g2)))
+            e2, _ = run_portfolio(g2, frames, cal2, ms0, max_pos=mp, fill=fill, max_small=msmall, caps=capmap, order="rk")
+            cg.append(stats_curve(e2["equity"]).get("cagr", np.nan))
+        res[nm] = (rows[-1], cg)
+    base = res[V[0][0]][1]
+    for nm, (r_, cg) in res.items():
+        win = "" if nm == V[0][0] else f" · 지금보다 나은 횟수 {sum(1 for a, b in zip(cg, base) if a > b)}/{min(len(cg), len(base))}"
+        print(f"  [RS 0 돌파] {nm}: 한 번 연평균 {f_(r_['c'].get('cagr'))}% · 최대낙폭 {f_(r_['c'].get('mdd'))}% · ~2015 {f_(r_['a'].get('cagr'))}% · "
+              f"2016~ {f_(r_['b'].get('cagr'))}% | 흔들기 {len(cg)}번 중앙값 {f_(np.nanmedian(cg) if cg else np.nan)}%{win}")
     return rows
 
 
