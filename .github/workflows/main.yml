@@ -2,6 +2,7 @@ name: update-data
 on:
   schedule:
     - cron: "40 21 * * 1-5"
+    - cron: "17 3 * * 6"    # 토요일 백업 (한국 시간 토요일 낮 12시 17분): 금요일 예약이 늦거나 빠져도 주말에 금요일 종가 반영
   workflow_dispatch:
   push:
     branches: [main]
