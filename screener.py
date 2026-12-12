@@ -44,6 +44,8 @@ CFG = {
     "use_chop": False,       # 30주선을 자주 들락날락하는 종목 감점 (백테스트 결과로 결정)
     "use_dump": False,       # 큰 거래량 동반 급락 이력 감점 (백테스트 결과로 결정)
     "no_sector_pts": 10,     # 업종 ETF를 못 찾은 종목은 업종 점수를 중립으로
+    "pb_heavy_pen": 8,       # 풀백인데 고점 뒤 평균 거래량이 상승 때(고점까지 10주)의 1.3배+ → 감점 (백테스트 2006~: 1.6R vs 크게 줄어든 풀백 2.3R · 흔들기 8번 중 7번 나음)
+    "pb_heavy_vr": 1.3,
     "weak_sector_pen": 10,   # 소재·에너지 감점 (백테스트 2006~: 80점+ 신호 평균 -0.2R · 흔들기 8번 중 7번 나음)
     "squeeze_pts": 0,        # 볼린저 수축(최근 8주 안에 밴드 폭이 52주 하위 25%) 뒤 돌파·풀백 가점. 신호는 2.23R vs 1.95R로 낫지만
                              # 포트폴리오에서 +3·+5·+8 모두 수익 개선 없이 최대 낙폭만 커져(+5: -27% → -33%) 끔
@@ -638,6 +640,17 @@ def indicators(df):
     up = v.where(chg > 0, 0.0).rolling(10).sum()
     dn = v.where(chg < 0, 0.0).rolling(10).sum()
     f["updn"] = (up / dn).where(dn > 0, 3.0)
+    # 풀백 거래량: 최근 13주 고점 다음 주~이번 주 평균 거래량 ÷ 고점까지 10주 평균 (1.3배+ = 매물 실린 되돌림)
+    hv, vv = h.values, np.nan_to_num(v.values.astype(float))
+    cs = np.concatenate([[0.0], np.cumsum(vv)])
+    pbv = np.full(len(f), np.nan)
+    for i in range(25, len(f)):
+        hk = i - 12 + int(np.nanargmax(hv[i - 12:i + 1])) if not np.isnan(hv[i - 12:i + 1]).all() else i
+        a0 = max(hk - 9, 0)
+        upm = (cs[hk + 1] - cs[a0]) / (hk + 1 - a0)
+        pbm = (cs[i + 1] - cs[hk + 1]) / (i - hk) if hk < i else vv[i]
+        pbv[i] = pbm / upm if upm > 0 else np.nan
+    f["pbv"] = pbv
     f["hi_all"] = h.rolling(156, min_periods=1).max()
     f["ext"] = (c / ma - 1) * 100
     f["stop"] = l.rolling(CFG["stop_lookback"]).min() * 0.99
@@ -1138,6 +1151,9 @@ def score_v2(s, mkt_stage, sec_stage, sec_rs, signal=None):
         total = min(total, 50); caps.append("시장 4단계 상한 50")
     elif mkt_stage == 3:
         total -= 10; caps.append("시장 3단계 -10")
+    if signal == "풀백" and CFG["pb_heavy_pen"] and (s.get("pbv") or 0) >= CFG["pb_heavy_vr"]:
+        total -= CFG["pb_heavy_pen"]
+        caps.append(f"풀백 거래량 늘어남({s['pbv']:.1f}배) -{CFG['pb_heavy_pen']}")
     bd = dict(market=p_mkt, sector=p_sec, stock=p_pos, volume=p_v, rs=p_rs, risk=p_risk)
     return int(max(0, total)), bd, caps, stop
 
