@@ -3218,6 +3218,68 @@ def pullback_quality_study(frames, cal, base_run, ms0, mp, fill, msmall, capmap,
     return rows
 
 
+def pullback_vol_study(frames, cal, base_run, ms0, mp, fill, msmall, capmap, buckets):
+    """풀백 신호: 고점에서 내려오는 동안 거래량이 줄었나(건강한 풀백) 늘었나(매물).
+       고점 = 신호 전 13주 최고가 주. 되돌림 거래량 = 고점 다음 주~신호 주 평균, 상승 거래량 = 고점까지 10주 평균.
+       가장 큰 하락 주 거래량 = 되돌림 중 종가 하락 주 거래량 최대 / 10주 평균(vavg)"""
+    sig0 = base_run[0]
+    a = sig0[~sig0["dup"]].copy() if "dup" in sig0 else sig0.copy()
+    a = a[(a["signal"] == "풀백") & (a["ticker"].map(capmap) != "소형")]
+    if a.empty:
+        return []
+    def feats(df):
+        r1, r2 = [], []
+        for t, d in zip(df["ticker"], df["sig_date"]):
+            f = frames[t]
+            try:
+                i = f.index.get_loc(d)
+            except KeyError:
+                r1.append(np.nan); r2.append(np.nan); continue
+            if i < 25:
+                r1.append(np.nan); r2.append(np.nan); continue
+            hi = f["high"].values[i - 12:i + 1]
+            h = i - 12 + int(np.argmax(hi))
+            v, c = f["vol"].values, f["close"].values
+            pb = v[h + 1:i + 1] if h < i else v[i:i + 1]
+            up = v[max(h - 9, 0):h + 1]
+            r1.append(np.nanmean(pb) / np.nanmean(up) if np.nanmean(up) > 0 else np.nan)
+            dn = [v[k] for k in range(max(h + 1, 1), i + 1) if c[k] < c[k - 1]]
+            av = f["vavg"].values[i]
+            r2.append(max(dn) / av if dn and av and av > 0 else 0.0)
+        return np.array(r1, dtype=float), np.array(r2, dtype=float)
+    a["pbv"], a["dnmax"] = feats(a)
+    for lab, m in [("전체", a["pbv"].notna()),
+                   ("되돌림 거래량 상승 때의 0.7배 미만 (크게 줄어듦)", a["pbv"] < 0.7),
+                   ("0.7~1.0배 (조금 줄어듦)", (a["pbv"] >= 0.7) & (a["pbv"] < 1.0)),
+                   ("1.0~1.3배 (비슷하거나 조금 늘어남)", (a["pbv"] >= 1.0) & (a["pbv"] < 1.3)),
+                   ("1.3배 이상 (늘어남 = 매물)", a["pbv"] >= 1.3),
+                   ("되돌림 중 하락 주 거래량 2배+ 있음", a["dnmax"] >= 2),
+                   ("되돌림 중 하락 주 거래량 1.5배 미만만", a["dnmax"] < 1.5),
+                   ("줄어듦(1.0 미만) + 큰 하락 주 없음(1.5 미만)", (a["pbv"] < 1.0) & (a["dnmax"] < 1.5)),
+                   ("늘어남(1.0 이상) + 큰 하락 주 있음(2배+)", (a["pbv"] >= 1.0) & (a["dnmax"] >= 2))]:
+        st = stats_trades(a[m.fillna(False).astype(bool)])
+        buckets.append((f"[풀백 거래량] {lab} (대·중형 풀백 신호)", st))
+        print(f"  [풀백 거래량] {lab}: {st.get('n', 0)}건 · 승률 {f_(st.get('win'))}% · 평균 {f_(st.get('avgR'))}R · 3R+ {f_(st.get('big'))}%")
+    rows = []
+    s_all = sig0.copy()
+    pb = (s_all["signal"] == "풀백").values
+    pbv, dnmax = np.full(len(s_all), np.nan), np.full(len(s_all), np.nan)
+    if pb.any():
+        x1, x2 = feats(s_all[pb])
+        pbv[pb], dnmax[pb] = x1, x2
+    for nm, cond, pts in (("조정 없음 (지금)", None, 0), ("거래량 늘어난 풀백 -8", pbv >= 1.3, -8),
+                          ("하락 주 거래량 2배+ 풀백 -8", dnmax >= 2, -8), ("거래량 줄어든 풀백 +5", pbv < 0.7, 5)):
+        sg = s_all.copy()
+        if cond is not None:
+            mm = pb & cond
+            sg.loc[mm, "score"] = sg.loc[mm, "score"] + pts
+        e_, t_ = run_portfolio(sg, frames, cal, ms0, max_pos=mp, fill=fill, max_small=msmall, caps=capmap)
+        rows.append(curve_row(f"[풀백 거래량] {nm}", f"거래 {len(t_)}건", e_["equity"]))
+        r_ = rows[-1]
+        print(f"  {r_['name']}: 연평균 {f_(r_['c'].get('cagr'))}% · 최대낙폭 {f_(r_['c'].get('mdd'))}% · ~2015 {f_(r_['a'].get('cagr'))}% · 2016~ {f_(r_['b'].get('cagr'))}% · 2008 {f_(r_['y08'])}% · 2022 {f_(r_['y22'])}%")
+    return rows
+
+
 def vol2_study(allsig, frames, capmap, buckets):
     """늦은 요일 돌파는 주봉 거래량이 작게 보일 수 있음 → 돌파 주 + 다음 주 거래량(돌파 전 10주 평균 대비)으로 다시 보기"""
     d = allsig[allsig["kind"].isin(["B12", "B2"]) & (allsig["ticker"].map(capmap) != "소형")].copy()
@@ -5057,6 +5119,10 @@ def main(argv=None, fetch=None, universe=None):
         lev[0].extend(pullback_quality_study(frames, cal, runs[ib], args.min_score, mp_i, fill_i, ms_i, capmap, buckets))
     except Exception as ex:
         print("  풀백 품질 비교 실패:", ex)
+    try:
+        lev[0].extend(pullback_vol_study(frames, cal, runs[ib], args.min_score, mp_i, fill_i, ms_i, capmap, buckets))
+    except Exception as ex:
+        print("  풀백 거래량 비교 실패:", ex)
     try:
         vol2_study(allsig, frames, capmap, buckets)
     except Exception as ex:
