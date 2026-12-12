@@ -1362,7 +1362,7 @@ function infoCard(t) {
   const ko = DESC?.[t], en = EXTRA?.desc?.[t], e = earnOf(t), sec = EXTRA?.sec?.[t] || {}, ins = sec.ins;
   if (!ko && !en && !e && !sec.raise && !ins) return "";
   return `<section class="card"><h3>회사 소개 · 일정 · 공시</h3>
-    ${ko ? `<p style="margin:0">${esc(ko)}</p>` : ""}${en ? `<p class="note" lang="en">${esc(en)}</p>` : ""}
+    ${ko ? `<p style="margin:0">${esc(ko)}</p>` : en ? `<p class="note" lang="en">${esc(en)} <span class="muted">(한국어 소개가 아직 없어 영어 자동 소개)</span></p>` : ""}
     ${e ? `<div class="${e.n <= EARN_WARN ? "warn" : "ok"}" style="font-weight:600">다음 실적 발표 ${esc(e.d)} (${e.n === 0 ? "오늘" : e.n + "일 뒤"})${e.n <= EARN_WARN ? " · 2주 안: 발표 주에는 갭이 커서 손절선보다 더 잃을 수 있어요" : ""}</div>` : ""}
     ${sec.raise ? `<div class="warn">⚠ 최근 증자 관련 공시: ${sec.raise.slice(0, 3).map(([d, f]) => `${esc(d)} ${esc(f)}`).join(" · ")}<br><span style="font-weight:500">S-3·S-1은 주식을 새로 팔 수 있게 등록하는 서류, 424B는 실제 발행 조건이에요. 주식 수가 늘어 주가가 눌릴 수 있어요. 시총 100억 달러 미만 종목만 표시하고, 채권 발행도 섞일 수 있으니 참고만.</span></div>` : ""}
     ${ins ? `<div class="${ins.buyN >= 2 ? "ok" : ""}" style="font-size:13px">내부자 장내 거래 (최근 90일): 매수 ${ins.buyN}명 ${ins.buy ? usd(ins.buy) : "–"} · 매도 ${ins.sell ? usd(ins.sell) : "–"}${ins.buyN >= 2 ? " · 여러 임원이 직접 삼(클러스터 매수)" : ""}
