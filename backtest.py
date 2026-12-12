@@ -5597,7 +5597,7 @@ def etf_timing(dfs, tickers, cal, maxn=1, enter=(2,), exit_=(4,), rank="rs", ben
     return e, trades, wk_in / max(1, len(cal)) * 100
 
 
-def earnings_drift_study(earn, start="2009-06-01"):
+def earnings_drift_study(earn, start="2009-06-01", frames=None):
     """실적 발표 전 흐름 vs 발표 반응·그 뒤 20거래일 (일봉, S&P500(SPY) 대비 초과 수익).
        발표 전 = 발표일 전날 종가까지 1일·5일 · 반응 = 발표일 전날 종가 → 발표 다음 날 종가(장 전·장 마감 후 발표 모두 포함) · 그 뒤 = 다음 날 → +20거래일"""
     tick = sorted(earn)
@@ -5621,13 +5621,15 @@ def earnings_drift_study(earn, start="2009-06-01"):
         cv, ix = c.values, c.index
         for E in sorted(set(pd.DatetimeIndex(dates))):
             pos = ix.searchsorted(E)
-            if pos < 6 or pos + 21 >= len(cv) or (ix[pos] - E).days > 4:
+            if pos < 6 or pos + 61 >= len(cv) or (ix[pos] - E).days > 4:
                 continue
             def r(a, b, v):
                 return v[b] / v[a] - 1 if v[a] > 0 else np.nan
             rows.append(dict(t=t, d=E, pre1=r(pos - 2, pos - 1, cv) - r(pos - 2, pos - 1, sp), pre5=r(pos - 6, pos - 1, cv) - r(pos - 6, pos - 1, sp),
                              react=r(pos - 1, pos + 1, cv) - r(pos - 1, pos + 1, sp), post=r(pos + 1, pos + 21, cv) - r(pos + 1, pos + 21, sp),
-                             react_raw=r(pos - 1, pos + 1, cv)))
+                             react_raw=r(pos - 1, pos + 1, cv), post60=r(pos + 1, pos + 61, cv) - r(pos + 1, pos + 61, sp),
+                             stg=(frames[t]["stage"].asof(ix[pos - 1]) if frames is not None and t in frames else np.nan),
+                             slope=(frames[t]["slope"].asof(ix[pos - 1]) if frames is not None and t in frames else np.nan)))
     df = pd.DataFrame(rows).replace([np.inf, -np.inf], np.nan).dropna()
     if df.empty:
         print("  [실적 전후] 사례 없음")
@@ -5647,6 +5649,24 @@ def earnings_drift_study(earn, start="2009-06-01"):
     up, dn = (df["pre5"] >= 0.05) & (df["pre1"] >= 0.005), (df["pre5"] <= -0.05) & (df["pre1"] <= -0.005)
     line("5일 +5% 이상 & 전날도 오름", df[up])
     line("5일 -5% 이하 & 전날도 빠짐", df[dn])
+    # 발표 반응 크기별 그 뒤 흐름 (실적 뒤 큰 상승이 이어지나 · 발표 다음 날 종가에 샀다고 보고 20일·60일, 시장 대비)
+    df2 = df.dropna(subset=["post60"])
+    def line2(lab, x):
+        if not len(x):
+            return
+        print(f"  [실적 뒤 흐름] {lab}: {len(x)}건 · 20일 뒤 평균 {x['post'].mean() * 100:+.2f}% (중앙값 {x['post'].median() * 100:+.2f}% · 오른 비율 {(x['post'] > 0).mean() * 100:.0f}%) · "
+              f"60일 뒤 평균 {x['post60'].mean() * 100:+.2f}% (중앙값 {x['post60'].median() * 100:+.2f}% · 오른 비율 {(x['post60'] > 0).mean() * 100:.0f}%)")
+    rc = df2["react"]
+    for lab, m in (("반응 +15% 이상", rc >= 0.15), ("반응 +8~15%", (rc >= 0.08) & (rc < 0.15)), ("반응 +3~8%", (rc >= 0.03) & (rc < 0.08)),
+                   ("반응 -3~+3%", rc.abs() < 0.03), ("반응 -3~-8%", (rc <= -0.03) & (rc > -0.08)), ("반응 -8~-15%", (rc <= -0.08) & (rc > -0.15)),
+                   ("반응 -15% 이하", rc <= -0.15)):
+        line2(lab, df2[m])
+    big = rc >= 0.08
+    for lab, m in (("반응 +8%+ · 2단계였음", big & (df2["stg"] == 2)), ("반응 +8%+ · 1단계였음", big & (df2["stg"] == 1)),
+                   ("반응 +8%+ · 3·4단계였음", big & df2["stg"].isin([3, 4])), ("반응 +8%+ · 30주선 내려가는 중", big & (df2["slope"] < 0)),
+                   ("반응 +8%+ · 30주선 오르는 중", big & (df2["slope"] > 0)),
+                   ("반응 +8%+ · 2009~2017", big & (df2["d"] < "2018-01-01")), ("반응 +8%+ · 2018~", big & (df2["d"] >= "2018-01-01"))):
+        line2(lab, df2[m])
     for per, m in (("2009~2017", df["d"] < "2018-01-01"), ("2018~", df["d"] >= "2018-01-01")):
         line(f"{per} · 5일 +5% 이상 (많이 오름)", df[m & (df["pre5"] >= 0.05)])
         line(f"{per} · 5일 -5% 이하 (많이 빠짐)", df[m & (df["pre5"] <= -0.05)])
@@ -7032,7 +7052,7 @@ def main(argv=None, fetch=None, universe=None):
         k = ds.searchsorted(d)
         return float(k < len(ds) and (ds[k] - d).days <= days)
     try:
-        earnings_drift_study(earn)
+        earnings_drift_study(earn, frames=frames)
     except Exception as ex:
         print("  [실적 전후] 실패:", ex)
     GRID = [  # (이름, 최대 보유 종목 수, 남는 돈 채우기, 설명, 신호, 소형주 최대 종목 수)
