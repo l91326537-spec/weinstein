@@ -49,8 +49,8 @@ def nasdaq_desc(t):
     return first_sentence(((d.get("CompanyDescription") or {}).get("value")) or "")
 
 
-def yahoo_info(tickers, desc, earn, budget):
-    """영어 소개(없는 종목만)·다음 실적 발표일"""
+def yahoo_info(tickers, desc, earn, budget, earn_set=None):
+    """영어 소개(없는 종목만)·다음 실적 발표일(earn_set 종목만, None이면 전부)"""
     try:
         import yfinance as yf
     except Exception:
@@ -74,6 +74,8 @@ def yahoo_info(tickers, desc, earn, budget):
                     d = nasdaq_desc(t)
                 except Exception as ex:
                     errs.setdefault("nasdaq", repr(ex)[:160])
+        if earn_set is not None and t not in earn_set:
+            return t, d, e, False
         try:                                     # 다음 실적 발표일: calendar → 안 되면 earnings_dates
             cal = tk.calendar
             ed = cal.get("Earnings Date") if isinstance(cal, dict) else None
@@ -193,8 +195,13 @@ def build(desc_tickers, focus, budget=480, mcap=None):
     desc = {k: v for k, v in (prev.get("desc") or {}).items() if v}
     earn = {}
     # 소개 없는 종목을 앞에 (조금씩 채움), 실적일은 focus 종목만
-    need = [t for t in focus] + [t for t in desc_tickers if t not in desc and t not in set(focus)][:400]
-    yahoo_info(need, desc, earn, budget * 0.45)
+    # 실적일은 focus 종목 중 모르는 것·지났거나 14일 안에 다가온 것만 다시 확인 (나머지는 지난 값 사용) → 남는 시간에 소개를 더 채움
+    soon = (dt.date.today() + dt.timedelta(days=14)).isoformat()
+    pe = prev.get("earn") or {}
+    earn_set = {t for t in focus if not (pe.get(t) and pe[t] > soon)}
+    fs = set(focus)
+    need = [t for t in focus if t in earn_set or t not in desc] + [t for t in desc_tickers if t not in desc and t not in fs][:2000]
+    yahoo_info(need, desc, earn, budget * 0.45, earn_set)
     sec, f4, checked = sec_info(focus, prev.get("f4") or {}, max(60, budget - (time.time() - t0)), mcap)
     big = {t for t, m in (mcap or {}).items() if (m or 0) >= RAISE_MAX_MCAP}
     sec.update({t: ({k: x for k, x in v.items() if k != "raise"} if t in big else v) for t, v in (prev.get("sec") or {}).items() if t not in checked and t in set(focus)})   # 이번에 못 본 종목은 지난 값
