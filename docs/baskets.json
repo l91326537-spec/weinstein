@@ -283,6 +283,132 @@
         "DLR",
         "IRM"
       ]
+    },
+    {
+      "name": "비트코인 채굴",
+      "tickers": [
+        "MARA",
+        "RIOT",
+        "CLSK",
+        "CIFR",
+        "HUT",
+        "WULF",
+        "IREN",
+        "CORZ"
+      ]
+    },
+    {
+      "name": "광섬유·광통신",
+      "tickers": [
+        "GLW",
+        "COHR",
+        "LITE",
+        "CIEN",
+        "FN",
+        "AAOI"
+      ]
+    },
+    {
+      "name": "로봇",
+      "tickers": [
+        "ISRG",
+        "SYM",
+        "TER",
+        "ROK",
+        "ZBRA",
+        "CGNX"
+      ]
+    },
+    {
+      "name": "피지컬 AI (자율주행·휴머노이드)",
+      "tickers": [
+        "NVDA",
+        "TSLA",
+        "MBLY",
+        "AUR",
+        "SYM",
+        "OUST",
+        "SERV"
+      ]
+    },
+    {
+      "name": "카지노·스포츠 베팅",
+      "tickers": [
+        "LVS",
+        "WYNN",
+        "MGM",
+        "CZR",
+        "DKNG",
+        "FLUT",
+        "RSI"
+      ]
+    },
+    {
+      "name": "스포츠 (리그·구단·용품)",
+      "tickers": [
+        "TKO",
+        "FWONK",
+        "MANU",
+        "ONON",
+        "NKE",
+        "DKS"
+      ]
+    },
+    {
+      "name": "핀테크",
+      "tickers": [
+        "PYPL",
+        "XYZ",
+        "SOFI",
+        "AFRM",
+        "HOOD",
+        "NU",
+        "TOST"
+      ]
+    },
+    {
+      "name": "신약개발 바이오",
+      "tickers": [
+        "VRTX",
+        "REGN",
+        "ALNY",
+        "AMGN",
+        "GILD",
+        "INSM",
+        "ARGX"
+      ]
+    },
+    {
+      "name": "게임",
+      "tickers": [
+        "TTWO",
+        "RBLX",
+        "U",
+        "NTES"
+      ]
+    },
+    {
+      "name": "전력 (발전·전력망)",
+      "tickers": [
+        "VST",
+        "CEG",
+        "NRG",
+        "TLN",
+        "GEV",
+        "ETN",
+        "PWR"
+      ]
+    },
+    {
+      "name": "항공사",
+      "tickers": [
+        "DAL",
+        "UAL",
+        "LUV",
+        "AAL",
+        "ALK",
+        "JBLU"
+      ]
     }
   ],
   "ideas": [
