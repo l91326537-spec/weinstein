@@ -3152,6 +3152,92 @@ def crash_study(frames, start, capmap, earn):
         line("· 30주선 지킴 · 이후 13주 안 30주선 깨짐", h_[h_["brk13"]])
 
 
+def crash2_study(frames, start, capmap):
+    """사용자 관찰 검증: 2단계 종목이 큰 거래량(2배+)으로 한 주 -15% 넘게 빠졌지만 종가가 30주선 위일 때
+       → 4·13·26주 뒤 급락 전 종가 회복 비율, 수익률 중앙값, 그 사이 30주선(종가 -3%) 이탈 비율. 비교: 같은 급락인데 30주선 아래 마감"""
+    hz = (4, 13, 26)
+    ev = []
+    for t, f in frames.items():
+        c, ma, st, vr, idx = f["close"].values, f["ma30"].values, f["stage"].values, f["vr"].values, f.index
+        n, last = len(f), -99
+        for i in range(1, n - 1):
+            if idx[i] < start or st[i - 1] != 2 or math.isnan(ma[i]) or i - last < 13:
+                continue
+            wk = c[i] / c[i - 1] - 1
+            if wk > -0.15 or (0 if math.isnan(vr[i]) else vr[i]) < 2:
+                continue
+            last = i
+            row = dict(held=c[i] >= ma[i], cap=capmap.get(t), drop=wk * 100)
+            for h in hz:
+                j = min(n - 1, i + h)
+                if i + h >= n:
+                    row.update({f"rec{h}": np.nan, f"r{h}": np.nan, f"brk{h}": np.nan})
+                    continue
+                row[f"rec{h}"] = float((c[i + 1:j + 1] >= c[i - 1]).any())          # 급락 전 종가 회복
+                row[f"r{h}"] = (c[j] / c[i] - 1) * 100
+                row[f"brk{h}"] = float((c[i + 1:j + 1] < ma[i + 1:j + 1] * 0.97).any())
+            ev.append(row)
+    ev = pd.DataFrame(ev)
+    if not len(ev):
+        print("  [급락2] 0건"); return
+    def line(lab, d):
+        if not len(d):
+            print(f"  [급락2] {lab}: 0건"); return
+        parts = " · ".join(f"{h}주 회복 {d[f'rec{h}'].mean() * 100:.0f}% 수익 {d[f'r{h}'].median():+.1f}% 이탈 {d[f'brk{h}'].mean() * 100:.0f}%" for h in hz)
+        print(f"  [급락2] {lab}: {len(d)}건 · {parts}")
+    line("2단계 · 거래량 2배+ · 주간 -15%+ · 종가 30주선 위", ev[ev["held"]])
+    line("같은 급락 · 종가 30주선 아래", ev[~ev["held"]])
+    line("30주선 위 · 대·중형", ev[ev["held"] & (ev["cap"] != "소형")])
+    line("30주선 위 · 소형", ev[ev["held"] & (ev["cap"] == "소형")])
+    line("30주선 위 · 급락 -25% 이상", ev[ev["held"] & (ev["drop"] <= -25)])
+    print("  [급락2] 회복 = 그 기간 안에 급락 전 주 종가 이상으로 마감한 비율 · 이탈 = 주봉 종가가 30주선 -3% 아래로 간 비율 (참고용)")
+
+
+def short4_study(frames, start, capmap):
+    """4단계 종목 숏 (참고용): 30주선이 내려가는 4단계에서 주가가 30주선 근처(고가 97%+)까지 반등했다가 음봉으로 30주선 아래 마감
+       → 다음 주 시가에 숏. 손절: 주봉 종가가 신호 주 고가 위. 청산: 주봉 종가가 30주선 위(4단계 끝) 또는 52주. 비용 왕복 0.3%"""
+    rows = []
+    for t, f in frames.items():
+        o, h, c, ma, sl, st = (f[k].values for k in ("open", "high", "close", "ma30", "slope", "stage"))
+        mk, idx, dv = f["mkt"].values, f.index, f["dollar_vol"].values
+        n, i = len(f), 1
+        while i < n - 2:
+            ok = (idx[i] >= start and st[i] == 4 and not math.isnan(ma[i]) and sl[i] < -S.CFG["flat_pct"] and c[i - 1] < ma[i - 1]
+                  and h[i] >= ma[i] * 0.97 and c[i] < ma[i] and c[i] < o[i] and dv[i] >= S.CFG["min_dollar_vol"] and c[i] >= S.CFG["min_price"])
+            if not ok:
+                i += 1; continue
+            e, stop = o[i + 1], h[i] * 1.01
+            if not (stop > e > 0):
+                i += 1; continue
+            x, why = None, "52주"
+            for j in range(i + 1, min(n, i + 53)):
+                if c[j] >= stop:
+                    x, why = c[j], "손절"; break
+                if c[j] > ma[j]:
+                    x, why = c[j], "30주선 회복"; break
+            if x is None:
+                j = min(n - 1, i + 52); x = c[j]
+            ret = (e / x - 1) * 100 - 0.3                    # 숏 수익 (가격이 내리면 +)
+            R = (e - x) / (stop - e)
+            rows.append(dict(ret=ret, R=R, weeks=j - i, why=why, cap=capmap.get(t), mkt=mk[i], year=idx[i].year))
+            i = j + 1
+    d = pd.DataFrame(rows)
+    if not len(d):
+        print("  [숏] 0건"); return
+    def line(lab, x):
+        if not len(x):
+            print(f"  [숏] {lab}: 0건"); return
+        print(f"  [숏] {lab}: {len(x)}건 · 승률 {(x['ret'] > 0).mean() * 100:.0f}% · 평균 {x['R'].mean():+.2f}R · 수익 중앙값 {x['ret'].median():+.1f}% · 평균 보유 {x['weeks'].mean():.0f}주")
+    line("4단계 30주선 반등 실패 숏 전체", d)
+    line("대·중형", d[d["cap"] != "소형"])
+    line("소형", d[d["cap"] == "소형"])
+    for m in (1, 2, 3, 4):
+        line(f"시장 {m}단계일 때", d[d["mkt"] == m])
+    for a, b in ((2006, 2009), (2010, 2015), (2016, 2021), (2022, 2030)):
+        line(f"{a}~{min(b, 2026)}", d[(d["year"] >= a) & (d["year"] <= b)])
+    print("  [숏] 청산 이유: " + " · ".join(f"{k} {v}건" for k, v in d["why"].value_counts().items()) + " (참고용 · 공매도 비용·배당 미반영)")
+
+
 def pattern_flags(f, k=3):
     """주봉 패턴 (그 주까지 확인된 고점·저점만 사용 → 미래 정보 없음). 고점·저점 = 앞뒤 k주 중 최고·최저 (k주 뒤에 확정)
        hhhl: 최근 고점 2개·저점 2개가 모두 높아짐 / lh: 최근 고점 2개가 낮아짐
@@ -4575,6 +4661,14 @@ def main(argv=None, fetch=None, universe=None):
         crash_study(frames, start, capmap, fetch_earnings(sorted(t for t in frames if capmap.get(t) != "소형")))
     except Exception as ex:
         print("  급락 후 분석 실패:", ex)
+    try:
+        crash2_study(frames, start, capmap)
+    except Exception as ex:
+        print("  [급락2] 분석 실패:", ex)
+    try:
+        short4_study(frames, start, capmap)
+    except Exception as ex:
+        print("  [숏] 분석 실패:", ex)
     try:
         for f in frames.values():
             pattern_flags(f)
