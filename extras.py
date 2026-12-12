@@ -14,7 +14,8 @@ import xml.etree.ElementTree as ET
 import screener as S
 
 SITE = "https://l91326537-spec.github.io/weinstein/data/extra.json"
-RAISE_FORMS = ("S-1", "S-3", "S-3ASR", "F-1", "F-3", "F-3ASR", "424B1", "424B2", "424B3", "424B4", "424B5", "424B7")
+RAISE_FORMS = ("S-1", "S-3", "F-1", "F-3", "424B1", "424B3", "424B4", "424B5", "424B7")   # 424B2(대부분 채권·파생결합)·자동 일괄등록(S-3ASR) 제외
+RAISE_MAX_MCAP = 10e9        # 증자 경고는 시총 100억 달러 미만만 (대형주의 424B는 대부분 회사채 발행)
 RAISE_DAYS, F4_DAYS = 180, 90
 
 
@@ -46,25 +47,35 @@ def yahoo_info(tickers, desc, earn, budget):
         return
     t0 = time.time()
 
+    errs = {}
+
     def one(t):
         if time.time() - t0 > budget:
             return t, None, None, True
         d = e = None
-        try:
-            tk = yf.Ticker(t)
-            if t not in desc:
+        tk = yf.Ticker(t)
+        if t not in desc:
+            try:
                 d = first_sentence((tk.info or {}).get("longBusinessSummary"))
-            cal = tk.calendar or {}
+            except Exception as ex:
+                errs.setdefault("info", repr(ex)[:160])
+        try:                                     # 다음 실적 발표일: calendar → 안 되면 earnings_dates
+            cal = tk.calendar
             ed = cal.get("Earnings Date") if isinstance(cal, dict) else None
             if ed:
                 ed = ed if isinstance(ed, (list, tuple)) else [ed]
                 e = min(str(x)[:10] for x in ed)
-        except Exception:
-            pass
+            else:
+                df = tk.get_earnings_dates(limit=4)
+                if df is not None and len(df):
+                    fut = [str(x)[:10] for x in df.index if str(x)[:10] >= dt.date.today().isoformat()]
+                    e = min(fut) if fut else None
+        except Exception as ex:
+            errs.setdefault("cal", repr(ex)[:160])
         return t, d, e, False
 
     done = skipped = 0
-    with cf.ThreadPoolExecutor(6) as ex:
+    with cf.ThreadPoolExecutor(3) as ex:
         for t, d, e, late in ex.map(one, tickers):
             if late:
                 skipped += 1
@@ -74,7 +85,7 @@ def yahoo_info(tickers, desc, earn, budget):
                 desc[t] = d
             if e:
                 earn[t] = e
-    print(f"  야후 소개·실적일: {done}종목 확인, 시간 한도로 {skipped}종목은 다음에")
+    print(f"  야후 소개·실적일: {done}종목 확인, 시간 한도로 {skipped}종목은 다음에 · 오류 예: {errs or '없음'}")
 
 
 def _f4_parse(xml):
@@ -100,7 +111,7 @@ def _f4_parse(xml):
     return name, title, round(buy), round(sell)
 
 
-def sec_info(tickers, prev_f4, budget):
+def sec_info(tickers, prev_f4, budget, mcap=None):
     """종목별 최근 증자 공시와 내부자 매수·매도 (Form 4는 접수번호별로 저장해 다시 받지 않음)"""
     t0 = time.time()
     try:
@@ -129,7 +140,7 @@ def sec_info(tickers, prev_f4, budget):
             age = (today - dt.date.fromisoformat(fd)).days
             if age > max(RAISE_DAYS, F4_DAYS):
                 break                                   # 최신순이라 오래된 건 그만
-            if fm in RAISE_FORMS and age <= RAISE_DAYS:
+            if fm in RAISE_FORMS and age <= RAISE_DAYS and ((mcap or {}).get(t) or 0) < RAISE_MAX_MCAP:
                 raise_.append([fd, fm])
             elif fm == "4" and age <= F4_DAYS:
                 r = prev_f4.get(acc)
@@ -160,7 +171,7 @@ def sec_info(tickers, prev_f4, budget):
     return out, f4, checked
 
 
-def build(desc_tickers, focus, budget=480):
+def build(desc_tickers, focus, budget=480, mcap=None):
     """desc_tickers: 영어 소개를 붙일 전체 종목, focus: 실적일·SEC를 볼 종목(보유·관심·바구니·후보)"""
     t0 = time.time()
     prev = load_prev()
@@ -169,8 +180,9 @@ def build(desc_tickers, focus, budget=480):
     # 소개 없는 종목을 앞에 (조금씩 채움), 실적일은 focus 종목만
     need = [t for t in focus] + [t for t in desc_tickers if t not in desc and t not in set(focus)][:400]
     yahoo_info(need, desc, earn, budget * 0.45)
-    sec, f4, checked = sec_info(focus, prev.get("f4") or {}, max(60, budget - (time.time() - t0)))
-    sec.update({t: v for t, v in (prev.get("sec") or {}).items() if t not in checked and t in set(focus)})   # 이번에 못 본 종목은 지난 값
+    sec, f4, checked = sec_info(focus, prev.get("f4") or {}, max(60, budget - (time.time() - t0)), mcap)
+    big = {t for t, m in (mcap or {}).items() if (m or 0) >= RAISE_MAX_MCAP}
+    sec.update({t: ({k: x for k, x in v.items() if k != "raise"} if t in big else v) for t, v in (prev.get("sec") or {}).items() if t not in checked and t in set(focus)})   # 이번에 못 본 종목은 지난 값
     earn = {**(prev.get("earn") or {}), **earn}
     earn = {t: d for t, d in earn.items() if d >= dt.date.today().isoformat()}
     print(f"  참고 정보 완료: 소개 {len(desc)} · 실적일 {len(earn)} · SEC {len(sec)} ({time.time() - t0:.0f}초)")

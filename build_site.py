@@ -357,7 +357,7 @@ def main(fetch=None, universe=None):
         focus = list(dict.fromkeys(ko + bt + mine + [c["t"] for c in sorted(cands, key=lambda c: -c["score"]) if c["score"] >= 60]))
         focus = [t for t in focus if t in dfs and "=" not in t and not t.startswith("^") and not t.endswith((".KS", ".KQ"))]
         allt = [x["t"] for x in index if x.get("k") == "stock" and not x["t"].endswith((".KS", ".KQ"))]
-        ex = extras.build(allt, focus)
+        ex = extras.build(allt, focus, mcap={x["t"]: x.get("mc") for x in index})
         with open(os.path.join(DATA, "extra.json"), "w", encoding="utf-8") as fh:
             json.dump(ex, fh, ensure_ascii=False, separators=(",", ":"))
         summary["extraUpdated"] = ex.get("updated")
