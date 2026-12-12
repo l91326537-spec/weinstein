@@ -847,7 +847,7 @@ async function weekOrders() {
   for (const c of pool) {
     if (buys.length >= slots) break;
     let o = null;
-    if (c.signal === "돌파" && c.bkBuy && c.bkStatus === "돌파 대기") {
+    if (c.signal === "돌파" && c.bkBuy && (c.bkStatus === "돌파 대기" || c.bkStatus === "돌파 후 되돌림")) {
       o = { kind: "스톱 지정가", stopPx: c.bkBuy, limit: Math.min(c.bkBuy * 1.02, c.bkMax || 1e12), entry: c.bkBuy, sl: c.bkStop, note: "가격이 스톱가에 닿으면 지정가로 매수 · 시가가 지정가 위면 체결 안 됨(갭 추격 금지)" };
     } else if (c.signal === "돌파" && c.bkBuy && c.bkStatus === "돌파함 · 매수 가능") {
       o = { kind: "지정가", limit: c.bkMax, entry: Math.min(c.close, c.bkMax), sl: c.bkStop, note: `이미 돌파함 · 월요일 ${fmt(c.bkMax)} 이하에서만 매수 (추격 한도)` };
@@ -1284,7 +1284,7 @@ async function weekCheck() {
     judge(c.t, c.n, c.s, lineOf(c), c.close, c.score, c.ext, c.cap, `${BUY_SCORE}점+ 돌파`, c.bkStop, "");
   buys.sort((a, b) => a.v.length - b.v.length || (b.score ?? 0) - (a.score ?? 0));
   waits.sort((a, b) => (b.over ?? -99) - (a.over ?? -99));
-  const near = SUM.candidates.filter(c => c.signal === "돌파" && c.score >= BUY_SCORE && c.cap !== "소형" && !heldT.has(c.t) && c.bkStatus === "돌파 대기").length;
+  const near = SUM.candidates.filter(c => c.signal === "돌파" && c.score >= BUY_SCORE && c.cap !== "소형" && !heldT.has(c.t) && (c.bkStatus === "돌파 대기" || c.bkStatus === "돌파 후 되돌림")).length;
   return { W_, hold, idx, buys, waits, s, near };
 }
 function checkText(C) {

@@ -68,7 +68,14 @@ def buy_plan(r):
     bs, chase = S.CFG["breakout_stop_pct"], S.CFG["breakout_chase_pct"]
     c, res, bl, ma = r["close"], r.get("res"), r.get("brk_level"), r.get("ma30")
     plan = {}
-    if res and c <= res:
+    alive = bool(r.get("brk_week") and bl and c >= bl * (1 - bs / 100))   # 최근 3주 안 돌파가 아직 살아 있음 (돌파선 -5% 위)
+    if alive and c < bl:
+        # 돌파 뒤 돌파선 아래로 되돌림: 새 고점을 돌파선으로 올리지 않고 처음 돌파선 유지 (DD 사례: 158.87 돌파 → 162.6 고점 → 154.78)
+        b = bl * 1.005
+        plan.update(bkStatus="돌파 후 되돌림", bkBuy=r2(b), bkMax=r2(bl * (1 + chase / 100)), bkStop=r2(b * (1 - bs / 100)))
+    elif alive and c <= bl * (1 + chase / 100):
+        plan.update(bkStatus="돌파함 · 매수 가능", bkBuy=r2(bl * 1.005), bkMax=r2(bl * (1 + chase / 100)), bkStop=r2(c * (1 - bs / 100)))
+    elif res and c <= res:
         b = res * 1.005
         plan.update(bkStatus="돌파 대기", bkBuy=r2(b), bkMax=r2(res * (1 + chase / 100)), bkStop=r2(b * (1 - bs / 100)))
     elif bl:
@@ -110,7 +117,8 @@ def stock_payload(r):
              stopPct=r2(r["stop_pct"], 1), rs=r2(r["rs"], 1), vr=r2(r["vr"], 1), brkVr=r2(r.get("brk_vr"), 1),
              volGrade=r["volGrade"], rsGrade=r["rsGrade"], breakdown=r["breakdown"], caps=r["caps"],
              sectorStage=r.get("sector_stage"), kind=r.get("kind") or "",
-             bkLine=r2(r["res"] if r.get("res") and r["close"] <= r["res"] else r.get("brk_level")),
+             bkLine=r2(r.get("brk_level") if (r.get("brk_week") and r.get("brk_level") and r["close"] >= r["brk_level"] * (1 - S.CFG["breakout_stop_pct"] / 100))
+                       else r["res"] if r.get("res") and r["close"] <= r["res"] else r.get("brk_level")),
              mvN=int(r.get("mv_n") or 0), mvOk=bool(r.get("minervini")), sqz=bool(r.get("squeeze")), tags=r.get("tags") or [])
     d.update(buy_plan(r))
     return d
