@@ -3295,16 +3295,38 @@ def pullback_vol_study(frames, cal, base_run, ms0, mp, fill, msmall, capmap, buc
     if pb.any():
         x1, x2 = feats(s_all[pb])
         pbv[pb], dnmax[pb] = x1, x2
-    for nm, cond, pts in (("조정 없음 (지금)", None, 0), ("거래량 늘어난 풀백 -8", pbv >= 1.3, -8),
-                          ("하락 주 거래량 2배+ 풀백 -8", dnmax >= 2, -8), ("거래량 줄어든 풀백 +5", pbv < 0.7, 5)):
-        sg = s_all.copy()
-        if cond is not None:
-            mm = pb & cond
-            sg.loc[mm, "score"] = sg.loc[mm, "score"] + pts
+    sc = s_all["score"].values
+    V = [("조정 없음 (지금)", np.zeros(len(sc))),
+         ("거래량 늘어난 풀백(1.3배+) -8", np.where(pb & (pbv >= 1.3), -8, 0)),
+         ("거래량 늘어난 풀백(1.3배+) -5", np.where(pb & (pbv >= 1.3), -5, 0)),
+         ("거래량 늘어난 풀백(1.2배+) -8", np.where(pb & (pbv >= 1.2), -8, 0)),
+         ("하락 주 거래량 2배+ 풀백 -8", np.where(pb & (dnmax >= 2), -8, 0)),
+         ("늘어난 -8 + 크게 줄어든(0.7배 미만) +5", np.where(pb & (pbv >= 1.3), -8, 0) + np.where(pb & (pbv < 0.7), 5, 0))]
+    rng = np.random.default_rng(61)
+    plan = [(int(rng.integers(0, 53)), int(rng.integers(0, 1 << 30))) for _ in range(8)]
+    res = {}
+    for nm, adj in V:
+        sg = s_all.assign(score=np.clip(sc + adj, 0, 100))
         e_, t_ = run_portfolio(sg, frames, cal, ms0, max_pos=mp, fill=fill, max_small=msmall, caps=capmap)
         rows.append(curve_row(f"[풀백 거래량] {nm}", f"거래 {len(t_)}건", e_["equity"]))
         r_ = rows[-1]
         print(f"  {r_['name']}: 연평균 {f_(r_['c'].get('cagr'))}% · 최대낙폭 {f_(r_['c'].get('mdd'))}% · ~2015 {f_(r_['a'].get('cagr'))}% · 2016~ {f_(r_['b'].get('cagr'))}% · 2008 {f_(r_['y08'])}% · 2022 {f_(r_['y22'])}%")
+        cg, md, t0 = [], [], time.time()
+        for k, seed in plan:
+            if time.time() - t0 > 300:
+                break
+            r2 = np.random.default_rng(seed)
+            cal2 = cal[k:]
+            sg2 = sg[sg["entry_date"] >= cal2[0]]
+            sg2 = sg2.assign(score=np.clip(sg2["score"] + r2.uniform(-3, 3, len(sg2)), 0, 100), rk=r2.random(len(sg2)))
+            e2, _ = run_portfolio(sg2, frames, cal2, ms0, max_pos=mp, fill=fill, max_small=msmall, caps=capmap, order="rk")
+            c_ = stats_curve(e2["equity"]); cg.append(c_.get("cagr", np.nan)); md.append(c_.get("mdd", np.nan))
+        res[nm] = (cg, md)
+    base, bmd = res[V[0][0]]
+    for nm, (cg, md) in res.items():
+        win = "" if nm == V[0][0] else (f" · 지금보다 연평균 나은 횟수 {sum(1 for x, y in zip(cg, base) if x > y)}/{min(len(cg), len(base))}"
+                                        f" · 낙폭 나은 횟수 {sum(1 for x, y in zip(md, bmd) if x > y)}/{min(len(md), len(bmd))}")
+        print(f"  [풀백 거래량 흔들기 {len(cg)}번] {nm}: 연평균 중앙값 {f_(np.nanmedian(cg) if cg else np.nan)}% · 최대낙폭 중앙값 {f_(np.nanmedian(md) if md else np.nan)}%{win}")
     return rows
 
 
