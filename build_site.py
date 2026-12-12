@@ -354,7 +354,7 @@ def main(fetch=None, universe=None):
         except Exception:
             ko = []
         mine = [t for t, v in uni.items() if v.get("mine")]
-        focus = list(dict.fromkeys(ko + bt + mine + [c["t"] for c in sorted(cands, key=lambda c: -c["score"]) if c["score"] >= 60]))
+        focus = list(dict.fromkeys(bt + mine + [c["t"] for c in sorted(cands, key=lambda c: -c["score"]) if c["score"] >= 60] + ko))   # 시간 한도가 있어 중요한 종목부터
         focus = [t for t in focus if t in dfs and "=" not in t and not t.startswith("^") and not t.endswith((".KS", ".KQ"))]
         allt = [x["t"] for x in index if x.get("k") == "stock" and not x["t"].endswith((".KS", ".KQ"))]
         ex = extras.build(allt, focus, mcap={x["t"]: x.get("mc") for x in index})
