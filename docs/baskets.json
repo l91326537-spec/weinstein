@@ -247,13 +247,11 @@
       ]
     },
     {
-      "name": "데이터센터·통신 리츠",
+      "name": "통신탑 리츠",
       "tickers": [
-        "EQIX",
-        "DLR",
-        "IRM",
         "AMT",
-        "CCI"
+        "CCI",
+        "SBAC"
       ]
     },
     {
@@ -276,6 +274,14 @@
         "COTY",
         "IPAR",
         "OLPX"
+      ]
+    },
+    {
+      "name": "데이터센터 리츠",
+      "tickers": [
+        "EQIX",
+        "DLR",
+        "IRM"
       ]
     }
   ],
