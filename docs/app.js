@@ -31,12 +31,12 @@ function grade9(label, g) {
 /* ---------- 저장 (이 기기에만) ---------- */
 const STORE_KEY = "stage_app_v1";
 const store = (() => {
-  let d = { settings: { account: 10000000, riskPct: 1, maxPos: 6 }, holdings: [], trades: [], baskets: [], watch: [] };
+  let d = { settings: { account: 10000000, riskPct: 1, maxPos: 6 }, holdings: [], trades: [], baskets: [], watch: [], fills: [] };
   try { const raw = localStorage.getItem(STORE_KEY); if (raw) d = Object.assign(d, JSON.parse(raw)); } catch (e) { }
   return {
     get: () => d,
     save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(d)); return true; } catch (e) { toast("저장하지 못했습니다. 백업을 받아 두세요."); return false; } },
-    replace(n) { d = Object.assign({ settings: {}, holdings: [], trades: [], baskets: [], watch: [] }, n); this.save(); }
+    replace(n) { d = Object.assign({ settings: {}, holdings: [], trades: [], baskets: [], watch: [], fills: [] }, n); this.save(); }
   };
 })();
 
@@ -451,6 +451,7 @@ async function viewStock(v, t) {
       ${bs.length ? `<div class="row" style="gap:6px">${bs.map(b => `<a class="pill st1" style="text-decoration:none" href="${b.href}">${esc(b.name)}</a>`).join("")}</div>` : `<p class="note">이 종목이 들어 있는 바구니가 없어요. <a href="#baskets">바구니</a>에서 직접 만들 수 있어요.</p>`}
       ${wt ? `<p class="note">관심 종목 · 돌파선 ${fmt(wt.line ?? lineOf(td))}${wt.note ? " · " + esc(wt.note) : ""} → 금요일 종가가 이 위면 주간 점검표에 매수 대상으로 떠요.</p>` : ""}
       <div id="conf"></div></section>`; })()}
+  <div id="infoc"></div>
   ${secMembers(t)}
   ${td.score != null ? `<section class="card"><h3>매수 계획</h3>
     <div class="kv">
@@ -491,6 +492,7 @@ async function viewStock(v, t) {
   window.onresize = () => { if (document.body.contains(box)) draw(); };
   const bb = $("#buyBtn", v); if (bb) bb.onclick = () => buySheet(td, qty, viol);
   $("#watchBtn", v).onclick = () => watchSheet(td.t, lineOf(td));
+  loadExtra().then(() => { const el = $("#infoc", v); if (el && document.body.contains(el)) el.outerHTML = infoCard(td.t); });
   if (!held && td.score != null && !INDEX_T.has(td.t)) portfolioMix().then(M => { const c = buyConflicts(td.t, td.sector, M), el = $("#conf", v); if (el && c.length && document.body.contains(el)) el.innerHTML = `<div class="warn">보유 규칙: ${c.map(esc).join(" · ")}</div>`; });
 }
 
@@ -689,7 +691,8 @@ async function benchRet(t, from, to) {
 }
 async function viewJournal(v) {
   const T = store.get().trades.slice().sort((a, b) => b.sellDate.localeCompare(a.sellDate));
-  v.innerHTML = `<div class="row between"><h1>매매일지</h1><a class="btn sm" href="#settings">설정·백업</a></div><div id="js"><div class="empty">계산 중…</div></div>`;
+  v.innerHTML = `<div class="row between"><h1>매매일지</h1><span class="btns"><a class="btn sm" href="#perf">내 성적 비교</a><button class="btn sm" id="jimp">기록 붙여넣기</button></span></div><div id="js"><div class="empty">계산 중…</div></div>`;
+  $("#jimp", v).onclick = importSheet;
   if (!T.length) { $("#js", v).innerHTML = `<div class="empty">아직 매도한 거래가 없습니다.<br>보유 화면에서 '매도 기록'을 하면 여기에 쌓여요.</div>`; return; }
   const rows = [];
   for (const t of T) {
@@ -1240,13 +1243,14 @@ function watchSheet(t, line, note) {
 const CHASE_LIM = 3, EXT_MAX = 15;
 async function weekCheck() {
   const d = store.get(), s = d.settings;
+  await loadExtra();
   const W_ = await holdWarnings(), M = W_.M;
   const hold = [];
   for (const r of M.rows) {
     if (!r.td) { hold.push({ t: r.h.t, nodata: true }); continue; }
     const st = holdStatus(r.td, r.h), close = st.close, stop = st.stop, dist = (close - stop) / close * 100;
     const act = r.td.stage === 4 ? ["매도", "4단계", "st4"] : close < stop ? ["매도", "종가 < 손절선", "st4"] : dist < 5 ? ["주의", "손절선 5% 안", "st3"] : r.td.stage === 3 ? ["유지", "3단계 · 지켜보기", "st3"] : ["유지", "", "st2"];
-    hold.push({ t: r.h.t, close, stop, dist, stage: r.td.stage, label: r.td.label, act, shares: r.h.shares });
+    hold.push({ t: r.h.t, close, stop, dist, stage: r.td.stage, label: r.td.label, act, shares: r.h.shares, earn: earnOf(r.h.t) });
   }
   const ord = h => h.nodata ? 3 : h.act[0] === "매도" ? 0 : h.act[0] === "주의" ? 1 : 2;
   hold.sort((a, b) => ord(a) - ord(b) || (a.dist ?? 999) - (b.dist ?? 999));
@@ -1264,7 +1268,8 @@ async function weekCheck() {
     if (cap === "소형") v.push("소형주");
     v.push(...buyConflicts(t, sector, M));
     const limit = line * (1 + CHASE_LIM / 100), stop = stopPx ?? close * 0.95;
-    buys.push({ t, n, line, close, over, score, ext, src, note, v, limit, limit2: line * 1.02, stop, qty: orderQty(t, Math.min(close, limit), stop, s) });
+    const e = earnOf(t), info = [e && e.n <= EARN_WARN ? `실적 발표 ${e.n}일 뒤 (${e.d})` : "", raiseOf(t) ? `⚠ 증자 공시 ${raiseOf(t)[0][0]}` : ""].filter(Boolean);
+    buys.push({ t, n, line, close, over, score, ext, src, note: [note, ...info].filter(Boolean).join(" · "), v, limit, limit2: line * 1.02, stop, qty: orderQty(t, Math.min(close, limit), stop, s) });
   };
   for (const w of watchList()) {
     if (heldT.has(w.t)) continue;
@@ -1313,7 +1318,7 @@ async function viewCheck(v) {
   ${SUM.worst === 4 ? `<div class="warn">시장 4단계: 신규 매수 없음, 지수도 매도</div>` : SUM.worst === 3 ? `<div class="warn">시장 3단계: 새 매수는 조심 (점수에 -10 반영됨)</div>` : ""}
   <section class="card"><h2>1. 보유 종목 손절선</h2>
     ${C.hold.length ? `<div class="tw"><table><thead><tr><th class="l">종목</th><th>금요일 종가</th><th>손절선</th><th>거리</th><th>단계</th><th class="l">판단</th></tr></thead><tbody>
-      ${C.hold.map(h => h.nodata ? `<tr><td class="l mono">${esc(h.t)}</td><td colspan="5" class="l muted">데이터 없음</td></tr>` : `<tr><td class="l"><a class="mono" style="font-weight:800" href="#stock/${encodeURIComponent(h.t)}">${esc(h.t)}</a></td><td>${fmt(h.close)}</td><td style="color:var(--s4)">${fmt(h.stop)}</td><td><b class="${h.dist < 5 ? "neg" : ""}">${h.dist < 0 ? "이탈" : pct(-h.dist)}</b></td><td>${pill(h.stage)}</td><td class="l" style="white-space:normal"><span class="pill ${h.act[2]}">${h.act[0]}</span>${h.act[1] ? `<div class="muted" style="font-size:11px">${esc(h.act[1])}</div>` : ""}</td></tr>`).join("")}
+      ${C.hold.map(h => h.nodata ? `<tr><td class="l mono">${esc(h.t)}</td><td colspan="5" class="l muted">데이터 없음</td></tr>` : `<tr><td class="l"><a class="mono" style="font-weight:800" href="#stock/${encodeURIComponent(h.t)}">${esc(h.t)}</a></td><td>${fmt(h.close)}</td><td style="color:var(--s4)">${fmt(h.stop)}</td><td><b class="${h.dist < 5 ? "neg" : ""}">${h.dist < 0 ? "이탈" : pct(-h.dist)}</b></td><td>${pill(h.stage)}</td><td class="l" style="white-space:normal"><span class="pill ${h.act[2]}">${h.act[0]}</span>${h.act[1] ? `<div class="muted" style="font-size:11px">${esc(h.act[1])}</div>` : ""}${h.earn && h.earn.n <= EARN_WARN ? `<div style="font-size:11px;color:var(--s3);font-weight:700">실적 ${h.earn.n}일 뒤</div>` : ""}</td></tr>`).join("")}
     </tbody></table></div><p class="note">거리 = 손절선까지 얼마나 떨어져야 하는지(금요일 종가 기준). '이탈'은 금요일 종가가 손절선 아래 → 월요일 매도. 5% 안이면 '주의'. 손절선은 보유 화면의 '수정'에서 바꿔요.</p>` : `<p class="note">보유 종목이 없어요.</p>`}
     ${C.idx.map(o => `<div class="row between"><span><b class="mono">${o.t}</b> <span class="muted" style="font-size:12px">${o.t === "VOO" ? "S&P500(SPY) 기준 · " : ""}30주선 ${fmt(o.x.ma30)} · 종가 ${fmt(o.x.close)}</span></span><span class="pill ${o.x.out ? "st4" : "st2"}">${o.x.out ? "매도 신호" : "유지"}</span></div>`).join("")}
   </section>
@@ -1340,18 +1345,192 @@ async function viewCheck(v) {
   };
 }
 
+/* ---------- 참고 정보: 회사 소개·실적 발표일·SEC (data/extra.json, desc.json) ---------- */
+let EXTRA = null, DESC = null;
+async function loadExtra() {
+  if (EXTRA && DESC) return;
+  const get = async (u, d) => { try { const r = await fetch(u); return r.ok ? await r.json() : d; } catch (e) { return d; } };
+  [EXTRA, DESC] = await Promise.all([EXTRA || get(`data/extra.json?u=${encodeURIComponent(SUM?.updated || "")}`, {}), DESC || get("desc.json", {})]);
+}
+const daysTo = d => Math.round((new Date(d + "T00:00:00") - new Date(today() + "T00:00:00")) / 86400000);
+const usd = x => x >= 1e6 ? `$${(x / 1e6).toFixed(1)}M` : x >= 1e3 ? `$${Math.round(x / 1e3)}K` : `$${Math.round(x)}`;
+const EARN_WARN = 14;
+function earnOf(t) { const d = EXTRA?.earn?.[t]; if (!d) return null; const n = daysTo(d); return n < 0 ? null : { d, n }; }
+function raiseOf(t) { const r = EXTRA?.sec?.[t]?.raise; return r && r.length ? r : null; }
+/* 종목 화면 '회사 소개·일정·공시' 카드 */
+function infoCard(t) {
+  const ko = DESC?.[t], en = EXTRA?.desc?.[t], e = earnOf(t), sec = EXTRA?.sec?.[t] || {}, ins = sec.ins;
+  if (!ko && !en && !e && !sec.raise && !ins) return "";
+  return `<section class="card"><h3>회사 소개 · 일정 · 공시</h3>
+    ${ko ? `<p style="margin:0">${esc(ko)}</p>` : ""}${en ? `<p class="note" lang="en">${esc(en)}</p>` : ""}
+    ${e ? `<div class="${e.n <= EARN_WARN ? "warn" : "ok"}" style="font-weight:600">다음 실적 발표 ${esc(e.d)} (${e.n === 0 ? "오늘" : e.n + "일 뒤"})${e.n <= EARN_WARN ? " · 2주 안: 발표 주에는 갭이 커서 손절선보다 더 잃을 수 있어요" : ""}</div>` : ""}
+    ${sec.raise ? `<div class="warn">⚠ 최근 증자 관련 공시: ${sec.raise.slice(0, 3).map(([d, f]) => `${esc(d)} ${esc(f)}`).join(" · ")}<br><span style="font-weight:500">S-3·S-1은 주식을 새로 팔 수 있게 등록하는 서류, 424B는 실제 발행 조건이에요. 주식 수가 늘어 주가가 눌릴 수 있어요(특히 소형주). 대형주의 채권 발행 424B2도 섞일 수 있으니 참고만.</span></div>` : ""}
+    ${ins ? `<div class="${ins.buyN >= 2 ? "ok" : ""}" style="font-size:13px">내부자 장내 거래 (최근 90일): 매수 ${ins.buyN}명 ${ins.buy ? usd(ins.buy) : "–"} · 매도 ${ins.sell ? usd(ins.sell) : "–"}${ins.buyN >= 2 ? " · 여러 임원이 직접 삼(클러스터 매수)" : ""}
+      <div class="muted" style="font-size:12px">${ins.last.slice(0, 4).map(x => `${esc(x[0])} ${esc(x[1])}${x[2] ? " (" + esc(x[2]) + ")" : ""} ${x[3] ? "매수 " + usd(x[3]) : ""}${x[4] ? " 매도 " + usd(x[4]) : ""}`).join("<br>")}</div></div>` : ""}
+    <p class="note">참고용이에요 (SEC 공시·야후 자료, 매매 규칙에는 안 씀). 임원 매도는 세금·보상 때문인 경우가 많아 매수보다 의미가 약해요.</p></section>`;
+}
+
+/* ---------- 기록 붙여넣기 (키움 엑셀/CSV, 또는 Claude가 스크린샷에서 만든 텍스트) ---------- */
+/* 체결: 날짜, 티커, 매수/매도, 수량, 가격 / 잔고: 티커, 보유수량, 매입가. 첫 줄이 제목이면 열 이름으로, 아니면 한 줄씩 알아서 읽음 */
+const COLS = { date: /일자|날짜|체결일|거래일|date/i, t: /티커|종목코드|코드|심볼|symbol|ticker/i, name: /종목명|name/i, side: /구분|매매|매수.?매도|side|type/i,
+  hold: /보유수량|잔고수량|보유/i, avg: /매입가|평균단가|매입단가|평균가|avg/i, qty: /^(체결)?수량$|qty|shares|quantity|체결수량|매매수량/i, price: /단가|가격|체결가|price/i };   // 평균단가가 '가격'으로 잡히지 않게 매입가를 먼저
+const normDate = s => { const m = String(s).match(/(20\d\d)[.\-/년\s]*(\d{1,2})[.\-/월\s]*(\d{1,2})/); return m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : null; };
+const numOf = s => { const x = String(s ?? "").replace(/[,$₩원주\s]/g, ""); return x === "" || isNaN(+x) ? null : +x; };
+const sideOf = s => /매수|buy|^b$/i.test(s) ? "buy" : /매도|sell|^s$/i.test(s) ? "sell" : null;
+function tickerOf(s) {
+  const x = String(s || "").trim().toUpperCase().replace(/^US/, "");
+  if (SUM.index.some(i => i.t === x)) return x;
+  const n = String(s || "").trim().toUpperCase();
+  const hit = n.length >= 4 && SUM.index.find(i => (i.n || "").toUpperCase().startsWith(n));
+  return hit ? hit.t : null;
+}
+function parseRecords(text) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const split = l => l.includes("\t") ? l.split("\t") : l.includes(",") && !/^\d[\d,]*$/.test(l) ? l.split(",") : l.split(/\s+/);
+  const out = { fills: [], hold: [], bad: [] };
+  if (!lines.length) return out;
+  const head = split(lines[0]).map(x => x.trim());
+  const col = {}; Object.entries(COLS).forEach(([k, re]) => { const i = head.findIndex(h => re.test(h) && !Object.values(col).includes(head.indexOf(h))); if (i >= 0) col[k] = i; });
+  const hasHead = Object.keys(col).length >= 2 && !normDate(lines[0]);
+  for (const l of hasHead ? lines.slice(1) : lines) {
+    const c = split(l).map(x => x.trim());
+    let r = null;
+    if (hasHead) {
+      const t = tickerOf(c[col.t]) || tickerOf(c[col.name]);
+      if (col.hold != null && col.date == null) { const q = numOf(c[col.hold]), a = numOf(c[col.avg]); if (t && q > 0 && a > 0) r = { kind: "hold", t, qty: q, avg: a }; }
+      else { const d = normDate(c[col.date]), s = sideOf(c[col.side] || ""), q = numOf(c[col.qty]), p = numOf(c[col.price]); if (t && d && s && q > 0 && p > 0) r = { kind: "fill", date: d, t, side: s, qty: q, price: p }; }
+    } else {
+      const d = normDate(l), s = c.map(sideOf).find(Boolean), t = c.map(tickerOf).find(Boolean);
+      const nums = c.filter(x => !normDate(x) && !tickerOf(x) && !sideOf(x)).map(numOf).filter(x => x != null && x > 0);
+      if (t && d && s && nums.length >= 2) r = { kind: "fill", date: d, t, side: s, qty: nums[0], price: nums[1] };
+      else if (t && !d && nums.length >= 2) r = { kind: "hold", t, qty: nums[0], avg: nums[1] };
+    }
+    if (!r) out.bad.push(l); else if (r.kind === "hold") out.hold.push(r); else out.fills.push(r);
+  }
+  return out;
+}
+function importSheet() {
+  openSheet(`<h2>기록 붙여넣기</h2>
+    <p class="note">키움 엑셀(체결내역·잔고)을 복사해 붙이거나, 체결내역 스크린샷을 Claude에게 보내 "앱 붙여넣기 형식으로" 바꿔 달라고 한 텍스트를 붙이세요. 이 휴대폰에만 저장돼요.</p>
+    <p class="note mono">체결: 2026-09-01, ILMN, 매수, 10, 200<br>잔고: ILMN, 10, 200 (티커, 보유수량, 매입가)</p>
+    <form class="form" id="impf"><textarea id="imp_t" rows="8" style="border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;font-size:14px;color:var(--fg);font-family:var(--mono)"></textarea>
+      <div id="imp_prev" class="note"></div>
+      <div class="btns"><button class="btn" type="button" id="imp_chk">읽어 보기</button><button class="btn primary" type="submit" id="imp_ok" disabled>저장</button><button class="btn" type="button" id="imp_x">취소</button></div></form>`, sh => {
+    let P = null;
+    $("#imp_x", sh).onclick = closeSheet;
+    $("#imp_chk", sh).onclick = () => {
+      P = parseRecords($("#imp_t", sh).value);
+      $("#imp_prev", sh).innerHTML = `체결 <b>${P.fills.length}</b>건 · 잔고 <b>${P.hold.length}</b>종목${P.bad.length ? ` · 못 읽은 줄 <b class="neg">${P.bad.length}</b> (예: ${esc(P.bad[0].slice(0, 40))})` : ""}
+        ${P.fills.slice(0, 5).map(f => `<br>${esc(f.date)} ${esc(f.t)} ${f.side === "buy" ? "매수" : "매도"} ${f.qty} × ${fmt(f.price)}`).join("")}
+        ${P.hold.slice(0, 5).map(h => `<br>잔고 ${esc(h.t)} ${h.qty}주 · 매입가 ${fmt(h.avg)}`).join("")}
+        ${P.hold.length ? `<br>잔고는 보유 화면에 반영돼요(이미 있는 종목은 수량·매입가만 바꿈, 새 종목 손절은 매입가 -5%로 넣으니 꼭 고치세요).` : ""}`;
+      $("#imp_ok", sh).disabled = !(P.fills.length || P.hold.length);
+    };
+    $("#impf", sh).onsubmit = e => {
+      e.preventDefault(); if (!P) return;
+      const d = store.get(); d.fills = d.fills || [];
+      const key = f => [f.date, f.t, f.side, f.qty, f.price].join("|"), have = new Set(d.fills.map(key));
+      const add = P.fills.filter(f => !have.has(key(f)));
+      d.fills.push(...add.map(f => ({ date: f.date, t: f.t, side: f.side, qty: f.qty, price: f.price })));
+      for (const h of P.hold) {
+        const ex = d.holdings.find(x => x.t === h.t);
+        if (ex) { ex.shares = h.qty; ex.buyPrice = h.avg; }
+        else d.holdings.push({ id: uid(), t: h.t, buyDate: today(), buyPrice: h.avg, initStop: +(h.avg * 0.95).toFixed(2), shares: h.qty, note: "붙여넣기", violations: [], scoreAtBuy: null });
+      }
+      store.save(); closeSheet(); toast(`체결 ${add.length}건${P.hold.length ? ` · 잔고 ${P.hold.length}종목` : ""} 저장했어요`); route();
+    };
+  });
+}
+
+/* ---------- 화면: 내 성적 비교 (내 계좌 vs 같은 날 같은 돈을 QQQ·SPY에) ---------- */
+/* 매수할 때 계좌 안 현금(매도 대금)이 모자란 만큼을 '새로 넣은 돈'으로 보고, QQQ·SPY 쪽은 그 돈을 같은 주에 지수에 넣었다고 계산. 주봉 종가 · 달러 기준 */
+function fillsFromJournal() {
+  const d = store.get(), F = [];
+  for (const h of d.holdings) F.push({ date: h.buyDate, t: h.t, side: "buy", qty: +h.shares, price: +h.buyPrice });
+  for (const x of d.trades) { F.push({ date: x.buyDate, t: x.t, side: "buy", qty: +x.shares, price: +x.buyPrice }); F.push({ date: x.sellDate, t: x.t, side: "sell", qty: +x.shares, price: +x.sellPrice }); }
+  return F;
+}
+async function perfCalc(F) {
+  F = F.filter(f => f.date && f.qty > 0 && f.price > 0 && !isKRW(f.t)).sort((a, b) => a.date.localeCompare(b.date) || (a.side === "sell" ? -1 : 1));
+  if (!F.length) return null;
+  const [spy, qqq] = [await loadT("SPY"), await loadT("QQQ")];
+  const cal = spy.w.map(r => r[W.d]), k0 = Math.max(0, weekIndex(spy.w, F[0].date));
+  const px = {}, miss = new Set();
+  for (const t of new Set(F.map(f => f.t))) { try { const td = await loadT(t); px[t] = new Map(td.w.map(r => [r[W.d], r[W.c]])); } catch (e) { miss.add(t); } }
+  const qm = new Map(qqq.w.map(r => [r[W.d], r[W.c]])), sm = new Map(spy.w.map(r => [r[W.d], r[W.c]]));
+  const sh = {}, last = {}; let cash = 0, dep = 0, qs = 0, ss = 0, idx = 1, prevV = 0, j = 0;
+  const rows = [];
+  while (j < F.length && weekIndex(spy.w, F[j].date) < k0) j++;
+  for (let k = k0; k < cal.length; k++) {
+    let nd = 0;
+    while (j < F.length && weekIndex(spy.w, F[j].date) <= k) {
+      const f = F[j++]; if (miss.has(f.t)) continue;
+      const amt = f.qty * f.price; last[f.t] = f.price;
+      if (f.side === "buy") { const use = Math.min(cash, amt); cash -= use; nd += amt - use; sh[f.t] = (sh[f.t] || 0) + f.qty; }
+      else { const q = Math.min(f.qty, sh[f.t] || 0); sh[f.t] = (sh[f.t] || 0) - q; cash += q * f.price; }
+    }
+    const d = cal[k];
+    dep += nd; qs += nd / qm.get(d); ss += nd / sm.get(d);
+    let V = cash;
+    for (const [t, n] of Object.entries(sh)) { if (!n) continue; const p = px[t]?.get(d); if (p) last[t] = p; V += n * (last[t] || 0); }
+    if (prevV > 0) idx *= (V - nd) / prevV;
+    prevV = V;
+    rows.push({ d, V, Q: qs * qm.get(d), S: ss * sm.get(d), dep, idx });
+  }
+  const mdd = a => { let pk = -Infinity, m = 0; for (const x of a) { pk = Math.max(pk, x); m = Math.min(m, x / pk - 1); } return m * 100; };
+  const twr = key => { const out = []; let ix = 1; rows.forEach((r, i) => { if (i) { const nd = r.dep - rows[i - 1].dep; if (rows[i - 1][key] > 0) ix *= (r[key] - nd) / rows[i - 1][key]; } out.push(ix); }); return out; };
+  const L = rows[rows.length - 1];
+  const st = key => ({ val: L[key], ret: (L[key] / L.dep - 1) * 100, mdd: mdd(key === "V" ? rows.map(r => r.idx) : twr(key)) });
+  return { rows, miss: [...miss], n: F.length, my: st("V"), q: st("Q"), s: st("S"), dep: L.dep };
+}
+let perfKRW = false;
+function perfChart(rows) {
+  const Wd = 340, H = 180, k = perfKRW ? fxRate() : 1, all = rows.flatMap(r => [r.V, r.Q, r.S, r.dep]).map(x => x * k);
+  const lo = Math.min(...all) * 0.97, hi = Math.max(...all) * 1.03, n = rows.length;
+  const x = i => n > 1 ? i / (n - 1) * (Wd - 50) : 0, y = v => 8 + (hi - v * k) / (hi - lo || 1) * (H - 26);
+  const line = (key, col, dash) => `<polyline points="${rows.map((r, i) => `${x(i).toFixed(1)},${y(r[key]).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="${key === "V" ? 2.4 : 1.6}"${dash ? ` stroke-dasharray="4 4"` : ""}/>`;
+  const lab = v => perfKRW ? `${Math.round(v / 1e4).toLocaleString()}만` : `$${v >= 1e4 ? Math.round(v / 1e3) + "K" : Math.round(v)}`;
+  return `<svg viewBox="0 0 ${Wd} ${H}" style="width:100%;height:auto" role="img" aria-label="내 계좌와 QQQ·SPY 비교">
+    ${[0, 1, 2].map(g => { const v = lo + (hi - lo) * (g + 0.5) / 3; return `<line x1="0" x2="${Wd - 50}" y1="${y(v / k)}" y2="${y(v / k)}" stroke="var(--line)"/><text x="${Wd - 2}" y="${y(v / k) + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${lab(v)}</text>`; }).join("")}
+    ${line("dep", "var(--muted)", true)}${line("S", "var(--s1)")}${line("Q", "var(--ma)")}${line("V", "var(--s2)")}
+    <text x="0" y="${H - 2}" font-size="10" fill="var(--muted)">${esc(rows[0].d)}</text><text x="${Wd - 50}" y="${H - 2}" font-size="10" text-anchor="end" fill="var(--muted)">${esc(rows[n - 1].d)}</text></svg>
+    <div class="row" style="gap:4px 14px;font-size:12px"><span><b style="color:var(--s2)">━</b> 내 계좌</span><span><b style="color:var(--ma)">━</b> QQQ였다면</span><span><b style="color:var(--s1)">━</b> SPY였다면</span><span class="muted">┅ 넣은 돈</span></div>`;
+}
+async function viewPerf(v) {
+  const d = store.get(), own = (d.fills || []).length > 0, F = own ? d.fills : fillsFromJournal();
+  v.innerHTML = `<div class="row between"><h1>내 성적 비교</h1><button class="btn sm" id="pimp">기록 붙여넣기</button></div><div class="muted">계산 중…</div>`;
+  const P = F.length ? await perfCalc(F) : null;
+  if (!document.body.contains(v)) return;
+  const money = x => perfKRW ? `${Math.round(x * fxRate() / 1e4).toLocaleString()}만원` : `$${Math.round(x).toLocaleString()}`;
+  v.innerHTML = `<div class="row between"><h1>내 성적 비교</h1><button class="btn sm" id="pimp">기록 붙여넣기</button></div>
+    <p class="note">내 실제 매매와 '같은 날 같은 돈을 QQQ·SPY에 넣었다면'을 비교해요. ${own ? `붙여넣은 체결 기록 ${d.fills.length}건 기준.` : "보유·일지 기록으로 계산했어요(체결 기록을 붙여넣으면 더 정확해요)."}</p>
+    ${!P ? `<div class="empty">아직 기록이 없어요. '기록 붙여넣기'로 키움 체결내역을 넣거나, 보유·일지에 매수를 기록하세요.</div>` : `
+    <section class="card"><div class="row between"><h3>계좌 가치</h3><div class="seg" role="group"><button data-cur="usd" aria-pressed="${!perfKRW}">달러</button><button data-cur="krw" aria-pressed="${perfKRW}">원화</button></div></div>
+      ${perfChart(P.rows)}</section>
+    <section class="card"><div class="tw"><table><thead><tr><th class="l"></th><th>지금 가치</th><th>수익률</th><th>최대낙폭</th><th>내 계좌 − 이것</th></tr></thead><tbody>
+      ${[["내 계좌", P.my], ["QQQ였다면", P.q], ["SPY였다면", P.s]].map(([n, s], i) => `<tr><td class="l"><b>${n}</b></td><td>${money(s.val)}</td><td>${sgn(s.ret)}</td><td class="neg">${pct(s.mdd)}</td><td>${i ? `<b>${sgn(P.my.ret - s.ret)}</b>` : "–"}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="note">넣은 돈 ${money(P.dep)} · ${esc(P.rows[0].d)}부터 ${P.rows.length}주 · 수익률 = 지금 가치 ÷ 넣은 돈 − 1 · 최대낙폭은 돈을 더 넣은 효과를 뺀 값. 매도 대금은 계좌 현금으로 두고(수익 0), 지수 쪽은 판 적 없이 계속 보유로 봐요.${perfKRW ? " 원화는 현재 환율로 바꾼 값(환율 변화 미반영)." : ""}</p>
+    ${P.miss.length ? `<p class="note">앱 데이터에 없어 빠진 종목: ${P.miss.map(esc).join(", ")}</p>` : ""}</section>`}
+    ${own ? `<div class="btns"><button class="btn sm danger" id="pclr">붙여넣은 체결 기록 지우기</button></div>` : ""}`;
+  $("#pimp", v).onclick = importSheet;
+  v.querySelectorAll("[data-cur]").forEach(b => b.onclick = () => { perfKRW = b.dataset.cur === "krw"; viewPerf(v); });
+  const c = $("#pclr", v); if (c) c.onclick = () => confirmSheet("붙여넣은 체결 기록을 모두 지울까요?", () => { const d2 = store.get(); d2.fills = []; store.save(); route(); });
+}
+
 /* ---------- 라우터 ---------- */
 async function route() {
   const v = $("#view");
   const [tab, arg] = (location.hash.slice(1) || "home").split("/");
   document.querySelectorAll(".tabs a").forEach(a => a.toggleAttribute("aria-current", false));
-  const cur = document.querySelector(`.tabs a[data-tab="${tab === "settings" ? "hold" : ["guide", "orders", "check", "baskets", "basket"].includes(tab) ? "home" : tab}"]`); if (cur) cur.setAttribute("aria-current", "page");
+  const cur = document.querySelector(`.tabs a[data-tab="${tab === "settings" ? "hold" : ["guide", "orders", "check", "baskets", "basket"].includes(tab) ? "home" : tab === "perf" ? "journal" : tab}"]`); if (cur) cur.setAttribute("aria-current", "page");
   if (!SUM) { try { await loadSummary(); } catch (e) { v.innerHTML = `<div class="empty">데이터를 불러오지 못했어요.<br>아직 첫 갱신 전이거나 인터넷 연결이 끊겼어요.</div>`; $("#updated").textContent = "데이터 없음"; return; } }
   window.onresize = null;
   try {
     if (tab === "cands") viewCands(v);
     else if (tab === "orders") await viewCheck(v);     // 예전 '이번 주 주문' 화면은 없앴고 주간 점검표로 대신해요
     else if (tab === "check") await viewCheck(v);
+    else if (tab === "perf") await viewPerf(v);
     else if (tab === "baskets") await viewBaskets(v);
     else if (tab === "basket") await viewBasket(v, arg ? decodeURIComponent(arg) : "");
     else if (tab === "stock") await viewStock(v, arg ? decodeURIComponent(arg).toUpperCase() : "");

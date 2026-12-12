@@ -345,6 +345,24 @@ def main(fetch=None, universe=None):
     for fn in os.listdir(TDIR):
         if fn.endswith(".json") and fn[:-5] not in written:
             os.remove(os.path.join(TDIR, fn))
+    # 참고 정보 (회사 소개·실적 발표일·SEC 증자·내부자) — 실패해도 앱 데이터는 그대로
+    try:
+        import extras
+        try:
+            with open(os.path.join(HERE, "docs", "desc.json"), encoding="utf-8") as fh:
+                ko = [k for k in json.load(fh) if not k.startswith("_")]
+        except Exception:
+            ko = []
+        mine = [t for t, v in uni.items() if v.get("mine")]
+        focus = list(dict.fromkeys(ko + bt + mine + [c["t"] for c in sorted(cands, key=lambda c: -c["score"]) if c["score"] >= 60]))
+        focus = [t for t in focus if t in dfs and "=" not in t and not t.startswith("^") and not t.endswith((".KS", ".KQ"))]
+        allt = [x["t"] for x in index if x.get("k") == "stock" and not x["t"].endswith((".KS", ".KQ"))]
+        ex = extras.build(allt, focus)
+        with open(os.path.join(DATA, "extra.json"), "w", encoding="utf-8") as fh:
+            json.dump(ex, fh, ensure_ascii=False, separators=(",", ":"))
+        summary["extraUpdated"] = ex.get("updated")
+    except Exception as e:
+        print("참고 정보 만들기 실패:", e)
     with open(os.path.join(DATA, "summary.json"), "w", encoding="utf-8") as fh:
         json.dump(summary, fh, ensure_ascii=False, separators=(",", ":"))
     print(f"앱 데이터 완료: 종목 파일 {len(written)}개 · 후보 {len(cands)}개")
