@@ -39,6 +39,16 @@ def first_sentence(txt, n=220):
     return s if len(s) <= n else s[:n].rsplit(" ", 1)[0] + "…"
 
 
+def nasdaq_desc(t):
+    """나스닥 회사 소개 (야후가 소개를 안 줄 때)"""
+    import requests
+    r = requests.get(f"https://api.nasdaq.com/api/company/{t.replace('-', '.')}/company-profile",
+                     headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept": "application/json"}, timeout=15)
+    r.raise_for_status()
+    d = (r.json() or {}).get("data") or {}
+    return first_sentence(((d.get("CompanyDescription") or {}).get("value")) or "")
+
+
 def yahoo_info(tickers, desc, earn, budget):
     """영어 소개(없는 종목만)·다음 실적 발표일"""
     try:
@@ -59,6 +69,11 @@ def yahoo_info(tickers, desc, earn, budget):
                 d = first_sentence((tk.info or {}).get("longBusinessSummary"))
             except Exception as ex:
                 errs.setdefault("info", repr(ex)[:160])
+            if not d:
+                try:
+                    d = nasdaq_desc(t)
+                except Exception as ex:
+                    errs.setdefault("nasdaq", repr(ex)[:160])
         try:                                     # 다음 실적 발표일: calendar → 안 되면 earnings_dates
             cal = tk.calendar
             ed = cal.get("Earnings Date") if isinstance(cal, dict) else None
@@ -81,7 +96,7 @@ def yahoo_info(tickers, desc, earn, budget):
                 skipped += 1
                 continue
             done += 1
-            if d is not None:
+            if d:                                   # 빈 소개는 저장하지 않음 (다음에 다시 시도)
                 desc[t] = d
             if e:
                 earn[t] = e
@@ -175,7 +190,7 @@ def build(desc_tickers, focus, budget=480, mcap=None):
     """desc_tickers: 영어 소개를 붙일 전체 종목, focus: 실적일·SEC를 볼 종목(보유·관심·바구니·후보)"""
     t0 = time.time()
     prev = load_prev()
-    desc = dict(prev.get("desc") or {})
+    desc = {k: v for k, v in (prev.get("desc") or {}).items() if v}
     earn = {}
     # 소개 없는 종목을 앞에 (조금씩 채움), 실적일은 focus 종목만
     need = [t for t in focus] + [t for t in desc_tickers if t not in desc and t not in set(focus)][:400]
