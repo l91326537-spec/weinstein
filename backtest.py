@@ -5597,6 +5597,62 @@ def etf_timing(dfs, tickers, cal, maxn=1, enter=(2,), exit_=(4,), rank="rs", ben
     return e, trades, wk_in / max(1, len(cal)) * 100
 
 
+def earnings_drift_study(earn, start="2009-06-01"):
+    """실적 발표 전 흐름 vs 발표 반응·그 뒤 20거래일 (일봉, S&P500(SPY) 대비 초과 수익).
+       발표 전 = 발표일 전날 종가까지 1일·5일 · 반응 = 발표일 전날 종가 → 발표 다음 날 종가(장 전·장 마감 후 발표 모두 포함) · 그 뒤 = 다음 날 → +20거래일"""
+    tick = sorted(earn)
+    if not tick:
+        return
+    px = {}
+    for k in range(0, len(tick), 150):
+        px.update(daily_close(tick[k:k + 150], start))
+    spy = daily_close(["SPY"], start).get("SPY")
+    if spy is None or not len(px):
+        print("  [실적 전후] 일봉을 받지 못함")
+        return
+    spy.index = pd.DatetimeIndex(spy.index).tz_localize(None)
+    rows = []
+    for t, dates in earn.items():
+        c = px.get(t)
+        if c is None or len(c) < 300:
+            continue
+        c.index = pd.DatetimeIndex(c.index).tz_localize(None)
+        sp = spy.reindex(c.index).ffill().values
+        cv, ix = c.values, c.index
+        for E in sorted(set(pd.DatetimeIndex(dates))):
+            pos = ix.searchsorted(E)
+            if pos < 6 or pos + 21 >= len(cv) or (ix[pos] - E).days > 4:
+                continue
+            def r(a, b, v):
+                return v[b] / v[a] - 1 if v[a] > 0 else np.nan
+            rows.append(dict(t=t, d=E, pre1=r(pos - 2, pos - 1, cv) - r(pos - 2, pos - 1, sp), pre5=r(pos - 6, pos - 1, cv) - r(pos - 6, pos - 1, sp),
+                             react=r(pos - 1, pos + 1, cv) - r(pos - 1, pos + 1, sp), post=r(pos + 1, pos + 21, cv) - r(pos + 1, pos + 21, sp),
+                             react_raw=r(pos - 1, pos + 1, cv)))
+    df = pd.DataFrame(rows).replace([np.inf, -np.inf], np.nan).dropna()
+    if df.empty:
+        print("  [실적 전후] 사례 없음")
+        return
+    print(f"  [실적 전후] 실적 발표 {len(df)}건 · {df['t'].nunique()}종목 · {df['d'].min().date()}~{df['d'].max().date()} · 반응 평균(시장 대비) {df['react'].mean() * 100:+.2f}% · 원래 수익 평균 {df['react_raw'].mean() * 100:+.2f}%")
+    def line(lab, x):
+        if not len(x):
+            return
+        print(f"  [실적 전후] {lab}: {len(x)}건 · 발표 반응(시장 대비) 평균 {x['react'].mean() * 100:+.2f}% · 중앙값 {x['react'].median() * 100:+.2f}% · "
+              f"오른 비율 {(x['react'] > 0).mean() * 100:.0f}% | 그 뒤 20일 평균 {x['post'].mean() * 100:+.2f}% · 오른 비율 {(x['post'] > 0).mean() * 100:.0f}%")
+    for col, nm, cuts in (("pre5", "발표 전 5일", (-0.05, -0.02, 0.02, 0.05)), ("pre1", "발표 전날 하루", (-0.02, -0.005, 0.005, 0.02))):
+        a, b, c_, d_ = cuts
+        for lab, m in ((f"{a * 100:.1f}% 이하 (많이 빠짐)", df[col] <= a), (f"{a * 100:.1f}~{b * 100:.1f}%", (df[col] > a) & (df[col] <= b)),
+                       (f"{b * 100:.1f}~{c_ * 100:.1f}% (보통)", (df[col] > b) & (df[col] < c_)), (f"{c_ * 100:.1f}~{d_ * 100:.1f}%", (df[col] >= c_) & (df[col] < d_)),
+                       (f"{d_ * 100:.1f}% 이상 (많이 오름)", df[col] >= d_)):
+            line(f"{nm} 시장 대비 {lab}", df[m])
+    up, dn = (df["pre5"] >= 0.05) & (df["pre1"] >= 0.005), (df["pre5"] <= -0.05) & (df["pre1"] <= -0.005)
+    line("5일 +5% 이상 & 전날도 오름", df[up])
+    line("5일 -5% 이하 & 전날도 빠짐", df[dn])
+    for per, m in (("2009~2017", df["d"] < "2018-01-01"), ("2018~", df["d"] >= "2018-01-01")):
+        line(f"{per} · 5일 +5% 이상 (많이 오름)", df[m & (df["pre5"] >= 0.05)])
+        line(f"{per} · 5일 -5% 이하 (많이 빠짐)", df[m & (df["pre5"] <= -0.05)])
+        line(f"{per} · 보통 (-2~+2%)", df[m & (df["pre5"].abs() < 0.02)])
+
+
 def fetch_earnings(tickers):
     """야후에서 과거 실적 발표 날짜 (종목당 최대 60개 ≈ 15년). 실패한 종목은 빠짐"""
     import concurrent.futures as cf
@@ -6975,6 +7031,10 @@ def main(argv=None, fetch=None, universe=None):
             return np.nan
         k = ds.searchsorted(d)
         return float(k < len(ds) and (ds[k] - d).days <= days)
+    try:
+        earnings_drift_study(earn)
+    except Exception as ex:
+        print("  [실적 전후] 실패:", ex)
     GRID = [  # (이름, 최대 보유 종목 수, 남는 돈 채우기, 설명, 신호, 소형주 최대 종목 수)
         ("장중 자동 매도 (지금)", 6, q, "손절가 닿으면 장중 자동 매도", "cur", None),
         ("금요일 종가 판단만", 6, q, "금요일 종가가 손절가 아래면 그 종가에 매도", "close", None),
