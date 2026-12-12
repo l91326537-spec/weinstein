@@ -323,7 +323,6 @@ async function viewHome(v) {
   const top = SUM.candidates.filter(c => c.signal && c.cap !== "소형").sort((a, b) => b.score - a.score).slice(0, 5);
   const secs = SUM.sectors;
   v.innerHTML = `
-  <a class="card item" href="#orders" style="text-decoration:none"><span class="pill st2">주문</span><span style="min-width:0"><b>이번 주 주문</b><div class="n">${(() => { const a = watchAge(store.get().settings); return a != null && a >= WATCH_DAYS - 5 ? `<b style="color:var(--s4)">자동감시주문 만료 임박 (${a}일 전 설정)</b>` : "매수·매도·손절 주문, 키움 자동감시 설정값 · 보내기/복사"; })()}</div></span><span class="r">›</span></a>
   <a class="card item" href="#check" style="text-decoration:none"><span class="pill st2">점검</span><span style="min-width:0"><b>주간 점검표</b><div class="n">보유 종목 손절선 거리 · 월요일 시가 매수 대상 · 보유 경고</div></span><span class="r">›</span></a>
   <a class="card item" href="#baskets" style="text-decoration:none"><span class="pill st1">바구니</span><span style="min-width:0"><b>바구니 (나만의 ETF)</b><div class="n">${(() => { const g = (SUM.baskets || []).filter(bStrong); return g.length ? `★ 2단계 초기 + RS 플러스: ${g.slice(0, 3).map(b => esc(b.name)).join(" · ")}${g.length > 3 ? ` 외 ${g.length - 3}` : ""}` : "같은 비중 지수의 단계·30주선·상대강도, 바구니 안 종목 순위"; })()}</div></span><span class="r">›</span></a>
   <a class="card item" href="#guide" style="text-decoration:none"><span class="pill st1">정리</span><span style="min-width:0"><b>원칙·백테스트 정리</b><div class="n">4단계, 매수·매도 원칙, 백테스트로 확인한 것</div></span><span class="r">›</span></a>
@@ -1322,7 +1321,7 @@ async function viewCheck(v) {
     <p class="note">금요일 종가가 돌파선 위인 ${BUY_SCORE}점+ 돌파 종목(대·중형)과 관심 종목. 월요일 시가에 지정가로 사고, 상한은 돌파선 +2~3% (갭으로 그 위에서 열리면 안 삼).</p>
     ${ok.length ? `<div class="list">${ok.map(buyItem).join("")}</div>` : `<p class="note">이번 주는 규칙을 모두 통과한 대상이 없어요.</p>`}
     ${no.length ? `<h4>돌파했지만 규칙상 보류 ${no.length}</h4><div class="list">${no.map(buyItem).join("")}</div>` : ""}
-    ${C.near ? `<p class="note">아직 돌파선 아래인 ${BUY_SCORE}점+ 후보 ${C.near}개는 '이번 주 주문'의 스톱 지정가나 다음 주 점검표에서 봐요.</p>` : ""}
+    ${C.near ? `<p class="note">아직 돌파선 아래인 ${BUY_SCORE}점+ 후보 ${C.near}개는 금요일 종가가 돌파선 위로 마감하면 주간 점검표의 월요일 매수 대상에 나와요.</p>` : ""}
   </section>
   <section class="card"><div class="row between"><h2>3. 관심 종목</h2><a class="btn sm" href="#stock">종목 찾기</a></div>
     ${watchList().length ? `<div class="list">${watchList().map(w => { const x = C.waits.find(q => q.t === w.t), b = C.buys.find(q => q.t === w.t);
@@ -1351,7 +1350,7 @@ async function route() {
   window.onresize = null;
   try {
     if (tab === "cands") viewCands(v);
-    else if (tab === "orders") await viewOrders(v);
+    else if (tab === "orders") await viewCheck(v);     // 예전 '이번 주 주문' 화면은 없앴고 주간 점검표로 대신해요
     else if (tab === "check") await viewCheck(v);
     else if (tab === "baskets") await viewBaskets(v);
     else if (tab === "basket") await viewBasket(v, arg ? decodeURIComponent(arg) : "");
