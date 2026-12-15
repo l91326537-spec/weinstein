@@ -1519,10 +1519,29 @@ async function viewPerf(v) {
     </tbody></table></div>
     <p class="note">넣은 돈 ${money(P.dep)} · ${esc(P.rows[0].d)}부터 ${P.rows.length}주 · 수익률 = 지금 가치 ÷ 넣은 돈 − 1 · 최대낙폭은 돈을 더 넣은 효과를 뺀 값. 매도 대금은 계좌 현금으로 두고(수익 0), 지수 쪽은 판 적 없이 계속 보유로 봐요.${perfKRW ? " 원화는 현재 환율로 바꾼 값(환율 변화 미반영)." : ""}</p>
     ${P.miss.length ? `<p class="note">앱 데이터에 없어 빠진 종목: ${P.miss.map(esc).join(", ")}</p>` : ""}</section>`}
-    ${own ? `<div class="btns"><button class="btn sm danger" id="pclr">붙여넣은 체결 기록 지우기</button></div>` : ""}`;
+    ${own ? `<div class="btns"><button class="btn sm danger" id="pclr">붙여넣은 체결 기록 지우기</button></div>` : ""}
+    <section class="card" id="fwd"><h3>규칙의 실제 성적</h3><p class="note">불러오는 중…</p></section>`;
+  fwdCard($("#fwd", v));
   $("#pimp", v).onclick = importSheet;
   v.querySelectorAll("[data-cur]").forEach(b => b.onclick = () => { perfKRW = b.dataset.cur === "krw"; viewPerf(v); });
   const c = $("#pclr", v); if (c) c.onclick = () => confirmSheet("붙여넣은 체결 기록을 모두 지울까요?", () => { const d2 = store.get(); d2.fills = []; store.save(); route(); });
+}
+
+/* 실제 성적 기록 (forward.py가 매주 토요일 docs/forward.json에 씀): 금요일 신호 → 그 뒤 실제 결과 */
+async function fwdCard(el) {
+  let F = null;
+  try { const r = await fetch("forward.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) F = await r.json(); } catch (e) { }
+  if (!el || !document.body.contains(el)) return;
+  if (!F || !F.weeks) { el.innerHTML = `<h3>규칙의 실제 성적</h3><p class="note">매주 금요일 신호와 그 뒤 결과를 쌓고 있어요. 첫 기록은 금요일 장 마감 뒤 토요일에 생겨요.</p>`; return; }
+  const t = F.trades || {}, R = x => x == null ? "–" : (x > 0 ? "+" : "") + x.toFixed(2) + "R";
+  const row = g => `<tr><td class="l">${esc(g.label)}</td><td>${g.n}</td>${[4, 12, 26].map(h => `<td>${g["n" + h] ? sgn(g["x" + h]) : "–"}</td>`).join("")}</tr>`;
+  el.innerHTML = `<h3>규칙의 실제 성적</h3>
+    <p class="note">${esc(F.first)}~${esc(F.last)} 금요일 신호 ${F.weeks}주. 과거 데이터로 다시 시험한 백테스트가 아니라 규칙을 정한 뒤 실제로 나온 신호예요. 20건 안쪽이면 우연이 커요.</p>
+    <div class="tw"><table><thead><tr><th class="l">규칙대로 샀다면</th><th>체결</th><th>끝난 거래</th><th>승률</th><th>평균 R</th><th>보유 중</th></tr></thead><tbody>
+      <tr><td class="l">80점+ 돌파·풀백</td><td>${t.n ?? 0}</td><td>${t.closed ?? 0}</td><td>${t.win == null ? "–" : t.win + "%"}</td><td>${R(t.avgR)}</td><td>${t.open ?? 0}건 ${R(t.openR)}</td></tr></tbody></table></div>
+    <div class="tw"><table><thead><tr><th class="l">SPY 대비 평균</th><th>신호</th><th>4주</th><th>12주</th><th>26주</th></tr></thead><tbody>
+      ${[...(F.groups || []), ...(F.bySignal || []), ...(F.sells || [])].map(row).join("")}</tbody></table></div>
+    <p class="note">매수는 앱 매수 계획 그대로, 매도는 금요일 종가 손절선·4단계. 매도 신호 줄은 마이너스면 판 게 맞았다는 뜻이에요.</p>`;
 }
 
 /* ---------- 라우터 ---------- */

@@ -367,6 +367,15 @@ def c_app_parity():
     return f"{len(cases)}종목 단계·라벨 일치"
 
 
+def c_forward():
+    """실제 성적 기록 (forward.py): 쌓기만 하는지, 결과 계산이 맞는지, 미래 데이터를 안 쓰는지"""
+    import check_forward
+    tmp = _R.get("site")
+    check(tmp, "앱 데이터 만들기가 먼저 통과해야 함")
+    with contextlib.redirect_stdout(io.StringIO()):
+        return check_forward.run(json.load(open(os.path.join(tmp, "summary.json"), encoding="utf-8")), check)
+
+
 # ---------------- 7. 백테스트 ----------------
 FAIL_RE = re.compile(r"실패(:| \[[^\]]*\]:| \([^)]*\):)|Traceback")
 
@@ -443,6 +452,7 @@ def main():
     run("스크리너", "미래 데이터 안 씀", c_lookahead)
     if run("앱 데이터", "build_site 결과 모양", c_site):
         run("앱 데이터", "앱 단계 계산 = 파이썬", c_app_parity)
+        run("실제 성적 기록", "금요일 신호 기록·결과 계산", c_forward)
     if not a.fast:
         run("백테스트", "가짜 데이터로 끝까지 실행", c_backtest)
         run("백테스트", "기간 나눠 검증 (oos_study)", c_oos)
