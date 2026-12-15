@@ -424,7 +424,7 @@ def c_oos():
                     "--shakes", "1", "--out", os.path.join(tmp, "oos.md")], fetch=F.fetch, universe=F.universe())
     check(r["match"] >= 99, f"규칙 끄기용 점수 다시 만들기가 실제 점수와 {r['match']:.1f}%만 일치 (backtest.build_frames의 q_ 열이나 점수 계산이 바뀌었는지 확인)")
     md = open(r["path"], encoding="utf-8").read()
-    check("## 4." in md and "NaN" not in md, "기간 검증 보고서 모양이 이상함")
+    check("## 4." in md and "## 6." in md and "NaN" not in md, "기간 검증 보고서 모양이 이상함")
     shutil.rmtree(tmp, ignore_errors=True)
     return f"규칙 {len(r['verdicts'])}개 기간별 비교 · 점수 일치 {r['match']:.0f}%"
 
@@ -488,6 +488,25 @@ def c_pit_run():
     return "A~D 범위 계산됨 (가짜 데이터라 수익률은 의미 없음)"
 
 
+def c_gap_run():
+    """gap_study.main을 가짜 데이터로 끝까지 실행 (갭 구간 표·지정가 기다리기·계좌 비교)"""
+    import screener as S
+    S._SEC["ok"] = False
+    import gap_study as G
+    tmp = tempfile.mkdtemp(prefix="checks_gap_")
+    log = io.StringIO()
+    with contextlib.redirect_stdout(log), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = G.main(["--start", "2020-01-01", "--min-score", "60", "--shake", "2", "--out", os.path.join(tmp, "gap.md")],
+                   fetch=F.fetch, universe=F.universe())
+    check(r["n"] > 0, "금요일 종가 확인 돌파가 하나도 없음")
+    check(len(r["P"]) == 8 and all(x["row"]["c"] for x in r["P"]), "계좌 비교 줄이 모자라거나 수익률을 못 냄")
+    md = open(os.path.join(tmp, "gap.md"), encoding="utf-8").read()
+    check("## 7. 계좌 전체" in md and "nan" not in md.lower(), "결과 표 모양이 이상함")
+    shutil.rmtree(tmp, ignore_errors=True)
+    return f"돌파 {r['n']}건으로 표 계산됨 (가짜 데이터라 수익률은 의미 없음)"
+
+
 # ---------------- 실행 ----------------
 def main():
     ap = argparse.ArgumentParser(description="빠른 자동 점검")
@@ -518,6 +537,7 @@ def main():
         run("백테스트", "기간 나눠 검증 (oos_study)", c_oos)
         run("백테스트", "조건 조합 찾기 (tree_study)", c_tree)
         run("백테스트", "생존 편향 확인(pit_backtest) 끝까지 실행", c_pit_run)
+        run("백테스트", "갭 상승 돌파 연구(gap_study) 끝까지 실행", c_gap_run)
     n_bad = sum(1 for r in RESULTS if not r[2])
     print(f"\n{'모두 통과' if not n_bad else f'{n_bad}개 실패'} · {len(RESULTS)}개 점검 · {time.time() - t0:.0f}초")
     sys.exit(1 if n_bad else 0)
