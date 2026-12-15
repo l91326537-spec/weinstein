@@ -39,9 +39,9 @@ NAMES = {
     "logdv": "거래대금(log10 달러)", "mom13": "13주 수익 %", "mom52": "52주 수익 %", "mkt_ext": "S&P 30주선 이격 %",
     "mkt_mom13": "S&P 13주 수익 %", "is_brk": "돌파 신호", "is_b12": "1→2단계 돌파", "is_rt": "돌파선 되돌림 풀백",
     "weak": "소재·에너지", "mid": "중형주", "q_late": "2단계 후반 감점", "q_base": "기저 가감점", "q_trend": "풀백 추세 감점",
-    "q_sup": "매물 감점",
+    "q_sup": "매물 감점", "sp500": "그때 S&P500 구성 종목", "dv_pct": "그 주 거래대금 순위 %",
 }
-BINARY = {"dump13", "failed_brk", "squeeze", "is_brk", "is_b12", "is_rt", "weak", "mid"}
+BINARY = {"dump13", "failed_brk", "squeeze", "is_brk", "is_b12", "is_rt", "weak", "mid", "sp500"}
 
 
 def fx(v):
@@ -508,9 +508,52 @@ def main(argv=None, fetch=None, universe=None):
 
     def wins_of(nm):
         return sum(O.cstat(x)["cagr"] > O.cstat(y_)["cagr"] for x, y_ in zip(shakes[nm], shakes["기준 (지금 규칙)"]))
+    # 생존 편향 확인: '중형주 아님'(지금 기준 대형주)과 거래대금(달러 그대로)은 나중에 커진 회사를 미리 아는 셈일 수 있음
+    #  → 그때 S&P500 구성 종목 여부, 그 주 전체 종목 중 거래대금 순위(%)로 바꿔도 통하는지
+    def add_bias(c):
+        core = [(j, op, v) for j, op, v in c["path"] if cols[j] in ("mid", "logdv")]
+        if not core:
+            return
+        if "sp500" not in cols:
+            import pit_backtest as PB
+            mem = PB.load_members()
+            dvp = pd.concat({t: f["dollar_vol"] for t, f in frames.items()}, axis=1).rank(axis=1, pct=True) * 100
+            sp, dp = np.zeros(len(sub)), np.full(len(sub), np.nan)
+            for t, g in sub.groupby("ticker"):
+                ii = sub.index.get_indexer(g.index)
+                sp[ii] = PB.member_mask(mem.get(t), g["sig_date"])
+                dp[ii] = dvp[t].reindex(g["sig_date"]).values
+            X_.append(sp); X_.append(dp); cols.extend(["sp500", "dv_pct"])
+        Xa = np.column_stack([X] + X_)
+        def mk(path):
+            m = np.ones(len(Xa), bool)
+            for j, op, v in path:
+                m &= (Xa[:, j] <= v) if op == "<=" else ~(Xa[:, j] <= v)
+            return m
+        js, jd = cols.index("sp500"), cols.index("dv_pct")
+        def swap(path, mid=False, dv=False):
+            out = []
+            for j, op, v in path:
+                if mid and cols[j] == "mid":
+                    out.append((js, ">" if op == "<=" else "<=", 0.5))
+                elif dv and cols[j] == "logdv":
+                    share = np.mean(X[inn, j] <= v)
+                    out.append((jd, op, float(np.nanquantile(Xa[inn, jd], share))))
+                else:
+                    out.append((j, op, v))
+            return out
+        for lab, kw in (("그때 S&P500", dict(mid=True)), ("거래대금 순위", dict(dv=True)), ("둘 다", dict(mid=True, dv=True))):
+            for path in ((c["path"], core) if core != c["path"] else (core,)):
+                p2 = swap(path, **kw)
+                if p2 == path:
+                    continue
+                extra.append(dict(name=f"생존 편향 확인 ({lab}): " + " · ".join(cond_text(cols[a], o, b) for a, o, b in p2) + f" +{c['bonus']}",
+                                  act=c["act"], m=mk(p2), bonus=c["bonus"], nb="편향"))
+    X_ = []
     for c in cands:
         if c.get("path") and wins_of(c["name"]) >= need:
             add_neighbors(c)
+            add_bias(c)
     print(f"이웃 시안·단순 규칙 {len(extra)}개 시험...")
     run_all(extra)
 
@@ -601,11 +644,12 @@ def main(argv=None, fetch=None, universe=None):
     P(f"## 5. 이웃 시안 · 단순 규칙 (탐색용)")
     P()
     P(f"이웃 시안 = 4번에서 통과한 나무 후보의 자르는 값을 한 칸씩 옮기거나 더하는 점수를 바꾼 것. 우연히 맞은 후보면 이웃에서 무너짐 (기준: 흔들기 {need}/{len(plan)} 이상).")
+    P("생존 편향 확인 = '중형주 아님'(지금 시가총액 기준)을 '그때 S&P500 구성 종목'으로, 거래대금(달러)을 '그 주 전체 종목 중 거래대금 순위 %'로 바꾼 것. 지금 큰 회사 중 옛날에 거래가 적었던 종목은 '나중에 커진 회사'라 미리 아는 셈일 수 있음.")
     P("단순 규칙 = 나무 첫 갈림(중형주)과, 우연 선은 못 넘었지만 모든 토막에서 같은 방향인 거부 조건. 찾은 뒤에 고른 것이라 통과해도 참고용.")
     P()
     if extra:
         table(["기준 (지금 규칙)"] + [c["name"] for c in extra])
-        nbs = [c["name"] for c in extra if c["nb"] != "단순"]
+        nbs = [c["name"] for c in extra if c["nb"] not in ("단순", "편향")]
         if nbs:
             P()
             P(f"이웃 시안 통과: {sum(wins_of(n) >= need for n in nbs)}/{len(nbs)}")
