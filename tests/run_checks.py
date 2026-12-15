@@ -424,7 +424,7 @@ def c_oos():
                     "--shakes", "1", "--out", os.path.join(tmp, "oos.md")], fetch=F.fetch, universe=F.universe())
     check(r["match"] >= 99, f"규칙 끄기용 점수 다시 만들기가 실제 점수와 {r['match']:.1f}%만 일치 (backtest.build_frames의 q_ 열이나 점수 계산이 바뀌었는지 확인)")
     md = open(r["path"], encoding="utf-8").read()
-    check("## 4." in md and "NaN" not in md, "기간 검증 보고서 모양이 이상함")
+    check("## 4." in md and "## 6." in md and "NaN" not in md, "기간 검증 보고서 모양이 이상함")
     shutil.rmtree(tmp, ignore_errors=True)
     return f"규칙 {len(r['verdicts'])}개 기간별 비교 · 점수 일치 {r['match']:.0f}%"
 

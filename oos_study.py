@@ -78,13 +78,15 @@ def feats(sig, frames):
     return out
 
 
-def rebuild(sig, ft, weak, off=()):
-    """collect_variant + 업종 감점과 같은 계산으로 신호 점수를 다시 만듦. off에 든 규칙은 뺌"""
+def rebuild(sig, ft, weak, off=(), pen=None):
+    """collect_variant + 업종 감점과 같은 계산으로 신호 점수를 다시 만듦. off에 든 규칙은 뺌
+       pen: 감점 크기 바꾸기 dict(sector=소재·에너지 감점, mkt3=시장 3단계 감점) · 없으면 지금 크기"""
+    pen = pen or {}
     s2 = ft["score2"].values.astype(float)
     if "pbheavy" in off and S.CFG["pb_heavy_pen"]:
         s2 = s2 + np.where((ft["signal2"].values == "풀백") & (np.nan_to_num(ft["pbv"].values.astype(float)) >= S.CFG["pb_heavy_vr"]), S.CFG["pb_heavy_pen"], 0)
-    if "mkt3" in off:
-        s2 = s2 + np.where(ft["mkt"].values == 3, 10, 0)
+    if "mkt3" in off or "mkt3" in pen:
+        s2 = s2 + np.where(ft["mkt"].values == 3, 10 - (0 if "mkt3" in off else pen["mkt3"]), 0)
     if "ext" in off:
         e = np.nan_to_num(ft["ext"].values.astype(float))
         s2 = s2 + np.where(e > 30, 15, np.where(e > 20, 10, 0))
@@ -96,8 +98,9 @@ def rebuild(sig, ft, weak, off=()):
     v = np.where(ft["q_pin"].values, np.minimum(v, 20), v)
     if "b12" not in off:
         v = np.minimum(100, v + np.where(sig["kind"].values == "B12", 10, 0))
-    if S.CFG.get("weak_sector_pen") and "sector" not in off:
-        v = np.clip(v - np.where(sig["ticker"].isin(weak).values, S.CFG["weak_sector_pen"], 0), 0, 100)
+    sp = pen.get("sector", S.CFG.get("weak_sector_pen") or 0)
+    if sp and "sector" not in off:
+        v = np.clip(v - np.where(sig["ticker"].isin(weak).values, sp, 0), 0, 100)
     return v
 
 
@@ -197,9 +200,9 @@ def main(argv=None, fetch=None, universe=None):
 
     # 흔들기: 시작 주 0~52주 늦춤 + 점수 ±3 + 같은 주 순서 무작위, 모든 변형에 같은 계획
     shakes = {nm: [] for nm in variants}
+    rng = np.random.default_rng(2026)
+    plan = [(int(rng.integers(0, 53)), int(rng.integers(0, 1 << 30))) for _ in range(args.shakes)]
     if args.shakes > 0:
-        rng = np.random.default_rng(2026)
-        plan = [(int(rng.integers(0, 53)), int(rng.integers(0, 1 << 30))) for _ in range(args.shakes)]
         t0 = time.time()
         print(f"흔들기 {args.shakes}번 × {len(variants)}개 변형...")
         for j, (k, seed) in enumerate(plan):
@@ -230,6 +233,28 @@ def main(argv=None, fetch=None, universe=None):
         tst, fx = sl(combos[best], a, b), sl(combos[(ms, "금요일 종가+비상 -3%")], a, b)
         wf.append((periods[pi][0], best, cstat(tst), cstat(fx)))
         picked_r.append(tst.pct_change().dropna()); fixed_r.append(fx.pct_change().dropna())
+
+    # 감점 크기 시안: 소재·에너지 -10 · 시장 3단계 -10 을 빼거나 -5로 (2026-12 기간 검증에서 '손해 쪽'으로 나온 두 규칙)
+    pen_rows = []
+    PG = [("지금 (소재·에너지 -10 · 시장 3단계 -10)", {}), ("소재·에너지 -5", dict(sector=5)), ("소재·에너지 없음", dict(sector=0)),
+          ("시장 3단계 -5", dict(mkt3=5)), ("시장 3단계 없음", dict(mkt3=0)), ("둘 다 -5", dict(sector=5, mkt3=5)), ("둘 다 없음", dict(sector=0, mkt3=0))]
+    print("감점 크기 시안 (소재·에너지 · 시장 3단계)...")
+    t0 = time.time()
+    for nm, pn in PG:
+        sg = base.assign(score=rebuild(base, ft, weak, pen=pn))
+        e1 = RP(sg)[0]["equity"]
+        sh = []
+        for k, seed in plan:
+            if (time.time() - t0) / 60 > args.shake_minutes:
+                break
+            cal2 = cal[min(k, len(cal) - 20):]
+            r2 = np.random.default_rng(seed)
+            s3 = sg[sg["entry_date"] >= cal2[0]]
+            s3 = s3.assign(score=np.clip(s3["score"] + r2.uniform(-3, 3, len(s3)), 0, 100), rk=r2.random(len(s3)))
+            sh.append(RP(s3, cal_=cal2, order="rk")[0]["equity"])
+        pen_rows.append((nm, pn, e1, sh, int((sg["score"] >= ms).sum())))
+        c = cstat(e1)
+        print(f"  {nm}: 전체 연평균 {B.f_(c['cagr'])}% · 최대낙폭 {B.f_(c['mdd'])}% · 흔들기 {len(sh)}번")
 
     # ---------- 보고서 ----------
     L = []
@@ -342,6 +367,48 @@ def main(argv=None, fetch=None, universe=None):
     for (th, lab), e in combos.items():
         P(f"| {th}점 · {lab} | " + " | ".join(f"{pct(cstat(sl(e, a, b))['cagr'])}% / {pct(cstat(sl(e, a, b))['mdd'])}%" for _, a, b, _ in periods) + " |")
     P()
+    if pen_rows:
+        P("## 6. 감점 크기 시안: 소재·에너지 -10 · 시장 3단계 -10 을 빼거나 -5로")
+        P()
+        P("칸마다 '연평균 / 최대낙폭', 괄호는 흔들기에서 지금 규칙보다 연평균이 높은 횟수. 채택 기준: 만든 기간 전체에서 흔들기 8번 중 6번+, 그리고 안 쓴 기간에서도 나빠지지 않을 것.")
+        P()
+        segs = periods + [("만든 기간 전체", ins, end + pd.Timedelta(days=1), "만든 기간"), ("전체", cal[0], end + pd.Timedelta(days=1), "")]
+        hdr = "| 시안 | " + " | ".join(f"{p[0]}{' (안 씀)' if p[3] == '안 쓴 기간' else ''}" for p in segs) + f" | {ms}점+ 신호 수 |"
+        P(hdr)
+        P("|" + "---|" * (len(segs) + 2))
+        e0, sh0 = pen_rows[0][2], pen_rows[0][3]
+        for nm, pn, e1, sh, nsig in pen_rows:
+            cells = []
+            for _, a, b, _ in segs:
+                c = cstat(sl(e1, a, b))
+                w = "" if e1 is e0 or not sh else f" ({sum(cstat(sl(x, a, b))['cagr'] > cstat(sl(y, a, b))['cagr'] for x, y in zip(sh, sh0))}/{min(len(sh), len(sh0))})"
+                cells.append(f"{pct(c['cagr'])}% / {pct(c['mdd'])}%{w}")
+            P(f"| {nm} | " + " | ".join(cells) + f" | {nsig} |")
+        P()
+        P("시장 3단계 신호 성과 (신호 하나씩): 시장 3단계 주에 나온 신호 중 감점 전 점수 80+")
+        P()
+        P("| 기간 | 시장 3단계 신호 (수 · 승률 · 평균 R) | 그 외 80점+ 신호 |")
+        P("|---|---|---|")
+        off3 = rebuild(base, ft, weak, off=("mkt3",))
+        m3 = (ft["mkt"].values == 3) & (off3 >= ms)
+        oth = (ft["mkt"].values != 3) & (base["score"].values >= ms)
+        for pn_, a, b, tag in segs:
+            inp = ((base["entry_date"] >= a) & (base["entry_date"] < b)).values
+            s1, s2_ = B.stats_trades(base[m3 & inp]), B.stats_trades(base[oth & inp])
+            P(f"| {pn_} | {s1.get('n', 0)} · {pct(s1.get('win'), 0)}% · {pct(s1.get('avgR'), 2)} | {s2_.get('n', 0)} · {pct(s2_.get('win'), 0)}% · {pct(s2_.get('avgR'), 2)} |")
+        P()
+        P("소재·에너지 신호 성과: 업종 감점 전 점수 80+")
+        P()
+        P("| 기간 | 소재·에너지 (수 · 승률 · 평균 R) | 그 외 80점+ 신호 |")
+        P("|---|---|---|")
+        offs = rebuild(base, ft, weak, off=("sector",))
+        mw = base["ticker"].isin(weak).values & (offs >= ms)
+        ow = ~base["ticker"].isin(weak).values & (base["score"].values >= ms)
+        for pn_, a, b, tag in segs:
+            inp = ((base["entry_date"] >= a) & (base["entry_date"] < b)).values
+            s1, s2_ = B.stats_trades(base[mw & inp]), B.stats_trades(base[ow & inp])
+            P(f"| {pn_} | {s1.get('n', 0)} · {pct(s1.get('win'), 0)}% · {pct(s1.get('avgR'), 2)} | {s2_.get('n', 0)} · {pct(s2_.get('win'), 0)}% · {pct(s2_.get('avgR'), 2)} |")
+        P()
     P(f"_실행 {(time.time() - t_all) / 60:.0f}분 · 흔들기 {len(shakes['기준 (지금 규칙)'])}번_")
     text = "\n".join(L)
     os.makedirs(S.OUT, exist_ok=True)
