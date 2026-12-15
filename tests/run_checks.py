@@ -17,6 +17,7 @@
   6. 앱 데이터 : build_site로 summary.json·종목 파일을 임시 폴더에 만들고 모양 확인,
                 앱(app.js stageW)이 계산한 단계·라벨이 파이썬(screener.classify)과 같은지
   7. 백테스트 : backtest.main을 가짜 데이터로 끝까지 실행 → 연구 함수 중 오류로 '실패'한 것이 없는지, 리포트가 생기는지
+                oos_study(기간 나눠 검증)도 끝까지 실행 → 규칙 끄기용 점수가 실제 점수와 같은지
 """
 import argparse, ast, contextlib, glob, hashlib, io, json, math, os, re, shutil, subprocess, sys, tempfile, time, traceback, warnings
 
@@ -402,6 +403,23 @@ def c_backtest():
     return f"연구 함수 오류 없음 · 거래 {m.group(3)}건 (가짜 데이터라 수익률은 의미 없음)"
 
 
+def c_oos():
+    import screener as S
+    S._SEC["ok"] = False
+    import oos_study as O
+    tmp = tempfile.mkdtemp(prefix="checks_oos_")
+    log = io.StringIO()
+    with contextlib.redirect_stdout(log), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = O.main(["--start", "2018-01-01", "--insample-from", "2020-01-01", "--periods", "2018-01-01,2020-01-01,2022-01-01,2024-01-01",
+                    "--shakes", "1", "--out", os.path.join(tmp, "oos.md")], fetch=F.fetch, universe=F.universe())
+    check(r["match"] >= 99, f"규칙 끄기용 점수 다시 만들기가 실제 점수와 {r['match']:.1f}%만 일치 (backtest.build_frames의 q_ 열이나 점수 계산이 바뀌었는지 확인)")
+    md = open(r["path"], encoding="utf-8").read()
+    check("## 4." in md and "NaN" not in md, "기간 검증 보고서 모양이 이상함")
+    shutil.rmtree(tmp, ignore_errors=True)
+    return f"규칙 {len(r['verdicts'])}개 기간별 비교 · 점수 일치 {r['match']:.0f}%"
+
+
 # ---------------- 실행 ----------------
 def main():
     ap = argparse.ArgumentParser(description="빠른 자동 점검")
@@ -427,6 +445,7 @@ def main():
         run("앱 데이터", "앱 단계 계산 = 파이썬", c_app_parity)
     if not a.fast:
         run("백테스트", "가짜 데이터로 끝까지 실행", c_backtest)
+        run("백테스트", "기간 나눠 검증 (oos_study)", c_oos)
     n_bad = sum(1 for r in RESULTS if not r[2])
     print(f"\n{'모두 통과' if not n_bad else f'{n_bad}개 실패'} · {len(RESULTS)}개 점검 · {time.time() - t0:.0f}초")
     sys.exit(1 if n_bad else 0)
