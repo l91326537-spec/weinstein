@@ -441,30 +441,78 @@ def main(argv=None, fetch=None, universe=None):
         txt = f"{veto_text(*r['a'])}{lab[0]} & {veto_text(*r['b'])}{lab[1]}"
         if r["cell"][worst][2] < y[inn & hi].mean() - 0.3:
             cands.append(("조합 거부: " + txt, "veto", r["mask"][worst]))
-    cands = cands[:args.max_cands]
-    print(f"계좌로 시험할 후보 {len(cands)}개 · 흔들기 {args.shakes}번...")
-    variants = {"기준 (지금 규칙)": base}
-    for nm, act, m in cands:
+    cands = [dict(name=n, act=a, m=m, bonus=10 if a == "plus" else 0) for n, a, m in cands[:args.max_cands]]
+    for c in cands:
+        if c["name"].startswith("나무"):
+            c["path"] = lv[k_good if "좋은" in c["name"] else k_bad]["path"]
+
+    def path_mask(path):
+        m = np.ones(len(X), bool)
+        for j, op, c in path:
+            m &= (X[:, j] <= c) if op == "<=" else ~(X[:, j] <= c)
+        return m
+
+    # 이웃 시안: 통과한 나무 후보의 자르는 값을 한 칸씩 옮기거나 더하는 점수를 바꿔도 통하는지 (우연이면 이웃에서 무너짐)
+    extra = []
+    def add_neighbors(c):
+        for q, (j, op, v) in enumerate(c["path"]):
+            if cols[j] in BINARY:
+                continue
+            cs = list(cuts[j])
+            k0 = int(np.argmin(np.abs(np.array(cs) - v)))
+            for k1 in (k0 - 1, k0 + 1):
+                if 0 <= k1 < len(cs):
+                    p2 = list(c["path"]); p2[q] = (j, op, cs[k1])
+                    extra.append(dict(name="이웃: " + " · ".join(cond_text(cols[a], o, b) for a, o, b in p2) + (f" +{c['bonus']}" if c["act"] == "plus" else " 거부"),
+                                      act=c["act"], m=path_mask(p2), bonus=c["bonus"], nb=c["name"]))
+        for q in range(len(c["path"])) if len(c["path"]) > 1 else ():
+            p2 = c["path"][:q] + c["path"][q + 1:]
+            extra.append(dict(name="이웃: " + " · ".join(cond_text(cols[a], o, b) for a, o, b in p2) + (f" +{c['bonus']}" if c["act"] == "plus" else " 거부") + " (조건 하나 뺌)",
+                              act=c["act"], m=path_mask(p2), bonus=c["bonus"], nb=c["name"]))
+        if c["act"] == "plus":
+            for b in (5, 15):
+                extra.append(dict(name=f"이웃: 같은 잎 +{b}", act="plus", m=c["m"], bonus=b, nb=c["name"]))
+    # 단순 규칙 (탐색용): 나무 첫 갈림(중형/대형)과, 우연 선은 못 넘었지만 모든 토막에서 같은 방향인 거부 조건
+    if "mid" in cols:
+        extra.append(dict(name="단순: 중형주 -10", act="plus", m=X[:, cols.index("mid")] > 0.5, bonus=-10, nb="단순"))
+    for r in vtop:
+        if not r["null"] and r["nper"] >= 4 and r["same"] == r["nper"] and pd.notna(r["oos"]) and r["oos"] < 0 and \
+                sum(e["nb"] == "단순" for e in extra) < 3:
+            extra.append(dict(name=f"단순: 거부 {veto_text(r['c'], r['op'], r['v'])}", act="veto", m=r["m"], bonus=0, nb="단순"))
+
+    def scores_of(c):
         sc = base["score"].values.copy()
-        ii = sub.index.values
-        if act == "veto":
-            sc[ii[m]] = 0
-        else:
-            sc[ii[m]] = np.minimum(100, sc[ii[m]] + 10)
-        variants[nm] = base.assign(score=sc)
-    curves, trn = {}, {}
-    for nm, sg in variants.items():
-        e_, t_ = RP(sg)
-        curves[nm], trn[nm] = e_["equity"], t_
-    shakes = {nm: [] for nm in variants}
+        ii = sub.index.values[c["m"]]
+        sc[ii] = 0 if c["act"] == "veto" else np.clip(sc[ii] + c["bonus"], 0, 100)
+        return base.assign(score=sc)
+
     plan = [(int(rng.integers(0, 53)), int(rng.integers(0, 1 << 30))) for _ in range(args.shakes)]
-    for k, seed in plan:
-        cal2 = cal[min(k, len(cal) - 20):]
-        for nm, sg in variants.items():
-            r2 = np.random.default_rng(seed)
-            s2 = sg[sg["entry_date"] >= cal2[0]]
-            s2 = s2.assign(score=np.clip(s2["score"] + r2.uniform(-3, 3, len(s2)), 0, 100), rk=r2.random(len(s2)))
-            shakes[nm].append(RP(s2, cal_=cal2, order="rk")[0]["equity"])
+    curves, trn, shakes = {}, {}, {}
+
+    def run_all(items):
+        for c in items:
+            sg = base if c is None else scores_of(c)
+            nm = "기준 (지금 규칙)" if c is None else c["name"]
+            e_, t_ = RP(sg)
+            curves[nm], trn[nm], shakes[nm] = e_["equity"], t_, []
+            for k, seed in plan:
+                cal2 = cal[min(k, len(cal) - 20):]
+                r2 = np.random.default_rng(seed)
+                s2 = sg[sg["entry_date"] >= cal2[0]]
+                s2 = s2.assign(score=np.clip(s2["score"] + r2.uniform(-3, 3, len(s2)), 0, 100), rk=r2.random(len(s2)))
+                shakes[nm].append(RP(s2, cal_=cal2, order="rk")[0]["equity"])
+
+    print(f"계좌로 시험할 후보 {len(cands)}개 · 흔들기 {args.shakes}번...")
+    run_all([None] + cands)
+    need = math.ceil(len(plan) * 0.75)
+
+    def wins_of(nm):
+        return sum(O.cstat(x)["cagr"] > O.cstat(y_)["cagr"] for x, y_ in zip(shakes[nm], shakes["기준 (지금 규칙)"]))
+    for c in cands:
+        if c.get("path") and wins_of(c["name"]) >= need:
+            add_neighbors(c)
+    print(f"이웃 시안·단순 규칙 {len(extra)}개 시험...")
+    run_all(extra)
 
     # ---------- 보고서 ----------
     L = []
@@ -530,23 +578,39 @@ def main(argv=None, fetch=None, universe=None):
     P("거부 = 그 조건에 걸린 신호를 안 삼 · +10 = 그 잎의 신호에 10점을 더함. 흔들기 = 시작 주 0~52주 늦춤 + 점수 ±3 + 같은 주 순서 무작위 (모든 후보에 같은 계획).")
     P()
     hdr = "| 후보 | 전체 연평균 · 낙폭 (기준 대비) | 흔들기 이김 | " + " | ".join(f"{p[0]}{' (안 씀)' if p[3] == '안 쓴 기간' else ''}" for p in periods) + " | 거래 수 | 판정 |"
-    P(hdr)
-    P("|" + "---|" * (hdr.count("|") - 1))
     c0 = O.cstat(curves["기준 (지금 규칙)"])
     verdicts = []
-    for nm, e in curves.items():
-        c = O.cstat(e)
-        if nm.startswith("기준"):
-            P(f"| {nm} | {pct(c['cagr'])}% · {pct(c['mdd'])}% | – | " + " | ".join(f"{pct(O.cstat(O.sl(e, a, b))['cagr'])}%" for _, a, b, _ in periods) + f" | {len(trn[nm])} | – |")
-            continue
-        wins = sum(O.cstat(x)["cagr"] > O.cstat(y_)["cagr"] for x, y_ in zip(shakes[nm], shakes["기준 (지금 규칙)"]))
-        dper = [O.cstat(O.sl(e, a, b))["cagr"] - O.cstat(O.sl(curves["기준 (지금 규칙)"], a, b))["cagr"] for _, a, b, _ in periods]
-        d_oos = [d for d, p in zip(dper, periods) if p[3] == "안 쓴 기간"]
-        ok_oos = (not d_oos) or (pd.notna(d_oos[0]) and d_oos[0] >= 0)
-        need = math.ceil(len(plan) * 0.75)
-        ver = "채택 기준 통과" if plan and wins >= need and ok_oos else ("만든 기간에만 도움" if plan and wins >= need else "탈락")
-        verdicts.append((nm, ver, wins))
-        P(f"| {nm} | {sgn(c['cagr'] - c0['cagr'], 1)}%p · {sgn(c['mdd'] - c0['mdd'], 1)}%p | {wins}/{len(plan)} | " + " | ".join(f"{sgn(d, 1)}%p" for d in dper) + f" | {len(trn[nm])} | {ver} |")
+
+    def table(names):
+        P(hdr)
+        P("|" + "---|" * (hdr.count("|") - 1))
+        for nm in names:
+            e, c = curves[nm], O.cstat(curves[nm])
+            if nm.startswith("기준"):
+                P(f"| {nm} | {pct(c['cagr'])}% · {pct(c['mdd'])}% | – | " + " | ".join(f"{pct(O.cstat(O.sl(e, a, b))['cagr'])}%" for _, a, b, _ in periods) + f" | {len(trn[nm])} | – |")
+                continue
+            wins = wins_of(nm)
+            dper = [O.cstat(O.sl(e, a, b))["cagr"] - O.cstat(O.sl(curves["기준 (지금 규칙)"], a, b))["cagr"] for _, a, b, _ in periods]
+            d_oos = [d for d, p in zip(dper, periods) if p[3] == "안 쓴 기간"]
+            ok_oos = (not d_oos) or (pd.notna(d_oos[0]) and d_oos[0] >= 0)
+            ver = "채택 기준 통과" if plan and wins >= need and ok_oos else ("만든 기간에만 도움" if plan and wins >= need else "탈락")
+            verdicts.append((nm, ver, wins))
+            P(f"| {nm} | {sgn(c['cagr'] - c0['cagr'], 1)}%p · {sgn(c['mdd'] - c0['mdd'], 1)}%p | {wins}/{len(plan)} | " + " | ".join(f"{sgn(d, 1)}%p" for d in dper) + f" | {len(trn[nm])} | {ver} |")
+    table(["기준 (지금 규칙)"] + [c["name"] for c in cands])
+    P()
+    P(f"## 5. 이웃 시안 · 단순 규칙 (탐색용)")
+    P()
+    P(f"이웃 시안 = 4번에서 통과한 나무 후보의 자르는 값을 한 칸씩 옮기거나 더하는 점수를 바꾼 것. 우연히 맞은 후보면 이웃에서 무너짐 (기준: 흔들기 {need}/{len(plan)} 이상).")
+    P("단순 규칙 = 나무 첫 갈림(중형주)과, 우연 선은 못 넘었지만 모든 토막에서 같은 방향인 거부 조건. 찾은 뒤에 고른 것이라 통과해도 참고용.")
+    P()
+    if extra:
+        table(["기준 (지금 규칙)"] + [c["name"] for c in extra])
+        nbs = [c["name"] for c in extra if c["nb"] != "단순"]
+        if nbs:
+            P()
+            P(f"이웃 시안 통과: {sum(wins_of(n) >= need for n in nbs)}/{len(nbs)}")
+    else:
+        P("시험할 이웃·단순 규칙 없음")
     P()
     P(f"_실행 {(time.time() - t_all) / 60:.0f}분 · 무작위 섞기 {args.nulls}번_")
     text = "\n".join(L)
@@ -555,7 +619,7 @@ def main(argv=None, fetch=None, universe=None):
     open(path, "w", encoding="utf-8").write(text)
     print("\n" + text)
     print(f"\n완료 · 보고서 {path}")
-    return dict(path=path, verdicts=verdicts, n=len(sub), leaves=len(lv), cands=len(cands))
+    return dict(path=path, verdicts=verdicts, n=len(sub), leaves=len(lv), cands=len(cands), extra=len(extra))
 
 
 if __name__ == "__main__":
