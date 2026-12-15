@@ -17,6 +17,7 @@
   6. 앱 데이터 : build_site로 summary.json·종목 파일을 임시 폴더에 만들고 모양 확인,
                 앱(app.js stageW)이 계산한 단계·라벨이 파이썬(screener.classify)과 같은지
   7. 백테스트 : backtest.main을 가짜 데이터로 끝까지 실행 → 연구 함수 중 오류로 '실패'한 것이 없는지, 리포트가 생기는지
+                oos_study(기간 나눠 검증)도 끝까지 실행 → 규칙 끄기용 점수가 실제 점수와 같은지
 """
 import argparse, ast, contextlib, glob, hashlib, io, json, math, os, re, shutil, subprocess, sys, tempfile, time, traceback, warnings
 
@@ -411,6 +412,23 @@ def c_backtest():
     return f"연구 함수 오류 없음 · 거래 {m.group(3)}건 (가짜 데이터라 수익률은 의미 없음)"
 
 
+def c_oos():
+    import screener as S
+    S._SEC["ok"] = False
+    import oos_study as O
+    tmp = tempfile.mkdtemp(prefix="checks_oos_")
+    log = io.StringIO()
+    with contextlib.redirect_stdout(log), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = O.main(["--start", "2018-01-01", "--insample-from", "2020-01-01", "--periods", "2018-01-01,2020-01-01,2022-01-01,2024-01-01",
+                    "--shakes", "1", "--out", os.path.join(tmp, "oos.md")], fetch=F.fetch, universe=F.universe())
+    check(r["match"] >= 99, f"규칙 끄기용 점수 다시 만들기가 실제 점수와 {r['match']:.1f}%만 일치 (backtest.build_frames의 q_ 열이나 점수 계산이 바뀌었는지 확인)")
+    md = open(r["path"], encoding="utf-8").read()
+    check("## 4." in md and "## 6." in md and "NaN" not in md, "기간 검증 보고서 모양이 이상함")
+    shutil.rmtree(tmp, ignore_errors=True)
+    return f"규칙 {len(r['verdicts'])}개 기간별 비교 · 점수 일치 {r['match']:.0f}%"
+
+
 def c_pit_members():
     """S&P500 과거 구성 종목 기록 읽기 (pit_backtest.py): 티커 바뀜·다른 회사 기간 처리"""
     import pandas as pd
@@ -497,6 +515,7 @@ def main():
     run("백테스트", "S&P500 과거 구성 종목 기록", c_pit_members)
     if not a.fast:
         run("백테스트", "가짜 데이터로 끝까지 실행", c_backtest)
+        run("백테스트", "기간 나눠 검증 (oos_study)", c_oos)
         run("백테스트", "생존 편향 확인(pit_backtest) 끝까지 실행", c_pit_run)
         run("백테스트", "갭 상승 돌파 연구(gap_study) 끝까지 실행", c_gap_run)
     n_bad = sum(1 for r in RESULTS if not r[2])

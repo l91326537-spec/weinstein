@@ -112,6 +112,7 @@ def build_frames(dfs, uni):
         C, D, Su = np.array(qC, float), np.array(qD, float), np.array(qSu, float)
         if S.CFG["use_supply"]:
             cur = cur + Su                      # 앱과 같게
+        f["q_late"], f["q_base"], f["q_trend"], f["q_pat"], f["q_sup"], f["q_pin"] = -8 * L, Bp, T, Pt, (Su if S.CFG["use_supply"] else 0 * Su), P   # 규칙별 점수 조정 (oos_study.py가 규칙 하나씩 끌 때 씀)
         for name, a in (("TPt", cur), ("C", cur + C), ("D", cur + D), ("CD", cur + C + D),
                         ("TPtS", cur if S.CFG["use_supply"] else cur + Su), ("TPtS0", cur - Su if S.CFG["use_supply"] else cur)):
             v = np.clip(s2 + a, 0, 100)
