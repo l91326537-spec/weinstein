@@ -1,0 +1,20 @@
+name: checks
+on:                         # 코드가 올라올 때마다 빠른 자동 점검 (약 2~3분, tests/run_checks.py)
+  push:
+    paths: ["**.py", "docs/**.js", "docs/**.json", "universe/**", "my_tickers.txt", "requirements.txt", ".github/workflows/checks.yml"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python tests/run_checks.py
