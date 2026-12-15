@@ -429,6 +429,46 @@ def c_oos():
     return f"규칙 {len(r['verdicts'])}개 기간별 비교 · 점수 일치 {r['match']:.0f}%"
 
 
+def c_pit_members():
+    """S&P500 과거 구성 종목 기록 읽기 (pit_backtest.py): 티커 바뀜·다른 회사 기간 처리"""
+    import pandas as pd
+    import pit_backtest as P
+    mem = P.load_members()
+    check(len(mem) > 800, f"구성 종목 기록이 너무 적음: {len(mem)}")
+    bad = [t for t, iv in mem.items() for a, b in iv if b is not None and not a < b]
+    check(not bad, f"편입일이 편출일보다 늦은 구간: {bad[:10]}")
+    on = P.members_on(mem, pd.Timestamp("2015-06-01"))
+    check(480 <= len(on) <= 520, f"2015-06-01 구성 종목 수 {len(on)} (약 500이어야 함)")
+    check(P.member_mask(mem.get("META"), [pd.Timestamp("2015-01-05")])[0], "FB→META 이어 붙이기가 안 됨")
+    check(not P.member_mask(mem.get("IR"), [pd.Timestamp("2018-01-01")])[0], "2020년 전 IR(옛 잉가솔랜드)이 지금 IR로 남아 있음")
+    check(P.member_mask(mem.get("TT"), [pd.Timestamp("2018-01-01")])[0], "옛 IR이 TT로 옮겨지지 않음")
+    check("CCU" not in mem or not any(P.member_mask(mem["CCU"], [pd.Timestamp("2005-01-03")])), "다른 회사 기간(CCU)이 빠지지 않음")
+    return f"{len(mem)}종목 · 2015-06-01 구성 종목 {len(on)}"
+
+
+def c_pit_run():
+    """pit_backtest.main을 가짜 데이터로 끝까지 실행 (A~D 네 범위 × 두 규칙)"""
+    import pandas as pd
+    import screener as S
+    S._SEC["ok"] = False
+    import pit_backtest as P
+    uni = F.universe()
+    mem = {t: [(pd.Timestamp("2000-01-01"), None)] for t in list(uni)[:10]}
+    mem["OLD1X"] = [(pd.Timestamp("2015-01-01"), pd.Timestamp("2022-06-01"))]
+    mem["T05X"] = [(pd.Timestamp("2010-01-01"), pd.Timestamp("2022-01-01"))]
+    tmp = tempfile.mkdtemp(prefix="checks_pit_")
+    log = io.StringIO()
+    with contextlib.redirect_stdout(log), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = P.main(["--start", "2020-01-01", "--out", os.path.join(tmp, "pit.md")], fetch=F.fetch, universe=uni, members=mem)
+    check(len(r["res"]) == 8, f"결과 줄 수 {len(r['res'])} (8이어야 함)")
+    check(all(x["c"] for x in r["res"]), "수익률을 못 낸 범위가 있음")
+    md = open(os.path.join(tmp, "pit.md"), encoding="utf-8").read()
+    check("| C. 그때 S&P500" in md and "nan" not in md.lower(), "결과 표 모양이 이상함")
+    shutil.rmtree(tmp, ignore_errors=True)
+    return "A~D 범위 계산됨 (가짜 데이터라 수익률은 의미 없음)"
+
+
 # ---------------- 실행 ----------------
 def main():
     ap = argparse.ArgumentParser(description="빠른 자동 점검")
@@ -453,9 +493,11 @@ def main():
     if run("앱 데이터", "build_site 결과 모양", c_site):
         run("앱 데이터", "앱 단계 계산 = 파이썬", c_app_parity)
         run("실제 성적 기록", "금요일 신호 기록·결과 계산", c_forward)
+    run("백테스트", "S&P500 과거 구성 종목 기록", c_pit_members)
     if not a.fast:
         run("백테스트", "가짜 데이터로 끝까지 실행", c_backtest)
         run("백테스트", "기간 나눠 검증 (oos_study)", c_oos)
+        run("백테스트", "생존 편향 확인(pit_backtest) 끝까지 실행", c_pit_run)
     n_bad = sum(1 for r in RESULTS if not r[2])
     print(f"\n{'모두 통과' if not n_bad else f'{n_bad}개 실패'} · {len(RESULTS)}개 점검 · {time.time() - t0:.0f}초")
     sys.exit(1 if n_bad else 0)
