@@ -513,6 +513,42 @@ def c_gap_run():
     return f"돌파 {r['n']}건으로 표 계산됨 (가짜 데이터라 수익률은 의미 없음)"
 
 
+def c_small_earn():
+    """small_earn_study.main을 가짜 데이터·가짜 SEC 실적으로 끝까지 실행 (그때 소형·실적 조건·계좌 비교)"""
+    import numpy as np
+    import pandas as pd
+    import screener as S
+    S._SEC["ok"] = False
+    import small_earn_study as SE
+    uni = F.universe()
+    rng = np.random.default_rng(7)
+    facts = {}
+    for t in uni:
+        eps, rev = [], []
+        for e in pd.date_range("2017-03-31", "2026-09-30", freq="QE"):
+            s = (e - pd.offsets.QuarterBegin(startingMonth=1)).normalize()
+            if s >= e:
+                s = s - pd.offsets.QuarterBegin(startingMonth=1)
+            filed = (e + pd.Timedelta(days=40)).strftime("%Y-%m-%d")
+            v = float(rng.normal(0.5, 0.4))
+            eps.append(dict(start=s.strftime("%Y-%m-%d"), end=e.strftime("%Y-%m-%d"), val=v, filed=filed, form="10-Q"))
+            rev.append(dict(start=s.strftime("%Y-%m-%d"), end=e.strftime("%Y-%m-%d"), val=abs(v) * 1e8 + 1e7, filed=filed, form="10-Q"))
+        facts[t] = {"facts": {"us-gaap": {"EarningsPerShareDiluted": {"units": {"USD/shares": eps}}, "Revenues": {"units": {"USD": rev}}}}}
+    tmp = tempfile.mkdtemp(prefix="checks_se_")
+    log = io.StringIO()
+    with contextlib.redirect_stdout(log), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = SE.main(["--start", "2018-01-01", "--insample-from", "2020-01-01", "--earn-from", "2020-01-01", "--min-score", "60",
+                     "--periods", "2018-01-01,2020-01-01,2022-01-01,2024-01-01", "--shakes", "1", "--out", os.path.join(tmp, "se.md")],
+                    fetch=F.fetch, universe=uni, facts=facts)
+    check(r["v1"] == 5 and r["v2"] >= 8, f"계좌 비교 줄이 모자람 (질문 1 {r['v1']}, 질문 2 {r['v2']})")
+    check(r["has"] > 0, "가짜 실적이 신호에 하나도 붙지 않음")
+    md = open(r["path"], encoding="utf-8").read()
+    check("## 4." in md and "nan" not in md.lower(), "결과 표 모양이 이상함")
+    shutil.rmtree(tmp, ignore_errors=True)
+    return f"신호 {r['n']}개 · 실적 붙은 신호 {r['has']}개 (가짜 데이터라 수익률은 의미 없음)"
+
+
 # ---------------- 실행 ----------------
 def main():
     ap = argparse.ArgumentParser(description="빠른 자동 점검")
@@ -545,6 +581,7 @@ def main():
         run("백테스트", "조건 조합 찾기 (tree_study)", c_tree)
         run("백테스트", "생존 편향 확인(pit_backtest) 끝까지 실행", c_pit_run)
         run("백테스트", "갭 상승 돌파 연구(gap_study) 끝까지 실행", c_gap_run)
+        run("백테스트", "실적 좋은 소형주 연구(small_earn_study) 끝까지 실행", c_small_earn)
     n_bad = sum(1 for r in RESULTS if not r[2])
     print(f"\n{'모두 통과' if not n_bad else f'{n_bad}개 실패'} · {len(RESULTS)}개 점검 · {time.time() - t0:.0f}초")
     sys.exit(1 if n_bad else 0)

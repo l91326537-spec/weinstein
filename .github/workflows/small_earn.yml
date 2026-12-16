@@ -1,0 +1,40 @@
+name: small-earn
+on:                         # 실적 좋아지는 소형주 연구 (small_earn_study.py, SEC 실적 받기 포함 약 40~90분)
+  push:                     # 작업 브랜치에 small_earn_study.py가 올라오면 실행 (main에서는 손으로만)
+    branches-ignore: [main]
+    paths: [small_earn_study.py, .github/workflows/small_earn.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: small-earn-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  small_earn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    env:
+      SEC_UA: ${{ secrets.SEC_UA }}   # SEC 공시 확인용 'User-Agent' (이름 + 연락 이메일)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: quick checks
+        run: python tests/run_checks.py --fast
+      - run: python -u small_earn_study.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: small-earn-report
+          path: research/small_earn_*.md
+      - name: save result to this branch
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add research/small_earn_*.md
+          git commit -m "실적 좋아지는 소형주 연구 결과 (small_earn_study)" || exit 0
+          git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
