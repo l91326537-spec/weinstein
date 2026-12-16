@@ -196,6 +196,31 @@ def market_breadth(dfs, uni, sectors, weeks=52):
                 hist=[r2(x, 1) for x in pa.iloc[-weeks:].tolist()], warn=warn, n=int(n.iloc[-1]))
 
 
+def fx_payload(df):
+    """원·달러 환율(KRW=X) 주봉 → 앱 '환율' 화면용. 차트 칸 모양은 종목 파일과 같음 (거래량 0, RS 없음)
+    야후 환율 주봉은 고가·저가에 가끔 튀는 값이 있어 시가·종가에서 ±4% 밖은 잘라 냄 (종가는 그대로)"""
+    f = df.dropna(subset=["Close"]).copy()
+    f = f[f["Close"] > 0]
+    if len(f) < 2:
+        return None
+    o = f["Open"].where(f["Open"] > 0, f["Close"])
+    body_hi, body_lo = np.maximum(o, f["Close"]), np.minimum(o, f["Close"])
+    hi = np.minimum(f["High"].fillna(body_hi), body_hi * 1.04).clip(lower=body_hi)
+    lo = np.maximum(f["Low"].fillna(body_lo), body_lo * 0.96).clip(upper=body_lo)
+    c = f["Close"]
+    ma = c.rolling(30).mean()
+    w = [[d.strftime("%Y-%m-%d"), r2(oo), r2(h_), r2(l_), r2(cc), 0, r2(m), None]
+         for d, oo, h_, l_, cc, m in zip(f.index, o, hi, lo, c, ma)][-156:]
+    last = float(c.iloc[-1])
+    chg = lambda n: r2((last / float(c.iloc[-1 - n]) - 1) * 100, 1) if len(c) > n else None
+    c52 = c.iloc[-52:]
+    return dict(t="KRW=X", name="원·달러 환율", plain=True, w=w, close=r2(last), date=w[-1][0],
+                w1=chg(1), w4=chg(4), w13=chg(13), w52=chg(52),
+                hi52=r2(c52.max()), hi52d=c52.idxmax().strftime("%Y-%m-%d"),
+                lo52=r2(c52.min()), lo52d=c52.idxmin().strftime("%Y-%m-%d"),
+                ma30=r2(ma.iloc[-1]), ext=r2((last / ma.iloc[-1] - 1) * 100, 1) if pd.notna(ma.iloc[-1]) else None)
+
+
 def basket_frame(dfs, tickers):
     """같은 비중 바구니 지수 (매주 같은 비중으로 다시 맞춤).
        종목마다 지난주 종가 대비 이번 주 시·고·저·종 비율을 평균 → 지수 주봉. 거래량 = 종목 거래대금 합($)"""
@@ -342,7 +367,16 @@ def main(fetch=None, universe=None):
         print("바구니 계산 실패:", e)
         baskets = []
     fx = r2(dfs["KRW=X"]["Close"].iloc[-1], 1) if "KRW=X" in dfs else None
-    summary = dict(fx=fx, updated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), day=R["day"],
+    fxd = None
+    try:                                   # 환율 화면(앱 #fx)용 파일 — 실패해도 앱 데이터는 그대로
+        fxd = fx_payload(dfs["KRW=X"]) if "KRW=X" in dfs else None
+        if fxd:
+            with open(os.path.join(DATA, "fx.json"), "w", encoding="utf-8") as fh:
+                json.dump(fxd, fh, ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:
+        print("환율 파일 만들기 실패:", e)
+        fxd = None
+    summary = dict(fx=fx, fxW1=fxd and fxd.get("w1"), fxDate=fxd and fxd.get("date"), updated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), day=R["day"],
                    weekComplete=week_complete(), lastBar=str(dfs["^GSPC"].index[-1].date()) if "^GSPC" in dfs else None,
                    market=mk, worst=R["worst"], breadth=breadth, sectors=secs, candidates=cands, baskets=baskets,
                    exitSig={t: index_exit(dfs[t]) for t in ("QQQ", "SPY") if t in dfs},

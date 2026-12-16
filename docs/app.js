@@ -162,8 +162,9 @@ function chartWin(td, view) {
 function drawChart(box, td, view) {
   const cw = chartWin(td, view);
   const w = td.w.slice(cw.start, cw.end), n = w.length;
-  const W_ = Math.max(300, box.clientWidth), H = 300, RH = 86, pr = 48, pt = 8;
-  const plotW = W_ - pr - 2, priceH = H - 24, volH = 54;
+  const plain = !!td.plain;           /* 환율처럼 거래량·RS가 없는 차트: 가격과 30주선만 */
+  const W_ = Math.max(300, box.clientWidth), H = plain ? 260 : 300, RH = plain ? 0 : 86, pr = 48, pt = 8;
+  const plotW = W_ - pr - 2, priceH = H - 24, volH = plain ? 0 : 54;
   let lo = Infinity, hi = -Infinity, vmax = 0, rlo = 0, rhi = 0;
   for (const r of w) { lo = Math.min(lo, r[W.l], r[W.ma] ?? Infinity); hi = Math.max(hi, r[W.h], r[W.ma] ?? -Infinity); vmax = Math.max(vmax, r[W.v]); if (r[W.rs] != null) { rlo = Math.min(rlo, r[W.rs]); rhi = Math.max(rhi, r[W.rs]); } }
   const padv = (hi - lo) * .06; lo -= padv; hi += padv;
@@ -183,7 +184,7 @@ function drawChart(box, td, view) {
   let lastY = "";
   w.forEach((r, i) => { const yy = r[W.d].slice(0, 4), m = r[W.d].slice(5, 7); const key = n > 70 ? yy : yy + m; if (key !== lastY && i > 0 && (n > 70 ? true : ["01", "04", "07", "10"].includes(m))) { s += `<line x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${priceH}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${x(i) + 3}" y="${priceH + 14}" font-size="10" fill="var(--muted)">${n > 70 ? yy : yy.slice(2) + "." + m}</text>`; } lastY = key; });
   // 거래량
-  w.forEach((r, i) => { s += `<rect x="${x(i) - bw / 2}" y="${vy(r[W.v])}" width="${bw}" height="${priceH - vy(r[W.v])}" fill="var(--vol)"/>`; });
+  if (!plain) w.forEach((r, i) => { s += `<rect x="${x(i) - bw / 2}" y="${vy(r[W.v])}" width="${bw}" height="${priceH - vy(r[W.v])}" fill="var(--vol)"/>`; });
   // 캔들
   w.forEach((r, i) => {
     const up = r[W.c] >= r[W.o], col = up ? "var(--up)" : "var(--dn)";
@@ -205,8 +206,8 @@ function drawChart(box, td, view) {
   const lc = w[n - 1][W.c];
   s += `<rect x="${plotW + 4}" y="${y(lc) - 8}" width="${pr - 4}" height="16" rx="3" fill="var(--fg)"/><text x="${W_ - 4}" y="${y(lc) + 4}" text-anchor="end" font-size="10" font-weight="700" fill="var(--bg)" font-family="ui-monospace,Menlo,monospace">${fmt(lc, lc < 10 ? 2 : 1)}</text>`;
   // RS
-  s += `<text x="4" y="${H + 8}" font-size="10" fill="var(--muted)">맨스필드 RS</text><line x1="2" x2="${plotW + 2}" y1="${ry(0)}" y2="${ry(0)}" stroke="var(--muted)" stroke-width="1"/>`;
-  const rp = w.map((r, i) => r[W.rs] == null ? null : [x(i), ry(r[W.rs]), r[W.rs]]).filter(Boolean);
+  if (!plain) s += `<text x="4" y="${H + 8}" font-size="10" fill="var(--muted)">맨스필드 RS</text><line x1="2" x2="${plotW + 2}" y1="${ry(0)}" y2="${ry(0)}" stroke="var(--muted)" stroke-width="1"/>`;
+  const rp = plain ? [] : w.map((r, i) => r[W.rs] == null ? null : [x(i), ry(r[W.rs]), r[W.rs]]).filter(Boolean);
   if (rp.length) {
     const base = ry(0);
     s += `<path d="M${rp[0][0]},${base} ${rp.map(p => `L${p[0].toFixed(1)},${Math.min(p[1], base).toFixed(1)}`).join(" ")} L${rp[rp.length - 1][0]},${base}Z" fill="var(--s2)" opacity=".18"/>`;
@@ -221,7 +222,8 @@ function drawChart(box, td, view) {
     const r = w[i]; if (!r) return;
     $("#xh", box).setAttribute("x1", x(i)); $("#xh", box).setAttribute("x2", x(i)); $("#xh", box).setAttribute("opacity", ".35");
     const ch = i > 0 ? (r[W.c] / w[i - 1][W.c] - 1) * 100 : null;
-    info.innerHTML = `<span>${r[W.d]}</span><span>종가 <b>${fmt(r[W.c])}</b> ${ch === null ? "" : sgn(ch)}</span><span>30주선 <b>${fmt(r[W.ma])}</b></span><span>RS <b>${fmt(r[W.rs], 1)}</b></span><span>거래량 <b>${(r[W.v] / 1e6).toFixed(1)}M</b></span>`;
+    info.innerHTML = `<span>${r[W.d]}</span><span>종가 <b>${fmt(r[W.c])}</b> ${ch === null ? "" : sgn(ch)}</span><span>30주선 <b>${fmt(r[W.ma])}</b></span>` +
+      (plain ? "" : `<span>RS <b>${fmt(r[W.rs], 1)}</b></span><span>거래량 <b>${(r[W.v] / 1e6).toFixed(1)}M</b></span>`);
   };
   box._geo = { W_, plotW, n, show };
   show(n - 1);
@@ -328,7 +330,7 @@ async function viewHome(v) {
   <a class="card item" href="#check" style="text-decoration:none"><span class="pill st2">점검</span><span style="min-width:0"><b>주간 점검표</b><div class="n">보유 종목 손절선 거리 · 월요일 시가 매수 대상 · 보유 경고</div></span><span class="r">›</span></a>
   <a class="card item" href="#baskets" style="text-decoration:none"><span class="pill st1">바구니</span><span style="min-width:0"><b>바구니 (나만의 ETF)</b><div class="n">${(() => { const g = (SUM.baskets || []).filter(bStrong); return g.length ? `★ 2단계 초기 + RS 플러스: ${g.slice(0, 3).map(b => esc(b.name)).join(" · ")}${g.length > 3 ? ` 외 ${g.length - 3}` : ""}` : "같은 비중 지수의 단계·30주선·상대강도, 바구니 안 종목 순위"; })()}</div></span><span class="r">›</span></a>
   <a class="card item" href="#guide" style="text-decoration:none"><span class="pill st1">정리</span><span style="min-width:0"><b>원칙·백테스트 정리</b><div class="n">4단계, 매수·매도 원칙, 백테스트로 확인한 것</div></span><span class="r">›</span></a>
-  <section class="card"><h3>시장</h3>${mrow}
+  <section class="card"><h3>시장</h3>${mrow}${fxRow()}
     ${worst === 4 ? `<div class="warn">시장 4단계: 와인스테인 원칙상 신규 매수 보류</div>` : worst === 3 ? `<div class="warn">시장 3단계: 매수 규모 축소, 손절 좁히기</div>` : ""}
     ${exitWarn()}
     ${fearRow(SUM.fear)}
@@ -681,7 +683,7 @@ async function renderPortfolio(v, H, set) {
   el.innerHTML = `<h3>포트폴리오 평가</h3>
     <div class="row" style="flex-wrap:nowrap;gap:14px">${ring(Math.round(score), 76)}
       <div style="min-width:0"><b>${score >= 80 ? "튼튼해요" : score >= 65 ? "괜찮아요 · 보완점 있음" : score >= 50 ? "점검이 필요해요" : "위험해요"}</b>
-      <div class="muted" style="font-size:12px">${rows.length}종목 · 평가금액 약 ${Math.round(total / 10000).toLocaleString()}만원 · 평균 점수 ${avgScore.toFixed(0)}</div></div></div>
+      <div class="muted" style="font-size:12px">${rows.length}종목 · 평가금액 약 ${Math.round(total / 10000).toLocaleString()}만원 · 평균 점수 ${avgScore.toFixed(0)} · <a href="#fx">환율 ${fmt(fxRate(), 0)}원 기준</a></div></div></div>
     <div class="bars">${bar("종목 질", pQual, 40)}${bar("단계", pStage, 20)}${bar("섹터 분산", pDiv, 20)}${bar("손절 위험", pRisk, 20)}</div>
     <div><div style="display:flex;height:12px;border-radius:6px;overflow:hidden">${secList.map(([n, x], i) => `<span title="${esc(n)}" style="width:${x * 100}%;background:${palette[i % palette.length]}"></span>`).join("")}</div>
     <div class="row" style="gap:4px 12px;margin-top:6px;font-size:12px">${secList.map(([n, x], i) => `<span><span style="color:${palette[i % palette.length]}">●</span> ${esc(n)} ${(x * 100).toFixed(0)}%</span>`).join("")}</div></div>
@@ -1544,12 +1546,68 @@ async function fwdCard(el) {
     <p class="note">매수는 앱 매수 계획 그대로, 매도는 금요일 종가 손절선·4단계. 매도 신호 줄은 마이너스면 판 게 맞았다는 뜻이에요.</p>`;
 }
 
+/* ---------- 화면: 원·달러 환율 (build_site.fx_payload → data/fx.json) ---------- */
+let FXD = null;
+async function loadFx() {
+  if (FXD) return FXD;
+  const r = await fetch(`data/fx.json?u=${encodeURIComponent(SUM?.updated || "")}`);
+  if (!r.ok) throw new Error("no fx");
+  return FXD = await r.json();
+}
+function fxRow() {
+  if (!SUM || !SUM.fx) return "";
+  return `<a class="row between" href="#fx" style="text-decoration:none;color:inherit"><span>원·달러 환율</span><span class="row"><b class="mono">${fmt(SUM.fx, 1)}원</b>${SUM.fxW1 != null ? `<span class="mono muted" style="font-size:12px">1주 ${pct(SUM.fxW1)}</span>` : ""}<span class="muted">›</span></span></a>`;
+}
+let fxWeeks = 52;
+async function viewFx(v) {
+  v.innerHTML = `<h1>원·달러 환율</h1><div class="empty">불러오는 중…</div>`;
+  let td;
+  try { td = await loadFx(); } catch (e) { v.innerHTML = `<h1>원·달러 환율</h1><div class="empty">환율 데이터가 아직 없어요.<br>다음 데이터 갱신 뒤에 보여요.${SUM?.fx ? `<br>지금 앱이 쓰는 환율: ${fmt(SUM.fx, 1)}원` : ""}</div>`; return; }
+  const w = td.w, last = w[w.length - 1];
+  const up = u => new Date(u).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const chg = (lab, x) => `<div><span>${lab}</span><b>${sgn(x)}</b><small>${x == null ? "" : `${x > 0 ? "원화 약세 (달러 비싸짐)" : x < 0 ? "원화 강세 (달러 싸짐)" : "그대로"}`}</small></div>`;
+  v.innerHTML = `<section class="card">
+    <h1>원·달러 환율</h1><div class="muted" style="font-size:13px">1달러 = 원 · USD/KRW</div>
+    <div class="row"><b class="mono" style="font-size:24px">${fmt(td.close, 1)}원</b>${sgn(td.w1)}<span class="muted" style="font-size:12px">1주 · ${esc(last[W.d])} 주</span></div>
+    <div class="seg" role="group">${[[26, "6개월"], [52, "1년"], [104, "2년"], [156, "3년"]].map(([n, l]) => `<button data-wk="${n}" aria-pressed="${n === fxWeeks}">${l}</button>`).join("")}</div>
+    <div class="row zoombar" role="group" aria-label="차트 확대·이동"><button class="btn sm" data-z="left" aria-label="과거로">◀</button><button class="btn sm" data-z="out" aria-label="축소">－</button><button class="btn sm" data-z="in" aria-label="확대">＋</button><button class="btn sm" data-z="right" aria-label="최근 쪽으로">▶</button><button class="btn sm" data-z="now">최근</button></div>
+    <div><div class="chartinfo"></div><div class="chartbox" id="chart"></div></div>
+    <p class="note"><span style="color:var(--ma)">━</span> 30주선 · 주봉 · 차트를 누르거나 끌면 그 주 값이 위에 나와요 · 두 손가락으로 벌리면 확대, 옆으로 끌면 이동</p>
+  </section>
+  <section class="card"><h3>얼마나 움직였나</h3>
+    <div class="kv">${chg("4주", td.w4)}${chg("13주", td.w13)}${chg("52주", td.w52)}
+      <div><span>52주 최고</span><b>${fmt(td.hi52, 1)}</b><small>${esc(td.hi52d || "")}</small></div>
+      <div><span>52주 최저</span><b>${fmt(td.lo52, 1)}</b><small>${esc(td.lo52d || "")}</small></div>
+      <div><span>30주선</span><b>${fmt(td.ma30, 1)}</b><small>${td.ext == null ? "" : `지금 ${pct(td.ext)}`}</small></div></div>
+  </section>
+  <section class="card" id="fxmine" hidden></section>
+  <p class="note">${SUM?.updated ? `${up(SUM.updated)} 데이터 갱신 기준이라 실시간 환율은 아니에요(보통 화~토요일 아침 6시 40분쯤 갱신). ` : ""}야후 파이낸스 KRW=X 주봉이에요. 앱의 원화 금액(보유 평가액·추천 수량·성적의 원화 보기)은 이 환율로 계산해요. 참고용이고 매매 규칙에는 쓰지 않아요.</p>`;
+  const box = $("#chart", v), view = { n: fxWeeks, end: null };
+  const draw = () => { drawChart(box, td, view); v.querySelectorAll("[data-wk]").forEach(x => x.setAttribute("aria-pressed", view.end == null && Math.min(Math.round(view.n), w.length) === Math.min(+x.dataset.wk, w.length))); };
+  draw();
+  bindChartZoom(box, td, view, draw);
+  v.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { chartStep(td, view, b.dataset.z); draw(); });
+  v.querySelectorAll("[data-wk]").forEach(b => b.onclick = () => { fxWeeks = +b.dataset.wk; view.n = fxWeeks; view.end = null; draw(); });
+  window.onresize = () => { if (document.body.contains(box)) draw(); };
+  /* 내 달러 자산이 환율에 얼마나 흔들리는지 (보유 종목 + 설정의 QQQ·VOO 수량, 한국 주식 제외) */
+  portfolioMix().then(M => {
+    const el = $("#fxmine", v); if (!el || !document.body.contains(el)) return;
+    const usdK = M.rows.filter(r => !isKRW(r.h.t)).reduce((a, r) => a + r.val, 0) + M.idx;
+    if (!(usdK > 0)) return;
+    const usd = usdK / fxRate(), man = x => `${Math.round(x / 1e4).toLocaleString()}만원`;
+    el.innerHTML = `<h3>내 달러 자산</h3><div class="kv"><div><span>미국 주식·ETF</span><b>$${Math.round(usd).toLocaleString()}</b><small>약 ${man(usdK)}</small></div>
+      <div><span>환율 10원 오르면</span><b class="pos">+${man(usd * 10)}</b><small>내리면 그만큼 줄어요</small></div></div>
+      <p class="note">보유 종목과 설정의 QQQ·VOO 수량으로 계산했어요. 달러 예수금은 설정에서 원화로 넣기 때문에 빠져 있어요.</p>`;
+    el.hidden = false;
+  }).catch(() => { });
+}
+
 /* ---------- 라우터 ---------- */
 async function route() {
   const v = $("#view");
   const [tab, arg] = (location.hash.slice(1) || "home").split("/");
   document.querySelectorAll(".tabs a").forEach(a => a.toggleAttribute("aria-current", false));
-  const cur = document.querySelector(`.tabs a[data-tab="${tab === "settings" ? "hold" : ["guide", "orders", "check", "baskets", "basket"].includes(tab) ? "home" : tab === "perf" ? "journal" : tab}"]`); if (cur) cur.setAttribute("aria-current", "page");
+  const cur = document.querySelector(`.tabs a[data-tab="${tab === "settings" ? "hold" : ["guide", "orders", "check", "baskets", "basket", "fx"].includes(tab) ? "home" : tab === "perf" ? "journal" : tab}"]`); if (cur) cur.setAttribute("aria-current", "page");
   if (!SUM) { try { await loadSummary(); } catch (e) { v.innerHTML = `<div class="empty">데이터를 불러오지 못했어요.<br>아직 첫 갱신 전이거나 인터넷 연결이 끊겼어요.</div>`; $("#updated").textContent = "데이터 없음"; return; } }
   window.onresize = null;
   try {
@@ -1557,6 +1615,7 @@ async function route() {
     else if (tab === "orders") await viewCheck(v);     // 예전 '이번 주 주문' 화면은 없앴고 주간 점검표로 대신해요
     else if (tab === "check") await viewCheck(v);
     else if (tab === "perf") await viewPerf(v);
+    else if (tab === "fx") await viewFx(v);
     else if (tab === "baskets") await viewBaskets(v);
     else if (tab === "basket") await viewBasket(v, arg ? decodeURIComponent(arg) : "");
     else if (tab === "stock") await viewStock(v, arg ? decodeURIComponent(arg).toUpperCase() : "");

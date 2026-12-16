@@ -15,7 +15,8 @@
                 손절가 < 현재가, 일부러 만든 1→2단계 돌파는 80점+ 돌파 신호, 하락 종목은 4단계·신호 없음
   5. 미래 보기 : 지표가 그 주까지의 데이터만 쓰는지 (앞부분만 잘라 계산한 값 = 전체로 계산한 값)
   6. 앱 데이터 : build_site로 summary.json·종목 파일을 임시 폴더에 만들고 모양 확인,
-                앱(app.js stageW)이 계산한 단계·라벨이 파이썬(screener.classify)과 같은지
+                앱(app.js stageW)이 계산한 단계·라벨이 파이썬(screener.classify)과 같은지,
+                환율 파일(fx.json) 모양과 앱 차트가 그 데이터로 그려지는지
   7. 백테스트 : backtest.main을 가짜 데이터로 끝까지 실행 → 연구 함수 중 오류로 '실패'한 것이 없는지, 리포트가 생기는지
                 oos_study(기간 나눠 검증)도 끝까지 실행 → 규칙 끄기용 점수가 실제 점수와 같은지
 """
@@ -335,6 +336,64 @@ def c_site():
     return f"종목 파일 {n_w}개 · 후보 {len(sm['candidates'])} · 바구니 {len(sm['baskets'])}"
 
 
+def c_fx():
+    """환율 화면: build_site가 만든 data/fx.json 모양 + 앱 drawChart가 그 데이터로 거래량·RS 없이 그려지는지"""
+    import pandas as pd
+    import build_site as B
+    tmp = _R.get("site")
+    check(tmp, "앱 데이터 만들기가 먼저 통과해야 함")
+    sm = json.load(open(os.path.join(tmp, "summary.json"), encoding="utf-8"))
+    p = os.path.join(tmp, "fx.json")
+    check(os.path.exists(p), "fx.json이 만들어지지 않음 (환율 KRW=X는 가짜 데이터에 있음)")
+    fx = json.load(open(p, encoding="utf-8"))
+    w = fx.get("w") or []
+    check(len(w) >= 52, f"환율 주봉이 너무 짧음 ({len(w)}주)")
+    check(all(len(r) == 8 for r in w), "환율 주봉 칸 수가 8이 아님 (종목 파일과 같은 모양이어야 앱 차트가 그림)")
+    check(all(a[0] < b[0] for a, b in zip(w, w[1:])), "환율 주봉 날짜 순서")
+    check(all(r[3] <= min(r[1], r[4]) <= max(r[1], r[4]) <= r[2] for r in w), "환율 고가·저가가 시가·종가를 감싸지 않음")
+    check(sm.get("fx") and abs(fx["close"] - sm["fx"]) < 0.06, f"fx.json 종가 {fx.get('close')} ≠ summary.fx {sm.get('fx')}")
+    check(fx.get("date") == w[-1][0] == sm.get("fxDate"), "환율 날짜가 서로 다름")
+    check(fx.get("w1") is not None and sm.get("fxW1") == fx["w1"], "1주 변화율이 없거나 summary와 다름")
+    check(fx["lo52"] <= fx["close"] <= fx["hi52"], "52주 최고·최저 사이에 현재 환율이 없음")
+    want = round((w[-1][4] / w[-2][4] - 1) * 100, 1)
+    check(abs(fx["w1"] - want) <= 0.11, f"1주 변화율 {fx['w1']} vs 주봉으로 계산 {want}")
+    # 튀는 고가·저가 잘라 내기
+    idx = pd.date_range(end="2026-12-14", periods=40, freq="W-MON")
+    df = pd.DataFrame({"Open": 1400.0, "High": 1410.0, "Low": 1390.0, "Close": 1405.0, "Volume": 0}, index=idx)
+    df.iloc[10, df.columns.get_loc("High")] = 9999.0
+    df.iloc[11, df.columns.get_loc("Low")] = 1.0
+    out = B.fx_payload(df)["w"]
+    check(out[10][2] <= 1405 * 1.04 + 0.01 and out[11][3] >= 1400 * 0.96 - 0.01, f"튀는 값이 안 잘림: {out[10]} {out[11]}")
+    # 앱 drawChart로 그려 보기 (node)
+    node = shutil.which("node")
+    if not node:
+        return f"{len(w)}주 · 차트 그리기는 건너뜀 (node 없음)"
+    js = open(os.path.join(ROOT, "docs", "app.js"), encoding="utf-8").read()
+    parts = []
+    for pat, fl in ((r"^const (\$|esc|num|fmt|pct|sgn) = .*$", 0), (r"^const W = .*$", 0), (r"^const isRt = .*$", 0),
+                    (r"^const CHART_MIN = .*$", 0), (r"^function chartWin\(td, view\) \{.*?^\}", re.S), (r"^function drawChart\(box, td, view\) \{.*?^\}", re.S)):
+        ms = list(re.finditer(pat, js, re.M | fl))
+        check(ms, f"app.js에서 '{pat[:24]}'을 못 찾음 (이름이 바뀌었으면 이 점검도 고쳐야 함)")
+        parts += [m.group(0) for m in ms]
+    prog = "\n".join(parts) + r"""
+const td = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const el = { setAttribute() { } }, info = {};
+const box = { clientWidth: 360, innerHTML: "", querySelector: () => el, parentElement: { querySelector: () => info } };
+const out = [];
+for (const n of [26, 52, 156]) { drawChart(box, td, { n, end: null }); out.push([box.innerHTML, info.innerHTML]); }
+console.log(JSON.stringify(out));"""
+    jsf = os.path.join(tmp, "fxchart.js")
+    open(jsf, "w", encoding="utf-8").write(prog)
+    r = subprocess.run([node, jsf], input=json.dumps(fx), capture_output=True, text=True)
+    check(r.returncode == 0, "환율 차트 그리기 node 오류: " + r.stderr[:600])
+    for svg, inf in json.loads(r.stdout):
+        check(svg.startswith("<svg") and "<polyline" in svg, "환율 차트에 30주선이 없음")
+        check("NaN" not in svg and "Infinity" not in svg, "환율 차트 좌표에 NaN")
+        check("맨스필드 RS" not in svg and "RS" not in inf and "거래량" not in inf, "환율 차트에 RS·거래량이 나옴")
+        check("종가" in inf, "환율 차트 정보 줄이 비어 있음")
+    return f"{len(w)}주 · 현재 {fx['close']} · 1주 {fx['w1']}% · 차트 3가지 기간 그림"
+
+
 def c_app_parity():
     """앱(app.js stageW)이 휴대폰에서 계산하는 단계·라벨 = 파이썬 screener.classify"""
     node = shutil.which("node")
@@ -572,6 +631,7 @@ def main():
     run("스크리너", "미래 데이터 안 씀", c_lookahead)
     if run("앱 데이터", "build_site 결과 모양", c_site):
         run("앱 데이터", "앱 단계 계산 = 파이썬", c_app_parity)
+        run("앱 데이터", "환율 파일·차트 (#fx)", c_fx)
         run("실제 성적 기록", "금요일 신호 기록·결과 계산", c_forward)
     run("트레이딩뷰", "Pine 지표 계산 = 앱 계산", c_pine)
     run("백테스트", "S&P500 과거 구성 종목 기록", c_pit_members)
