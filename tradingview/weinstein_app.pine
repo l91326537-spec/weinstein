@@ -1,0 +1,337 @@
+//@version=5
+// ─────────────────────────────────────────────────────────────────────────────
+// 와인스테인 스테이지 앱 규칙 → 트레이딩뷰 지표 (주봉 차트용)
+// 저장소: l91326537-spec/weinstein
+// 계산 원본: screener.py  indicators() · classify() · signal_v2() · entry_stop()
+//            build_site.py buy_plan() · index_exit()
+// 같은 계산을 파이썬으로 옮긴 tradingview/pine_mirror.py를 tests/check_pine.py가 앱 계산과 비교함.
+//
+// 이 지표가 못 하는 것 (앱에서 확인):
+//  · 100점 점수 (업종 ETF 단계·업종 RS, 감점 대부분이 앱 데이터가 필요) → 신호는 '조건 충족'만 뜻함. 80점+ 여부는 앱에서.
+//  · 인수합병 공시 거래량 제외(SEC), 인수합병 의심(가격 고정) 신호 끄기, 해외 ADR 신호 끄기, 소형주 제외·소형주 ATR 손절
+//  · 업종당 1종목·최대 6종목·위험 0.5% 같은 계좌 규칙
+//  · 앱은 야후 주봉(배당 반영 가격)을 씀. 트레이딩뷰 기본 차트는 배당 반영이 아니라 30주선·돌파선이 조금 다를 수 있음
+//    (차트 설정 → 기호 → '배당금 조정'을 켜면 더 가까움)
+// ─────────────────────────────────────────────────────────────────────────────
+indicator("와인스테인 앱 규칙 (주봉)", shorttitle="와인스테인", overlay=true, max_bars_back=300, max_labels_count=500)
+
+// ── 앱 숫자 (기본값 = 앱과 같음) ─────────────────────────────────────────────
+G1 = "앱 숫자 (기본값 = 앱과 같음)"
+maLen     = input.int(30, "이동평균 길이 (주)", minval=5, group=G1)
+slopeW    = input.int(10, "30주선 기울기를 보는 기간 (주)", minval=2, group=G1)
+flatPct   = input.float(0.8, "평평 기준 (기울기 ±%)", step=0.1, group=G1)
+baseW     = input.int(26, "돌파선 = 지난 몇 주 최고가", minval=5, group=G1)
+brkRecent = input.int(3, "돌파 후 몇 주까지 '돌파함'으로 볼지", minval=1, maxval=10, group=G1)
+volMin    = input.float(1.5, "돌파 주 거래량 (10주 평균의 몇 배 이상)", step=0.1, group=G1)
+extMax    = input.float(15.0, "이격 상한 % (30주선 위, 넘으면 신호 아님)", group=G1)
+sigChase  = input.float(7.0, "돌파 신호로 보는 상한 % (돌파선 위)", group=G1)
+
+G2 = "주문 숫자"
+stopPct   = input.float(5.0, "돌파 손절 % (돌파선×1.005 아래)", group=G2)
+chasePct  = input.float(2.5, "추격 한도 % (돌파선 위 · 지정가 상한)", group=G2)
+rtPct     = input.float(3.0, "되돌림 지정가 % (이미 돌파한 종목 · 돌파선 위)", group=G2)
+emergPct  = input.float(3.0, "비상 손절 % (손절선 아래)", group=G2)
+
+G3 = "보이기"
+showMA    = input.bool(true, "30주선 (단계 색)", group=G3)
+showBg    = input.bool(false, "배경에 단계 색", group=G3)
+showLine  = input.bool(true, "돌파선 · 추격 한도 · 되돌림 구간", group=G3)
+showStop  = input.bool(true, "손절선", group=G3)
+showEmerg = input.bool(false, "비상 손절선", group=G3)
+showPb    = input.bool(true, "30주선 풀백 구간 (30주선~+5%)", group=G3)
+showSig   = input.bool(true, "신호 표시 (돌파 · 풀백 · 4단계)", group=G3)
+showWeak  = input.bool(false, "조건 못 채운 돌파도 회색으로", group=G3)
+showPos   = input.bool(true, "신호대로 샀다면 손절선 (4단계까지 보유)", group=G3)
+showTable = input.bool(true, "오른쪽 위 요약 표", group=G3)
+exitList  = input.string("QQQ,QQQM,VOO,SPY,IVV,SPX,NDX,IXIC", "지수 매도 신호를 볼 종목 (쉼표로)", group=G3)
+
+G4 = "비교 지수"
+benchSym  = input.symbol("SP:SPX", "RS 기준 (앱: S&P500)", group=G4)
+mkt1Sym   = input.symbol("SP:SPX", "시장 1 (앱: S&P500)", group=G4)
+mkt2Sym   = input.symbol("NASDAQ:IXIC", "시장 2 (앱: 나스닥 종합)", group=G4)
+
+G5 = "내 손절선 (보유 종목)"
+myStopsTxt = input.text_area("", "티커=손절가, 쉼표로 (예: AAPL=180, MSFT=400)", group=G5)
+
+// ── 도우미 ───────────────────────────────────────────────────────────────────
+// 지난 len개(이번 주 포함) 중 최댓값, 빈 값은 건너뜀 (pandas rolling(len, min_periods=1).max())
+f_maxBack(src, len) =>
+    float m = na
+    for i = 0 to len - 1
+        float x = src[i]
+        if not na(x)
+            m := na(m) ? x : math.max(m, x)
+    m
+
+// 지난 len개 중 최솟값, 값이 minCnt개 미만이면 na (pandas rolling(len, min_periods=minCnt).min())
+f_minBack(src, len, minCnt) =>
+    float m = na
+    int cnt = 0
+    for i = 0 to len - 1
+        float x = src[i]
+        if not na(x)
+            cnt += 1
+            m := na(m) ? x : math.min(m, x)
+    cnt >= minCnt ? m : na
+
+// 기저: n주 동안 주가 범위 40% 이내 + 30주선 변화 ±10% 이내
+f_baseOk(m, n) =>
+    float hh = ta.highest(high, n)
+    float ll = ta.lowest(low, n)
+    float mr = m / m[n - 1] - 1
+    not na(hh) and not na(ll) and ll > 0 and hh / ll <= 1.40 and not na(mr) and math.abs(mr) <= 0.10
+
+// ── 핵심 계산 (screener.indicators + classify) ───────────────────────────────
+f_core() =>
+    float c = close
+    float ma = ta.sma(c, maLen)
+    float slope = (ma / ma[slopeW] - 1) * 100
+    float prior0 = (ma / ma[26] - 1) * 100
+    float maPeak = f_maxBack(ma, 100)
+    bool above = not na(ma) and c > ma
+    float crosses = math.sum(math.abs((above ? 1 : 0) - (above[1] ? 1 : 0)), 15)
+    float res = ta.highest(high, baseW)[1]                 // 지난 26주 최고가 (이번 주 제외) = 돌파선
+    float vavg = ta.sma(volume, 10)[1]
+    float vr = vavg > 0 ? volume / vavg : 0.0
+    bool brk = not na(res) and c > res and c[1] <= res     // 주봉 종가가 돌파선 위
+    int brkWeek = na
+    float brkLevel = na
+    float brkVr = na
+    for k = 1 to brkRecent                                // 가장 최근 돌파 (1 = 이번 주)
+        if na(brkWeek) and brk[k - 1]
+            brkWeek := k
+            brkLevel := res[k - 1]
+            brkVr := vr[k - 1]
+    var int runAbove = 0
+    runAbove := above ? runAbove + 1 : 0
+    var int maUpWeeks = 0
+    maUpWeeks := not na(slope) and slope > flatPct ? maUpWeeks + 1 : 0
+    float minMa52 = f_minBack(ma, 52, 20)
+    float rise52 = (ma / minMa52 - 1) * 100
+    float up13 = (ma / ma[13] - 1) * 100
+    float ext = (c / ma - 1) * 100
+    bool late = maUpWeeks >= 40 or (not na(rise52) and rise52 >= 60)
+    bool b10 = f_baseOk(ma, 10)
+    bool b15 = f_baseOk(ma, 15)
+    bool b20 = f_baseOk(ma, 20)
+    bool b26 = f_baseOk(ma, 26)
+    bool b39 = f_baseOk(ma, 39)
+    bool b52 = f_baseOk(ma, 52)
+    bool b78 = f_baseOk(ma, 78)
+    int blRaw = b78 ? 78 : b52 ? 52 : b39 ? 39 : b26 ? 26 : b20 ? 20 : b15 ? 15 : b10 ? 10 : 0
+    float baseLen = f_maxBack(blRaw, 36)                   // 최근 36주 안에 끝난 가장 긴 기저
+    // 단계
+    bool brkOn = not na(brkWeek)
+    bool nearBelow = not above and not na(ma) and c >= ma * 0.97
+    float prior = na(prior0) ? 0.0 : prior0
+    bool bottom = (not na(maPeak) and ma < maPeak * 0.85) or prior < -3
+    int st = na
+    string lab = ""
+    if not na(ma) and not na(slope)
+        if nz(crosses) >= 3 and math.abs(slope) < 2 * flatPct
+            st := bottom ? 1 : 3
+        else if slope > flatPct and (above or nearBelow)
+            st := 2
+        else if slope < -flatPct and not above
+            st := 4
+        else
+            st := bottom ? 1 : 3
+        lab := str.tostring(st) + "단계"
+        if st == 1 and brkOn and above and slope >= -flatPct
+            st := 2
+            lab := "1단계→2단계 돌파"
+        else if st == 1 and not na(res) and c >= res * 0.95
+            lab := "1단계 후반 (저항 근접)"
+        else if st == 2 and ext >= 20
+            lab := "2단계 (과열)"
+        else if st == 2 and late
+            lab := "2단계 후반"
+        else if st == 2 and not na(up13) and up13 < 1 and not brkOn
+            lab := "2단계? (30주선 평평)"
+        else if st == 2 and brkOn
+            lab := "2단계 돌파"
+        else if st == 2 and not above
+            lab := "2단계 (30주선 시험)"
+        else if st == 2 and math.min(runAbove, 30) <= 12
+            lab := "2단계 초기"
+        else if st == 3 and above
+            lab := "3단계 가능성 (30주선 평평)"
+    [st, lab, ma, slope, ext, res, brkWeek, brkLevel, brkVr, vr, baseLen, maUpWeeks]
+
+f_stageOnly() =>
+    [s_, l_, m_, sl_, e_, r_, bw_, bl_, bv_, v_, b_, u_] = f_core()
+    s_
+
+[st, lab, ma, slope, ext, res, brkWeek, brkLevel, brkVr, vr, baseLen, maUpWeeks] = f_core()
+
+// ── RS (맨스필드: (종목÷S&P500) ÷ 52주 평균 - 1) ─────────────────────────────
+bClose = request.security(benchSym, timeframe.period, close)
+ratio = close / bClose
+rs = (ratio / ta.sma(ratio, 52) - 1) * 100
+rs4 = rs[4]
+
+// ── 시장 단계 (앱: S&P500·나스닥 중 나쁜 쪽) ─────────────────────────────────
+mSt1 = request.security(mkt1Sym, "W", f_stageOnly())
+mSt2 = request.security(mkt2Sym, "W", f_stageOnly())
+f_bad(s) => na(s) ? -1 : s == 4 ? 3 : s == 3 ? 2 : s == 1 ? 1 : 0
+mWorst = f_bad(mSt1) >= f_bad(mSt2) ? mSt1 : mSt2
+
+// ── 신호 (screener.signal_v2) ────────────────────────────────────────────────
+bool sigBrk = st == 2 and not na(brkWeek) and nz(brkVr) >= volMin and close <= brkLevel * (1 + sigChase / 100) and ext <= extMax
+bool sigPb = not sigBrk and st == 2 and slope > 0 and ((ext >= -3 and ext <= 5) or (not na(brkLevel) and math.abs(close / brkLevel - 1) <= 0.03 and ext <= 12))
+bool sigBase = not sigBrk and not sigPb and st == 1 and not na(res) and close >= res * 0.95 and not na(rs) and not na(rs4) and rs > rs4
+bool is12 = lab == "1단계→2단계 돌파" or (baseLen >= 15 and (maUpWeeks == 0 ? 99 : maUpWeeks) <= 8)
+
+// ── 매수 계획 (build_site.buy_plan) ──────────────────────────────────────────
+bool alive = not na(brkWeek) and close >= brkLevel * (1 - stopPct / 100)   // 최근 돌파가 아직 살아 있음 (돌파선 -5% 위)
+float bkLine = na
+float bkBuy = na
+float bkChase = na
+float bkRt = na
+float bkStop = na
+string bkStatus = ""
+if alive
+    bkLine := brkLevel
+    bkRt := brkLevel * (1 + rtPct / 100)
+    bkStop := brkLevel * 1.005 * (1 - stopPct / 100)
+    bkStatus := close <= bkRt ? "돌파선 되돌림 · 매수 구간" : "돌파함 · 되돌림 기다림"
+else if not na(res) and close <= res
+    bkLine := res
+    bkBuy := res * 1.005
+    bkChase := res * (1 + chasePct / 100)
+    bkStop := bkBuy * (1 - stopPct / 100)
+    bkStatus := "돌파 대기"
+
+bool pbOn = (st == 1 or st == 2) and not na(ma)
+float low3 = ta.lowest(low, 3)
+float pbStop = sigPb ? math.min(math.min(low3 * 0.99, ma * 0.98), close * 0.97) : math.min(ma * 0.98, ma * 1.05 * 0.97)
+
+// ── 신호 표시용 ──────────────────────────────────────────────────────────────
+bool newBrk = sigBrk and (brkWeek == 1 or not sigBrk[1])
+bool newPb = sigPb and not sigPb[1]
+bool weakBrk = not na(brkWeek) and brkWeek == 1 and not sigBrk
+bool enter4 = st == 4 and nz(st[1]) != 4
+
+// 신호대로 샀다면: 손절은 처음 자리 그대로, 금요일 종가가 손절선 아래거나 4단계면 다음 월요일 매도 (앱 trailStop과 같음)
+var bool inPos = false
+var float posStop = na
+bool exitStop = false
+bool exitSt4 = false
+if inPos
+    if close < posStop
+        exitStop := true
+        inPos := false
+    else if st == 4
+        exitSt4 := true
+        inPos := false
+if not inPos and not exitStop and not exitSt4
+    if newBrk
+        inPos := true
+        posStop := brkLevel * 1.005 * (1 - stopPct / 100)
+    else if newPb
+        inPos := true
+        posStop := pbStop
+
+// ── 지수 매도 신호 (build_site.index_exit: 30주선 반등 실패 또는 4단계) ──────
+bool fail = not na(slope) and slope <= flatPct and close[1] < ma[1] and high >= ma * 0.99 and close < ma and close < open
+var bool exitOut = false
+bool exitStart = false
+bool exitBack = false
+if st == 4 or fail
+    exitStart := not exitOut
+    exitOut := true
+else if not (close < ma)
+    exitBack := exitOut
+    exitOut := false
+bool isIdx = str.contains("," + str.upper(str.replace_all(exitList, " ", "")) + ",", "," + syminfo.ticker + ",")
+
+// ── 내 손절선 ────────────────────────────────────────────────────────────────
+f_myStop() =>
+    float v = na
+    string txt = str.replace_all(str.replace_all(myStopsTxt, "\n", ","), " ", "")
+    parts = str.split(txt, ",")
+    for p in parts
+        kv = str.split(p, "=")
+        if array.size(kv) == 2 and str.upper(array.get(kv, 0)) == syminfo.ticker
+            v := str.tonumber(array.get(kv, 1))
+    v
+var float myStop = f_myStop()
+
+// ── 그리기 ───────────────────────────────────────────────────────────────────
+cSt1 = color.new(#8a8f98, 0)
+cSt2 = color.new(#1e9e5a, 0)
+cSt3 = color.new(#e08a00, 0)
+cSt4 = color.new(#d63b3b, 0)
+stColor = st == 2 ? cSt2 : st == 4 ? cSt4 : st == 3 ? cSt3 : cSt1
+
+pMA = plot(showMA ? ma : na, "30주선", color=stColor, linewidth=2)
+bgcolor(showBg and not na(st) ? color.new(stColor, 92) : na, title="단계 배경")
+bgcolor(isIdx and exitOut ? color.new(cSt4, 88) : na, title="지수 매도 상태")
+
+pPbHi = plot(showPb and pbOn ? ma * 1.05 : na, "풀백 구간 위 (30주선 +5%)", color=color.new(cSt2, 60), style=plot.style_linebr)
+fill(pMA, pPbHi, color=showPb and pbOn ? color.new(cSt2, 88) : na, title="풀백 구간")
+
+pLine = plot(showLine ? bkLine : na, "돌파선", color=color.new(#2962ff, 0), linewidth=2, style=plot.style_linebr)
+plot(showLine ? bkChase : na, "추격 한도 (지정가 상한)", color=color.new(#ff9800, 0), style=plot.style_linebr)
+pRt = plot(showLine ? bkRt : na, "되돌림 지정가", color=color.new(cSt2, 0), style=plot.style_linebr)
+fill(pLine, pRt, color=showLine and alive ? color.new(cSt2, 80) : na, title="되돌림 매수 구간")
+plot(showStop and not (showPos and inPos) ? bkStop : na, "돌파 손절선", color=color.new(cSt4, 30), style=plot.style_linebr)
+plot(showPos and inPos ? posStop : na, "보유 손절선 (신호대로 샀다면)", color=color.new(cSt4, 0), linewidth=2, style=plot.style_linebr)
+plot(showEmerg ? (showPos and inPos ? posStop : bkStop) * (1 - emergPct / 100) : na, "비상 손절선", color=color.new(cSt4, 60), style=plot.style_linebr)
+plot(myStop > 0 ? myStop : na, "내 손절선", color=color.new(#d500f9, 0), linewidth=2, show_last=40)
+plot(myStop > 0 and showEmerg ? myStop * (1 - emergPct / 100) : na, "내 비상 손절선", color=color.new(#d500f9, 60), show_last=40)
+
+plotshape(showSig and newBrk and is12, "1→2 돌파 신호", shape.labelup, location.belowbar, color=cSt2, textcolor=color.white, text="1→2 돌파", size=size.small)
+plotshape(showSig and newBrk and not is12, "돌파 신호", shape.labelup, location.belowbar, color=cSt2, textcolor=color.white, text="돌파", size=size.small)
+plotshape(showSig and newPb, "풀백 신호", shape.triangleup, location.belowbar, color=color.new(#00897b, 0), text="풀백", textcolor=color.new(#00897b, 0), size=size.tiny)
+plotshape(showSig and showWeak and weakBrk, "조건 못 채운 돌파", shape.circle, location.belowbar, color=color.new(color.gray, 30), size=size.tiny)
+plotshape(showPos and exitStop, "손절 매도 (월요일 시가)", shape.labeldown, location.abovebar, color=cSt4, textcolor=color.white, text="손절", size=size.small)
+plotshape(showPos and exitSt4 and not isIdx, "4단계 매도", shape.labeldown, location.abovebar, color=cSt4, textcolor=color.white, text="4단계 매도", size=size.small)
+plotshape(showSig and enter4 and not isIdx and not (showPos and exitSt4), "4단계 진입", shape.xcross, location.abovebar, color=cSt4, text="4단계", textcolor=cSt4, size=size.tiny)
+plotshape(isIdx and fail, "지수 반등 실패", shape.labeldown, location.abovebar, color=cSt4, textcolor=color.white, text="반등 실패", size=size.small)
+plotshape(isIdx and exitStart and not fail, "지수 4단계 매도", shape.labeldown, location.abovebar, color=cSt4, textcolor=color.white, text="4단계 매도", size=size.small)
+plotshape(isIdx and exitBack, "지수 다시 보유", shape.labelup, location.belowbar, color=cSt2, textcolor=color.white, text="다시 보유", size=size.small)
+plotshape(myStop > 0 and close < myStop and not (close[1] < myStop), "내 손절선 아래 마감", shape.labeldown, location.abovebar, color=color.new(#d500f9, 0), textcolor=color.white, text="손절선 아래", size=size.small)
+
+// ── 알림 (알림 만들 때 '봉 마감 시 한 번'으로) ───────────────────────────────
+alertcondition(newBrk, "돌파 신호", "{{ticker}} 주봉 돌파 신호 · 점수는 앱에서 확인")
+alertcondition(newPb, "풀백 신호", "{{ticker}} 주봉 30주선 풀백 신호 · 점수는 앱에서 확인")
+alertcondition(myStop > 0 and close < myStop, "내 손절선 아래 마감", "{{ticker}} 주봉 종가가 내 손절선 아래 · 월요일 매도")
+alertcondition(showPos and exitStop, "규칙 손절", "{{ticker}} 주봉 종가가 손절선 아래 (신호대로 샀다면)")
+alertcondition(enter4, "4단계 진입", "{{ticker}} 4단계 진입")
+alertcondition(isIdx and exitStart, "지수 매도 신호", "{{ticker}} 30주선 반등 실패 또는 4단계 · 매도 신호")
+alertcondition(isIdx and exitBack, "지수 다시 보유", "{{ticker}} 주봉 종가 30주선 위 · 다시 보유")
+
+// ── 요약 표 ──────────────────────────────────────────────────────────────────
+f_p(x) => na(x) ? "–" : str.tostring(x, format.mintick)
+f_n(x, d) => na(x) ? "–" : str.tostring(math.round(x, d))
+f_pct(x) => na(x) ? "–" : (x > 0 ? "+" : "") + str.tostring(math.round(x, 1)) + "%"
+f_stTxt(s) => na(s) ? "–" : str.tostring(s) + "단계"
+
+var table tb = table.new(position.top_right, 2, 16, bgcolor=color.new(color.black, 15), border_width=1, border_color=color.new(color.gray, 70))
+f_row(r, k, v, col) =>
+    table.cell(tb, 0, r, k, text_color=color.new(color.silver, 0), text_size=size.small, text_halign=text.align_left)
+    table.cell(tb, 1, r, v, text_color=col, text_size=size.small, text_halign=text.align_left)
+
+if showTable and barstate.islast
+    cW = color.white
+    string sigTxt = sigBrk ? (is12 ? "1→2 돌파" : "돌파") : sigPb ? "풀백" : sigBase ? "베이스 대기" : "없음"
+    string buyTxt = alive ? "되돌림 지정가 " + f_p(bkRt) + " 이하" : not na(bkBuy) ? "돌파 " + f_p(bkBuy) + " · 상한 " + f_p(bkChase) : "–"
+    float stopNow = showPos and inPos ? posStop : bkStop
+    string chk = (ext < extMax ? "이격 OK" : "이격 " + f_pct(ext) + " 넘음") + " · " + (not na(rs) and rs > 0 ? "RS 플러스" : "RS 마이너스") + " · " + (mWorst == 4 ? "시장 4단계 매수 보류" : mWorst == 3 ? "시장 3단계 축소" : "시장 OK")
+    f_row(0, "와인스테인 앱 규칙", syminfo.ticker + (timeframe.isweekly ? "" : " · 주봉으로 바꾸세요"), timeframe.isweekly ? cW : color.yellow)
+    f_row(1, "단계", lab, stColor)
+    f_row(2, "30주선", f_p(ma) + " · 이격 " + f_pct(ext) + " · 기울기 " + f_pct(slope), cW)
+    f_row(3, "신호 (조건만)", sigTxt + " · 점수 80+는 앱에서", sigBrk or sigPb ? cSt2 : cW)
+    f_row(4, "돌파선", f_p(bkLine) + (bkStatus == "" ? "" : " · " + bkStatus), cW)
+    f_row(5, "매수", buyTxt, cSt2)
+    f_row(6, "손절", f_p(stopNow) + " · 비상 " + f_p(stopNow * (1 - emergPct / 100)), cSt4)
+    f_row(7, "풀백 구간", pbOn ? f_p(ma) + "~" + f_p(ma * 1.05) + " · 손절 " + f_p(pbStop) : "–", cW)
+    f_row(8, "거래량", "이번 주 " + f_n(vr, 1) + "배" + (na(brkWeek) ? "" : " · 돌파 주 " + f_n(brkVr, 1) + "배"), cW)
+    f_row(9, "RS (S&P500)", f_n(rs, 1) + " (4주 전 " + f_n(rs4, 1) + ")", not na(rs) and rs > 0 ? cSt2 : cSt4)
+    f_row(10, "기저", f_n(baseLen, 0) + "주" + (baseLen >= 26 ? " (26주+)" : ""), cW)
+    f_row(11, "시장", "S&P500 " + f_stTxt(mSt1) + " · 나스닥 " + f_stTxt(mSt2), mWorst == 4 ? cSt4 : mWorst == 3 ? cSt3 : cW)
+    f_row(12, "점검", chk, cW)
+    f_row(13, "내 손절선", myStop > 0 ? f_p(myStop) + " · 거리 " + f_pct((close / myStop - 1) * 100) : "설정 없음", myStop > 0 and close < myStop ? cSt4 : cW)
+    f_row(14, "지수 매도", isIdx ? (exitOut ? "매도 상태" : "보유") : "–", isIdx and exitOut ? cSt4 : cW)
+    f_row(15, "참고", "이번 주는 금요일 종가 전까지 바뀔 수 있음", color.gray)

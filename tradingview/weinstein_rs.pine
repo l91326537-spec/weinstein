@@ -1,0 +1,21 @@
+//@version=5
+// 와인스테인 앱의 RS (맨스필드 상대강도) — 차트 아래 따로 붙이는 보조 지표 (주봉용)
+// 앱(screener.mansfield)과 같은 계산: RS = (종목 ÷ S&P500) ÷ 그 52주 평균 - 1, %로
+// 0선 위 = S&P500보다 강함. 앱 점수: 0선을 막 넘음 9점, +10 넘고 오르는 중 10점, 0 위 8점 (10점 만점)
+indicator("와인스테인 RS (S&P500 대비)", shorttitle="RS", overlay=false)
+
+benchSym = input.symbol("SP:SPX", "기준 지수 (앱: S&P500)")
+len      = input.int(52, "평균 기간 (주)", minval=10)
+
+bClose = request.security(benchSym, timeframe.period, close)
+ratio = close / bClose
+rs = (ratio / ta.sma(ratio, len) - 1) * 100
+rs4 = rs[4]
+
+hline(0, "0선", color=color.gray, linestyle=hline.style_dashed)
+hline(10, "+10", color=color.new(color.gray, 70), linestyle=hline.style_dotted)
+plot(rs, "RS", color=rs >= 0 ? color.new(#1e9e5a, 0) : color.new(#d63b3b, 0), linewidth=2)
+plot(rs4, "RS 4주 전", color=color.new(color.gray, 50))
+plotshape(ta.crossover(rs, 0), "0선 위로", shape.triangleup, location.bottom, color=color.new(#1e9e5a, 0), size=size.tiny)
+plotshape(ta.crossunder(rs, 0), "0선 아래로", shape.triangledown, location.top, color=color.new(#d63b3b, 0), size=size.tiny)
+alertcondition(ta.crossover(rs, 0), "RS 0선 위로", "{{ticker}} RS가 0선 위로 (S&P500보다 강해짐)")

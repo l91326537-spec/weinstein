@@ -367,6 +367,12 @@ def c_app_parity():
     return f"{len(cases)}종목 단계·라벨 일치"
 
 
+def c_pine():
+    """트레이딩뷰 지표(tradingview/weinstein_app.pine)를 옮긴 pine_mirror.py = 앱 계산"""
+    import check_pine
+    return check_pine.run(check)
+
+
 def c_forward():
     """실제 성적 기록 (forward.py): 쌓기만 하는지, 결과 계산이 맞는지, 미래 데이터를 안 쓰는지"""
     import check_forward
@@ -531,6 +537,7 @@ def main():
     if run("앱 데이터", "build_site 결과 모양", c_site):
         run("앱 데이터", "앱 단계 계산 = 파이썬", c_app_parity)
         run("실제 성적 기록", "금요일 신호 기록·결과 계산", c_forward)
+    run("트레이딩뷰", "Pine 지표 계산 = 앱 계산", c_pine)
     run("백테스트", "S&P500 과거 구성 종목 기록", c_pit_members)
     if not a.fast:
         run("백테스트", "가짜 데이터로 끝까지 실행", c_backtest)
