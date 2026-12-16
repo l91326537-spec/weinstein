@@ -196,6 +196,21 @@ def earn_features(series, ticker, d):
     return z
 
 
+def spot(series, t, d):
+    """확인용: d에 알던 최근 분기와 전년 같은 분기의 매출·EPS"""
+    s = series.get(t)
+    if not s:
+        return None
+    se, sr = _asof(s["eps"], d), _asof(s["rev"], d)
+    ends = sorted(set(se) | set(sr))
+    if not ends:
+        return None
+    L = ends[-1]
+    pr = [p for p in ends if abs((L - p).days - 364) <= 21]
+    p = pr[-1] if pr else None
+    return dict(q=L.date(), rev=sr.get(L), rev_p=sr.get(p), eps=se.get(L), eps_p=se.get(p))
+
+
 def earn_pass(z, eps_min, rev_min, accel):
     if not z["has"]:
         return False
@@ -316,7 +331,7 @@ def main(argv=None, fetch=None, universe=None, facts=None):
     zs = [dict(has=False)] * len(allsig)
     cov = {}
     if len(cal_e) > 30:
-        want = sorted(set(allsig.loc[(allsig["score"] >= ms - 10) & (allsig["sig_date"] >= ef - pd.Timedelta(days=400)), "ticker"]))
+        want = sorted(set(allsig.loc[(allsig["score"] >= ms - 10) & (allsig["sig_date"] >= ef - pd.Timedelta(days=400)), "ticker"]) | {t for t in ("NVDA", "AAPL", "MSFT", "CELH", "SMCI") if t in frames})
         F = facts if facts is not None else sec_get_all(want, args.sec_minutes)
         series = {}
         for t in want:
@@ -324,7 +339,10 @@ def main(argv=None, fetch=None, universe=None, facts=None):
                 series[t] = dict(eps=quarter_series(F[t], "eps"), rev=quarter_series(F[t], "rev"))
         zs = [earn_features(series, t, pd.Timestamp(d)) if d >= ef else dict(has=False)
               for t, d in zip(allsig["ticker"], allsig["sig_date"])]
-        cov = dict(n_tk=len(want), got=len(series))
+        cov = dict(n_tk=len(want), got=len(series), spot=[])
+        for t, d in (("NVDA", "2023-12-01"), ("AAPL", "2023-12-01"), ("MSFT", "2024-05-31"), ("CELH", "2023-06-02"), ("SMCI", "2023-09-01")):
+            if t in series:
+                cov["spot"].append((t, d, spot(series, t, pd.Timestamp(d))))
     has_e = np.array([z.get("has", False) for z in zs])
     E = {nm: np.array([earn_pass(z, a, b, c) if z.get("has") else False for z in zs]) for nm, a, b, c in EARN}
     ein = inp(ef, end + pd.Timedelta(days=1))
@@ -401,6 +419,16 @@ def main(argv=None, fetch=None, universe=None, facts=None):
     for lab, m in (("그때 소형", small_p), ("지금 소형", now_small), ("그때 대·중형", ~small_p)):
         mm = hi & ein & m
         P(f"- {ms}점+ {lab} 신호 {int(mm.sum())}개 중 실적 데이터 있음 {int((mm & has_e).sum())}개 ({pct((mm & has_e).sum() / max(1, mm.sum()) * 100, 0)}%)")
+    P()
+    zz = [z for z, m in zip(zs, hi & ein & has_e) if m]
+    if zz:
+        eg, rg = np.array([z["eps_g"] for z in zz], float), np.array([z["rev_g"] for z in zz], float)
+        P(f"- 실적 있는 {ms}점+ 신호 중 EPS 증가율을 잴 수 있음 {pct(np.mean(~np.isnan(eg)) * 100, 0)}% (적자→흑자 {pct(np.mean(np.isposinf(eg)) * 100, 0)}%) · "
+          f"매출 증가율을 잴 수 있음 {pct(np.mean(~np.isnan(rg)) * 100, 0)}% · 매출 증가율 중앙값 {pct(np.nanmedian(rg[np.isfinite(rg)]) if np.isfinite(rg).any() else np.nan, 0)}%")
+    for t, d, v in (cov.get("spot") or []):
+        if v:
+            f9 = lambda x: np.nan if x is None else x / 1e9
+            P(f"- 확인 {t} ({d}에 알던 값): {v['q']} 분기 매출 {pct(f9(v['rev']), 2)}십억$ (전년 {pct(f9(v['rev_p']), 2)}) · EPS {pct(v['eps'], 2)} (전년 {pct(v['eps_p'], 2)})")
     P()
     P(f"신호 하나씩 ({ms}점+, 수 · 승률 · 평균 R). '조건 아님'은 실적 데이터는 있는데 조건을 못 채운 신호.")
     P()
