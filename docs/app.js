@@ -136,6 +136,12 @@ const tagPills = tags => (tags || []).map(([n, g, why]) => `<span class="pill ${
 const BUY_SCORE = 80;
 /* 이미 돌파한 종목: 돌파선 +3%까지 되돌림을 지정가로 삼 (bkBuy = 지정가 상한, 그 아래면 바로 매수 가능) */
 const isRt = td => /^돌파선 되돌림|^돌파함 · 되돌림/.test(td?.bkStatus || "");
+/* 지금 신호의 매수가·손절 (풀백이면 현재가와 풀백 손절, 되돌림이면 지정가, 아니면 돌파 매수가와 돌파 손절) */
+function entryStop(td) {
+  const usePb = td.signal === "풀백" && td.pbStop;
+  const entry = usePb ? td.close : isRt(td) ? Math.min(td.close, td.bkBuy) : (td.bkBuy && td.close < td.bkBuy ? td.bkBuy : td.close);
+  return { entry, stop: usePb ? td.pbStop : (td.bkStop || td.stop) };
+}
 function ruleCheck(td) {
   const v = [];
   if (SUM && SUM.worst === 4) v.push("시장 4단계");
@@ -325,6 +331,7 @@ async function viewHome(v) {
   const top = SUM.candidates.filter(c => c.signal && c.cap !== "소형").sort((a, b) => b.score - a.score).slice(0, 5);
   const secs = SUM.sectors;
   v.innerHTML = `
+  <button class="card item" id="fomoBtn" style="text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer"><span class="pill st3">FOMO</span><span style="min-width:0"><b>사고 싶은 종목이 있나요?</b><div class="n">티커를 넣으면 규칙 통과 여부와 추천 수량을 바로 보여줘요</div></span><span class="r">›</span></button>
   <a class="card item" href="#check" style="text-decoration:none"><span class="pill st2">점검</span><span style="min-width:0"><b>주간 점검표</b><div class="n">보유 종목 손절선 거리 · 월요일 시가 매수 대상 · 보유 경고</div></span><span class="r">›</span></a>
   <a class="card item" href="#baskets" style="text-decoration:none"><span class="pill st1">바구니</span><span style="min-width:0"><b>바구니 (나만의 ETF)</b><div class="n">${(() => { const g = (SUM.baskets || []).filter(bStrong); return g.length ? `★ 2단계 초기 + RS 플러스: ${g.slice(0, 3).map(b => esc(b.name)).join(" · ")}${g.length > 3 ? ` 외 ${g.length - 3}` : ""}` : "같은 비중 지수의 단계·30주선·상대강도, 바구니 안 종목 순위"; })()}</div></span><span class="r">›</span></a>
   <a class="card item" href="#guide" style="text-decoration:none"><span class="pill st1">정리</span><span style="min-width:0"><b>원칙·백테스트 정리</b><div class="n">4단계, 매수·매도 원칙, 백테스트로 확인한 것</div></span><span class="r">›</span></a>
@@ -346,6 +353,7 @@ async function viewHome(v) {
       <span class="r"><span class="muted" style="font-size:11px">RS</span><b class="${(s.rs ?? 0) >= 0 ? "pos" : "neg"}">${fmt(s.rs, 1)}</b></span></a>`).join("")}</div>
     ${secs.length > 10 ? `<button class="btn sm" id="moresec">업종 ${secs.length - 10}개 더 보기</button>` : ""}
   </section>`;
+  $("#fomoBtn", v).onclick = () => fomoSheet();
   const ms = $("#moresec", v); if (ms) ms.onclick = () => { v.querySelectorAll("#seclist [hidden]").forEach(e => e.hidden = false); ms.remove(); };
   renderAlerts();
 }
@@ -423,9 +431,7 @@ async function viewStock(v, t) {
   const w = td.w, last = w[w.length - 1], prev = w[w.length - 2];
   const s = store.get().settings;
   /* 추천 수량: 지금 신호의 매수가·손절 기준 (풀백이면 현재가와 풀백 손절, 아니면 돌파 매수가와 돌파 손절) */
-  const usePb = td.signal === "풀백" && td.pbStop;
-  const entry = usePb ? td.close : isRt(td) ? Math.min(td.close, td.bkBuy) : (td.bkBuy && td.close < td.bkBuy ? td.bkBuy : td.close);
-  const stopFor = usePb ? td.pbStop : (td.bkStop || td.stop);
+  const { entry, stop: stopFor } = entryStop(td);
   const risk = num(stopFor) ? entry - stopFor : null;
   const acct = isKRW(t) ? s.account : s.account / fxRate();   // 계좌(원)를 종목 통화로
   const qtyRisk = risk > 0 ? Math.floor(acct * s.riskPct / 100 / risk) : null;
@@ -543,7 +549,8 @@ function buySheet(td, qty, viol, edit) {
       if (!(stop < price)) { $("#f_err", sh).textContent = "손절가는 매수가보다 낮아야 해요."; return; }
       if (!(sh_ > 0)) { $("#f_err", sh).textContent = "수량을 입력하세요."; return; }
       const d = store.get();
-      const rec = { id: edit?.id || uid(), t: td.t, buyDate: $("#f_date", sh).value, buyPrice: price, initStop: stop, shares: sh_, note: $("#f_note", sh).value.trim(), violations: edit ? edit.violations : (viol || []), scoreAtBuy: edit ? edit.scoreAtBuy : td.score };
+      const rec = { id: edit?.id || uid(), t: td.t, buyDate: $("#f_date", sh).value, buyPrice: price, initStop: stop, shares: sh_, note: $("#f_note", sh).value.trim(), violations: edit ? edit.violations : (viol || []), scoreAtBuy: edit ? edit.scoreAtBuy : td.score,
+        recQty: edit ? edit.recQty : orderQty(td.t, price, stop, st) };
       if (edit) d.holdings = d.holdings.map(x => x.id === edit.id ? rec : x); else d.holdings.push(rec);
       store.save(); closeSheet(); toast(edit ? "저장했어요" : "보유에 추가했어요"); go("#hold");
     };
@@ -697,7 +704,7 @@ async function viewJournal(v) {
   const T = store.get().trades.slice().sort((a, b) => b.sellDate.localeCompare(a.sellDate));
   v.innerHTML = `<div class="row between"><h1>매매일지</h1><span class="btns"><a class="btn sm" href="#perf">내 성적 비교</a><button class="btn sm" id="jimp">기록 붙여넣기</button></span></div><div id="js"><div class="empty">계산 중…</div></div>`;
   $("#jimp", v).onclick = importSheet;
-  if (!T.length) { $("#js", v).innerHTML = `<div class="empty">아직 매도한 거래가 없습니다.<br>보유 화면에서 '매도 기록'을 하면 여기에 쌓여요.</div>`; return; }
+  if (!T.length) { $("#js", v).innerHTML = `${qtyHabitCard()}<div class="empty">아직 매도한 거래가 없습니다.<br>보유 화면에서 '매도 기록'을 하면 여기에 쌓여요.</div>`; return; }
   const rows = [];
   for (const t of T) {
     const ret = (t.sellPrice / t.buyPrice - 1) * 100, risk = t.buyPrice - t.initStop, R = risk > 0 ? (t.sellPrice - t.buyPrice) / risk : null;
@@ -717,6 +724,7 @@ async function viewJournal(v) {
       <div><span>수익 팩터</span><b>${sl < 0 ? (sw / -sl).toFixed(2) : "–"}</b></div>
       <div><span>실현 손익 (원, 현재 환율)</span><b class="${rows.reduce((s, r) => s + r.pnl, 0) >= 0 ? "pos" : "neg"}">${Math.round(rows.reduce((s, r) => s + r.pnl, 0)).toLocaleString()}</b></div>
     </div>
+    ${qtyHabitCard()}
     <section class="card"><h3>같은 기간 지수를 들고 있었다면</h3>
       <div class="kv"><div><span>내 거래 평균</span><b>${sgn(avg(rows.map(r => r.ret)))}</b></div><div><span>SPY 평균</span><b>${sgn(aS)}</b></div><div><span>QQQ 평균</span><b>${sgn(aQ)}</b></div></div>
       <p class="note">각 거래의 매수일~매도일 동안 SPY·QQQ 수익률을 주봉 종가로 근사해 평균했어요.</p></section>
@@ -1222,6 +1230,75 @@ function warnCard(W_, title = "보유 경고") {
 }
 
 /* ---------- 관심 종목 (돌파선 직접 지정) ---------- */
+/* ---------- 사고 싶어 (FOMO 점검) ---------- */
+/* 사용자 규칙: 80점+ · 이격 15% 미만 · 2단계 · 추격 한도 안 · 업종당 1종목. 통과하면 추천 수량, 아니면 관심 추가를 권함 */
+function fomoSheet(t0 = "") {
+  openSheet(`<h2>사고 싶은 종목 점검</h2>
+    <form class="form" id="ff"><label>티커<input id="ff_t" autocapitalize="characters" autocomplete="off" maxlength="12" value="${esc(t0)}" placeholder="예: PANW"></label>
+      <div class="btns"><button class="btn primary" type="submit">규칙 점검</button><button class="btn" type="button" id="ff_x">닫기</button></div></form>
+    <div id="ff_out"></div>`, sh => {
+    $("#ff_x", sh).onclick = closeSheet;
+    $("#ff", sh).onsubmit = async e => {
+      e.preventDefault();
+      const t = $("#ff_t", sh).value.trim().toUpperCase(), out = $("#ff_out", sh);
+      if (!t) return;
+      out.innerHTML = `<p class="note">${esc(t)} 불러오는 중…</p>`;
+      let td; try { td = await loadT(t); } catch (err) { out.innerHTML = `<div class="warn">${esc(t)} 데이터가 없어요. S&P500·나스닥100·중소형 목록에 있는 종목만 점검할 수 있어요.</div>`; return; }
+      out.innerHTML = await fomoResult(td);
+      const wb = $("#ff_w", out); if (wb) wb.onclick = () => watchSheet(td.t, lineOf(td));
+      out.querySelectorAll("[data-close]").forEach(x => x.addEventListener("click", closeSheet));
+    };
+    if (t0) $("#ff", sh).requestSubmit();
+  });
+}
+async function fomoResult(td) {
+  if (td.score == null) return `<div class="warn">${esc(td.t)}는 지수·업종 ETF라 점수가 없어요. 지수는 시장 4단계나 반등 실패 신호 때만 팔고, 사는 건 비중 규칙(지수 50%+)대로 해요.</div>`;
+  const s = store.get().settings, { entry, stop } = entryStop(td);
+  const chk = [
+    [`점수 ${BUY_SCORE}점 이상`, td.score >= BUY_SCORE, `${Math.round(td.score)}점`],
+    [`이격 ${EXT_MAX}% 미만`, num(td.ext) != null && td.ext < EXT_MAX, `30주선 ${pct(td.ext)}`],
+    ["2단계", td.stage === 2, td.label || "–"],
+    ["시장 4단계 아님", !(SUM && SUM.worst === 4), SUM ? Object.values(SUM.market || {}).filter(Boolean).map(m => m.label).join(" · ") : "–"],
+    ["추격 한도 안", !/추격 한도 넘음|되돌림 기다림/.test(td.bkStatus || ""), td.bkStatus || "신호 없음"],
+    ["매수 신호 있음", !!td.signal, td.kind || td.signal || "돌파·풀백 신호 없음"],
+  ];
+  let conf = [];
+  if (!INDEX_T.has(td.t)) { try { conf = buyConflicts(td.t, td.sector, await portfolioMix()); } catch (e) { conf = []; } }
+  const extra = ruleCheck(td).filter(x => !/^점수|^2단계 아님|^시장 4단계|^과열/.test(x));
+  const ok = chk.every(c => c[1]) && !extra.length && !conf.some(x => /이미 보유|빈자리 없음|같은 업종/.test(x));
+  const q = ok ? orderQty(td.t, entry, stop, s) : null;
+  return `<section class="card"><div class="row between"><h3 class="mono">${esc(td.t)}</h3><span class="tag ${ok ? "good" : ""}">${ok ? "살 수 있어요" : "지금은 아니에요"}</span></div>
+    <div class="list">${chk.map(([n, p, why]) => `<div class="item"><b style="color:var(${p ? "--s2" : "--s4"})">${p ? "✓" : "✗"}</b><span style="min-width:0">${esc(n)}<div class="n">${esc(why)}</div></span></div>`).join("")}</div>
+    ${extra.length ? `<div class="warn">그 밖의 규칙: ${extra.map(esc).join(" · ")}</div>` : ""}
+    ${conf.length ? `<div class="warn">보유 규칙: ${conf.map(esc).join(" · ")}</div>` : ""}
+    ${ok ? `<div class="ok">매수가 ${fmt(entry)} · 손절 ${fmt(stop)} (${pct((stop / entry - 1) * 100)}) → <b>추천 ${q ?? "–"}주</b><br>손절 시 계좌의 ${s.riskPct}%만 잃는 수량이에요. 줄이지도 늘리지도 말고 이대로 사세요.</div>
+      <div class="btns"><a class="btn primary" href="#stock/${encodeURIComponent(td.t)}" data-close>종목 화면에서 매수 기록</a></div>`
+    : `<p class="note">놓친 것 같아도 규칙 밖 자리예요. 다음 좋은 자리는 또 와요. 관심 종목에 넣어두면 돌파선 위로 금요일 종가가 마감할 때 주간 점검표에 떠요.${td.bkLine ? ` (돌파선 ${fmt(td.bkLine)})` : ""}</p>
+      <div class="btns"><button class="btn primary" id="ff_w">관심 종목에 넣기</button><a class="btn" href="#stock/${encodeURIComponent(td.t)}" data-close>차트 보기</a></div>`}
+  </section>`;
+}
+/* 수량 습관: 매수 기록의 실제 수량 ÷ 그때 규칙 수량(recQty). 보유 + 매도 거래 (같은 매수는 한 번만) */
+function qtyHabit() {
+  const d = store.get(), seen = new Set(), rows = [];
+  for (const r of [...d.holdings, ...d.trades]) {
+    if (!(r.recQty > 0)) continue;
+    const k = r.t + "|" + r.buyDate + "|" + r.buyPrice; if (seen.has(k)) continue; seen.add(k);
+    const sh = d.trades.filter(x => x.t === r.t && x.buyDate === r.buyDate && x.buyPrice === r.buyPrice).reduce((a, x) => a + x.shares, 0)
+      + d.holdings.filter(x => x.t === r.t && x.buyDate === r.buyDate && x.buyPrice === r.buyPrice).reduce((a, x) => a + x.shares, 0);
+    rows.push({ t: r.t, d: r.buyDate, n: sh, q: r.recQty, ratio: sh / r.recQty });
+  }
+  return rows.sort((a, b) => b.d.localeCompare(a.d));
+}
+function qtyHabitCard() {
+  const R = qtyHabit();
+  if (!R.length) return `<section class="card"><h3>수량 습관</h3><p class="note">앞으로 매수 기록을 하면 그때의 규칙 수량을 같이 저장해서, 내가 덜 사는지 더 사는지 보여줘요.</p></section>`;
+  const under = R.filter(r => r.ratio < 0.7).length, over = R.filter(r => r.ratio > 1.3).length, avgR = R.reduce((a, r) => a + r.ratio, 0) / R.length;
+  return `<section class="card"><h3>수량 습관</h3>
+    <div class="kv"><div><span>규칙 수량 대비 평균</span><b class="${avgR < 0.7 || avgR > 1.3 ? "neg" : "pos"}">${Math.round(avgR * 100)}%</b></div>
+      <div><span>덜 산 매수 (70% 미만)</span><b>${under}건</b></div><div><span>더 산 매수 (130% 초과)</span><b>${over}건</b></div></div>
+    <div class="list">${R.slice(0, 8).map(r => `<div class="item"><span class="mono" style="font-weight:800">${esc(r.t)}</span><span class="muted" style="font-size:12px">${esc(r.d)}</span><span class="r"><b>${fmt(r.n, 4)} / ${r.q}주</b><span class="muted" style="font-size:11px">${Math.round(r.ratio * 100)}%</span></span></div>`).join("")}</div>
+    <p class="note">좋은 자리에서 겁나서 덜 사고, 오른 뒤 FOMO로 쫓아가는 습관을 숫자로 보는 칸이에요. 100% 근처가 목표.</p></section>`;
+}
 const watchList = () => store.get().watch || [];
 const lineOf = c => num(c.bkLine) ?? (num(c.bkBuy) ? c.bkBuy / 1.005 : null);
 function watchSheet(t, line, note) {
