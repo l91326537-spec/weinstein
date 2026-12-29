@@ -1,0 +1,28 @@
+name: oos
+on:                         # 규칙을 안 쓴 기간으로 다시 검증 (oos_study.py, 약 40~90분). main의 앱·백테스트와 따로 돌아감
+  push:
+    branches-ignore: [main]
+    paths: [oos_study.py, .github/workflows/oos.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: oos
+  cancel-in-progress: true
+jobs:
+  oos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -u oos_study.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oos-report
+          path: reports/oos_*.md

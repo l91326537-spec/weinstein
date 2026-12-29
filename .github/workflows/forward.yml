@@ -1,0 +1,33 @@
+name: forward-record
+on:                         # 실제 성적 기록: 금요일 앱 신호를 저장하고 지난 신호의 결과를 채움 (forward.py, 약 2~5분)
+  schedule:
+    - cron: "30 7 * * 6"    # 토요일 07:30 UTC (한국 토요일 16:30): 금요일 마감 데이터 + 토요일 03:17 백업 갱신이 끝난 뒤
+    - cron: "30 7 * * 0"    # 일요일 백업 (토요일에 앱 데이터가 아직 금요일 마감 전이었으면 여기서 기록, 같은 주는 두 번 기록 안 함)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: forward
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python forward.py
+      - name: save record
+        if: always()              # 기록이 실패해도(앱 사이트 접속 실패 등) 결과 갱신분은 저장
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add records docs/forward.json 2>/dev/null || true
+          git diff --cached --quiet && { echo "바뀐 것 없음"; exit 0; }
+          git commit -m "실제 성적 기록 $(date -u +%F) [skip ci]"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 10; done
+          exit 1
