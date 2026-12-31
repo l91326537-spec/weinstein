@@ -572,6 +572,25 @@ def c_gap_run():
     return f"돌파 {r['n']}건으로 표 계산됨 (가짜 데이터라 수익률은 의미 없음)"
 
 
+def c_burst():
+    """burst_study.main을 가짜 데이터로 끝까지 실행 (30주선 급등 돌파 표·계좌 비교)"""
+    import screener as S
+    S._SEC["ok"] = False
+    import burst_study as U
+    tmp = tempfile.mkdtemp(prefix="checks_burst_")
+    log = io.StringIO()
+    with contextlib.redirect_stdout(log), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = U.main(["--start", "2020-01-01", "--min-score", "60", "--shake", "2", "--out", os.path.join(tmp, "burst.md")],
+                   fetch=F.fetch, universe=F.universe())
+    check(r["n"] > 0, "30주선 상향 돌파가 하나도 없음")
+    check(len(r["P"]) == 8 and all(x["row"]["c"] for x in r["P"]), "계좌 비교 줄이 모자라거나 수익률을 못 냄")
+    md = open(os.path.join(tmp, "burst.md"), encoding="utf-8").read()
+    check("## 4. 계좌 전체" in md and "nan" not in md.lower(), "결과 표 모양이 이상함")
+    shutil.rmtree(tmp, ignore_errors=True)
+    return f"상향 돌파 {r['n']}건 · 급등 {r['big']}건 (가짜 데이터라 수익률은 의미 없음)"
+
+
 def c_small_earn():
     """small_earn_study.main을 가짜 데이터·가짜 SEC 실적으로 끝까지 실행 (그때 소형·실적 조건·계좌 비교)"""
     import numpy as np
@@ -641,6 +660,7 @@ def main():
         run("백테스트", "조건 조합 찾기 (tree_study)", c_tree)
         run("백테스트", "생존 편향 확인(pit_backtest) 끝까지 실행", c_pit_run)
         run("백테스트", "갭 상승 돌파 연구(gap_study) 끝까지 실행", c_gap_run)
+        run("백테스트", "30주선 급등 돌파 연구(burst_study) 끝까지 실행", c_burst)
         run("백테스트", "실적 좋은 소형주 연구(small_earn_study) 끝까지 실행", c_small_earn)
     n_bad = sum(1 for r in RESULTS if not r[2])
     print(f"\n{'모두 통과' if not n_bad else f'{n_bad}개 실패'} · {len(RESULTS)}개 점검 · {time.time() - t0:.0f}초")
