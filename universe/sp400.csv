@@ -29,7 +29,7 @@ ARMK,Aramark,Consumer Discretionary
 ARW,Arrow Electronics,Information Technology
 ARWR,Arrowhead Pharmaceuticals,Health Care
 ASB,Associated Bank,Financials
-ASH,Ashland Global,Materials
+ASH,Ashland Inc.[2],Materials
 ATI,ATI Inc.,Industrials
 ATR,AptarGroup,Materials
 AVAV,AeroVironment,Industrials
@@ -37,7 +37,7 @@ AVNT,Avient,Materials
 AVT,Avnet,Information Technology
 AVTR,Avantor,Health Care
 AXTA,Axalta,Materials
-AYI,Acuity Brands,Industrials
+AYI,Acuity Inc.[3],Industrials
 BAH,Booz Allen Hamilton,Industrials
 BBWI,"Bath & Body Works, Inc.",Consumer Discretionary
 BC,Brunswick,Consumer Discretionary
@@ -198,7 +198,6 @@ JEF,Jefferies,Financials
 JHX,James Hardie Industries,Materials
 JLL,Jones Lang LaSalle,Real Estate
 KBH,KB Home,Consumer Discretionary
-KBR,"KBR, Inc.",Industrials
 KD,Kyndryl,Information Technology
 KEX,Kirby Corporation,Industrials
 KNF,Knife River Corporation,Materials
@@ -219,12 +218,13 @@ LOPE,Grand Canyon Education,Consumer Discretionary
 LPX,Louisiana-Pacific,Industrials
 LSCC,Lattice Semiconductor,Information Technology
 LSTR,Landstar System,Industrials
+LTH,"Life Time, Inc.",Consumer Discretionary
 M,Macy's,Consumer Discretionary
 MANH,Manhattan Associates,Information Technology
 MAT,Mattel,Consumer Discretionary
 MEDP,Medpace,Health Care
 MIDD,Middleby,Industrials
-MKSI,MKS Instruments,Information Technology
+MKSI,MKS Inc.[18],Information Technology
 MLI,Mueller Industries,Industrials
 MMS,Maximus Inc.,Industrials
 MOG-A,Moog Inc.,Industrials
@@ -271,6 +271,7 @@ OVV,Ovintiv,Energy
 OZK,Bank OZK,Financials
 PAG,Penske Automotive Group,Consumer Discretionary
 PATH,UiPath,Information Technology
+PAYC,Paycom,Industrials
 PB,Prosperity Bancshares,Financials
 PBF,PBF Energy,Energy
 PCTY,Paylocity,Industrials
@@ -298,10 +299,10 @@ RGA,Reinsurance Group of America,Financials
 RGEN,Repligen,Health Care
 RGLD,Royal Gold,Materials
 RH,RH,Consumer Discretionary
+RIG,Transocean,Energy
 RLI,RLI Corp.,Financials
 RMBS,Rambus,Information Technology
 RNR,RenaissanceRe,Financials
-ROIV,Roivant Sciences,Health Care
 RPM,RPM International,Materials
 RRC,Range Resources,Energy
 RRX,Regal Rexnord,Industrials
@@ -327,7 +328,6 @@ SLGN,Silgan Holdings,Materials
 SLM,SLM Corp,Financials
 SMG,Scotts Miracle-Gro Company,Materials
 SMTC,Semtech,Information Technology
-SN,SharkNinja,Consumer Discretionary
 SNX,TD Synnex,Information Technology
 SOLS,Solstice Advanced Materials,Materials
 SON,Sonoco,Materials
@@ -335,6 +335,7 @@ SPXC,SPX Technologies,Industrials
 SR,Spire,Utilities
 SSB,South State Bank,Financials
 SSD,Simpson Manufacturing,Industrials
+SSNC,SS&C Technologies,Industrials
 ST,Sensata Technologies,Industrials
 STAG,STAG Industrial,Real Estate
 STRL,Sterling Infrastructure,Industrials
@@ -342,8 +343,8 @@ STWD,Starwood Property Trust,Financials
 SUI,Sun Communities,Real Estate
 SWX,Southwest Gas Corp,Utilities
 SYNA,Synaptics,Information Technology
-TCBI,Texas Capital Bancshares,Financials
 TEX,Terex,Industrials
+TGTX,TG Therapeutics,Health Care
 THC,Tenet Health,Health Care
 THG,Hanover Insurance,Financials
 THO,Thor Industries,Consumer Discretionary
@@ -357,6 +358,7 @@ TRU,TransUnion,Industrials
 TTC,Toro,Industrials
 TTEK,Tetra Tech,Industrials
 TTMI,TTM Technologies,Information Technology
+TXCP,Texas Capital Bancshares[35],Financials
 TXNM,TXNM Energy,Utilities
 TXRH,Texas Roadhouse,Consumer Discretionary
 UBSI,United Bankshares,Financials
@@ -367,7 +369,6 @@ UMBF,UMB Financial Corp.,Financials
 UNM,Unum,Financials
 USFD,US Foods,Consumer Staples
 UTHR,United Therapeutics,Health Care
-VAL,Valaris,Energy
 VC,Visteon,Consumer Discretionary
 VFC,VF Corporation,Consumer Discretionary
 VIAV,Viavi Solutions,Information Technology
@@ -384,7 +385,6 @@ WCC,WESCO International,Industrials
 WEX,WEX Inc.,Financials
 WFRD,Weatherford International,Energy
 WH,Wyndham Hotels & Resorts,Consumer Discretionary
-WHR,Whirlpool Corporation,Consumer Discretionary
 WING,Wingstop,Consumer Discretionary
 WLK,Westlake Corporation,Materials
 WMG,Warner Music Group,Communication Services
